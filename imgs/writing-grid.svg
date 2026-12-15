@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="210mm" height="297mm" viewBox="0 0 840 1188" role="img" aria-labelledby="title description">
+<title id="title">Y Code   /   Writing grid</title>
+<desc id="description">A4 portrait with 19 columns and 26 rows of blank 10 mm squares. Print at actual size. The control line should measure 50 mm.</desc>
+<rect width="840" height="1188" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="40" y="61" text-anchor="start" font-size="30" font-weight="700" fill="#162e41">Y Code writing grid</text>
+<text x="40" y="88" text-anchor="start" font-size="15" font-weight="400" fill="#40576a">Circle the first Y. Follow the stem and skip occupied squares.</text>
+<text x="698" y="48" text-anchor="middle" font-size="14" font-weight="700" fill="#40576a">A4   /   100%   /   10 mm</text>
+<text x="698" y="75" text-anchor="middle" font-size="14" font-weight="400" fill="#40576a">50 mm</text>
+<path d="M598 80v14M598 87h200M798 80v14" fill="none" stroke="#162e41" stroke-width="1.6"/>
+<!-- 4 units per millimetre. Each line is shared by adjacent squares. -->
+<g id="grid" transform="translate(40 104)" stroke="#9db1bc" stroke-width="0.9" fill="none">
+  <path d="M0 0V1040"/>
+  <path d="M40 0V1040"/>
+  <path d="M80 0V1040"/>
+  <path d="M120 0V1040"/>
+  <path d="M160 0V1040"/>
+  <path d="M200 0V1040"/>
+  <path d="M240 0V1040"/>
+  <path d="M280 0V1040"/>
+  <path d="M320 0V1040"/>
+  <path d="M360 0V1040"/>
+  <path d="M400 0V1040"/>
+  <path d="M440 0V1040"/>
+  <path d="M480 0V1040"/>
+  <path d="M520 0V1040"/>
+  <path d="M560 0V1040"/>
+  <path d="M600 0V1040"/>
+  <path d="M640 0V1040"/>
+  <path d="M680 0V1040"/>
+  <path d="M720 0V1040"/>
+  <path d="M760 0V1040"/>
+  <path d="M0 0H760"/>
+  <path d="M0 40H760"/>
+  <path d="M0 80H760"/>
+  <path d="M0 120H760"/>
+  <path d="M0 160H760"/>
+  <path d="M0 200H760"/>
+  <path d="M0 240H760"/>
+  <path d="M0 280H760"/>
+  <path d="M0 320H760"/>
+  <path d="M0 360H760"/>
+  <path d="M0 400H760"/>
+  <path d="M0 440H760"/>
+  <path d="M0 480H760"/>
+  <path d="M0 520H760"/>
+  <path d="M0 560H760"/>
+  <path d="M0 600H760"/>
+  <path d="M0 640H760"/>
+  <path d="M0 680H760"/>
+  <path d="M0 720H760"/>
+  <path d="M0 760H760"/>
+  <path d="M0 800H760"/>
+  <path d="M0 840H760"/>
+  <path d="M0 880H760"/>
+  <path d="M0 920H760"/>
+  <path d="M0 960H760"/>
+  <path d="M0 1000H760"/>
+  <path d="M0 1040H760"/>
+</g>
+</g>
+</svg>

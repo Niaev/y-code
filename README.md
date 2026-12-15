@@ -37,8 +37,17 @@ into `A`, `E` and `I`.
 There are [128 ways to draw a symbol](SPECIFICATION.md#alphabet).
 You only need three of them for this example.
 
-[See the whole alphabet side by side](imgs/alphabet.svg) or
-[print a sheet to practice on](imgs/handwriting.svg).
+[See the whole alphabet side by side](imgs/alphabet.svg). If you have
+a printer handy, each of these sheets fits on one A4 page.
+
+* [Copy the alphabet](imgs/alphabet-practice.svg) — Two 10 mm squares
+  beside each of the 128 symbols. Print in landscape.
+* [Write your own message](imgs/writing-grid.svg) — A blank grid of
+  10 mm squares. Print in portrait.
+* [Test your handwriting](imgs/handwriting.svg) — Try three different
+  sizes and see how small you can go.
+
+Print at 100% and check the 50 mm line with a ruler.
 
 ### Forming sentences
 

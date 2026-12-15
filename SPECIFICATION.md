@@ -54,9 +54,13 @@ The ranges on the left are decimal glyph values, increasing left to right.
 ![All 128 glyphs paired by their junction dot, with the same rows and columns as the tables below](imgs/alphabet.svg)
 
 The chart uses blue to point out the junction forms. You only need one
-color of ink. For practice, print the [A4 handwriting sheet](imgs/handwriting.svg)
-at actual size and check the 50 mm line. The three cell sizes are trial
-sizes. None is a required minimum.
+color of ink. On the [alphabet practice sheet](imgs/alphabet-practice.svg),
+each junction form sits below its base form. Copy each symbol twice,
+then try writing a message on the [blank 10 mm grid](imgs/writing-grid.svg).
+
+To compare sizes, try the [handwriting test](imgs/handwriting.svg).
+Print at actual size on A4 and check the 50 mm line. The three cell
+sizes are trial sizes. None is a required minimum.
 
 ### Without a junction dot
 

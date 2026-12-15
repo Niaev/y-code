@@ -1,0 +1,745 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="297mm" height="210mm" viewBox="0 0 1188 840" role="img" aria-labelledby="title description">
+<title id="title">Y Code   /   Alphabet practice</title>
+<desc id="description">All 128 symbols with two empty 10 mm squares to the right of each example. Each pair of rows shows the base form followed by its junction form. Print on A4 landscape at actual size.</desc>
+<rect width="1188" height="840" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<defs>
+  <path id="fork" d="M-8 -8L0 0L8 -8M0 0V13" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.95"/>
+  <circle id="A" cx="-8" cy="-8" r="2.95" fill="currentColor"/>
+  <circle id="B" cx="8" cy="-8" r="2.95" fill="currentColor"/>
+  <circle id="C" cy="13" r="2.95" fill="currentColor"/>
+  <circle id="D" r="3.25" fill="currentColor"/>
+  <g id="pair">
+    <rect width="52" height="40" fill="#f0f5f8"/>
+    <rect y="40" width="52" height="40" fill="#e2eff5"/>
+    <path d="M0 0H132V80H0ZM0 40H132M52 0V80M92 0V80" stroke="#9db1bc" stroke-width="0.9" fill="none"/>
+  </g>
+</defs>
+<text x="45" y="60" text-anchor="start" font-size="30" font-weight="700" fill="#162e41">Y Code alphabet practice</text>
+<text x="45" y="88" text-anchor="start" font-size="15" font-weight="400" fill="#40576a">Copy each Y twice. The lower row of each pair adds the junction dot.</text>
+<text x="552" y="57" text-anchor="start" font-size="15" font-weight="400" fill="#162e41">␣  Space       ∅  Silent move       ◌  Accent prefix       ↵  Newline</text>
+<text x="552" y="86" text-anchor="start" font-size="15" font-weight="400" fill="#40576a">A4 landscape   /   Print at 100%   /   10 mm squares</text>
+<text x="1043" y="65" text-anchor="middle" font-size="14" font-weight="400" fill="#40576a">50 mm</text>
+<path d="M943 70v14M943 77h200M1143 70v14" fill="none" stroke="#162e41" stroke-width="1.6"/>
+<text x="111" y="119" text-anchor="middle" font-size="16" font-weight="700" fill="#075f86">↓   S</text>
+<text x="249" y="119" text-anchor="middle" font-size="16" font-weight="700" fill="#075f86">↙   SW</text>
+<text x="387" y="119" text-anchor="middle" font-size="16" font-weight="700" fill="#075f86">←   W</text>
+<text x="525" y="119" text-anchor="middle" font-size="16" font-weight="700" fill="#075f86">↖   NW</text>
+<text x="663" y="119" text-anchor="middle" font-size="16" font-weight="700" fill="#075f86">↑   N</text>
+<text x="801" y="119" text-anchor="middle" font-size="16" font-weight="700" fill="#075f86">↗   NE</text>
+<text x="939" y="119" text-anchor="middle" font-size="16" font-weight="700" fill="#075f86">→   E</text>
+<text x="1077" y="119" text-anchor="middle" font-size="16" font-weight="700" fill="#075f86">↘   SE</text>
+<!-- Values 0–7 and 64–71. -->
+<g transform="translate(45 128)">
+<use xlink:href="#pair"/>
+<g id="v0">
+<text x="11" y="26" text-anchor="middle" font-size="18" font-weight="700" fill="#162e41">␣</text>
+<g color="#162e41" transform="translate(35 20) scale(0.86) rotate(0)"><use xlink:href="#fork"/></g>
+</g>
+<g id="v64">
+<text x="11" y="66" text-anchor="middle" font-size="18" font-weight="700" fill="#075f86">∅</text>
+<g color="#075f86" transform="translate(35 60) scale(0.86) rotate(0)"><use xlink:href="#fork"/><use xlink:href="#D"/></g>
+</g>
+</g>
+<g transform="translate(183 128)">
+<use xlink:href="#pair"/>
+<g id="v1">
+<text x="11" y="26" text-anchor="middle" font-size="18" font-weight="700" fill="#162e41">␣</text>
+<g color="#162e41" transform="translate(35 20) scale(0.86) rotate(45)"><use xlink:href="#fork"/></g>
+</g>
+<g id="v65">
+<text x="11" y="66" text-anchor="middle" font-size="18" font-weight="700" fill="#075f86">∅</text>
+<g color="#075f86" transform="translate(35 60) scale(0.86) rotate(45)"><use xlink:href="#fork"/><use xlink:href="#D"/></g>
+</g>
+</g>
+<g transform="translate(321 128)">
+<use xlink:href="#pair"/>
+<g id="v2">
+<text x="11" y="26" text-anchor="middle" font-size="18" font-weight="700" fill="#162e41">␣</text>
+<g color="#162e41" transform="translate(35 20) scale(0.86) rotate(90)"><use xlink:href="#fork"/></g>
+</g>
+<g id="v66">
+<text x="11" y="66" text-anchor="middle" font-size="18" font-weight="700" fill="#075f86">∅</text>
+<g color="#075f86" transform="translate(35 60) scale(0.86) rotate(90)"><use xlink:href="#fork"/><use xlink:href="#D"/></g>
+</g>
+</g>
+<g transform="translate(459 128)">
+<use xlink:href="#pair"/>
+<g id="v3">
+<text x="11" y="26" text-anchor="middle" font-size="18" font-weight="700" fill="#162e41">␣</text>
+<g color="#162e41" transform="translate(35 20) scale(0.86) rotate(135)"><use xlink:href="#fork"/></g>
+</g>
+<g id="v67">
+<text x="11" y="66" text-anchor="middle" font-size="18" font-weight="700" fill="#075f86">∅</text>
+<g color="#075f86" transform="translate(35 60) scale(0.86) rotate(135)"><use xlink:href="#fork"/><use xlink:href="#D"/></g>
+</g>
+</g>
+<g transform="translate(597 128)">
+<use xlink:href="#pair"/>
+<g id="v4">
+<text x="11" y="26" text-anchor="middle" font-size="18" font-weight="700" fill="#162e41">␣</text>
+<g color="#162e41" transform="translate(35 20) scale(0.86) rotate(180)"><use xlink:href="#fork"/></g>
+</g>
+<g id="v68">
+<text x="11" y="66" text-anchor="middle" font-size="18" font-weight="700" fill="#075f86">∅</text>
+<g color="#075f86" transform="translate(35 60) scale(0.86) rotate(180)"><use xlink:href="#fork"/><use xlink:href="#D"/></g>
+</g>
+</g>
+<g transform="translate(735 128)">
+<use xlink:href="#pair"/>
+<g id="v5">
+<text x="11" y="26" text-anchor="middle" font-size="18" font-weight="700" fill="#162e41">␣</text>
+<g color="#162e41" transform="translate(35 20) scale(0.86) rotate(225)"><use xlink:href="#fork"/></g>
+</g>
+<g id="v69">
+<text x="11" y="66" text-anchor="middle" font-size="18" font-weight="700" fill="#075f86">∅</text>
+<g color="#075f86" transform="translate(35 60) scale(0.86) rotate(225)"><use xlink:href="#fork"/><use xlink:href="#D"/></g>
+</g>
+</g>
+<g transform="translate(873 128)">
+<use xlink:href="#pair"/>
+<g id="v6">
+<text x="11" y="26" text-anchor="middle" font-size="18" font-weight="700" fill="#162e41">␣</text>
+<g color="#162e41" transform="translate(35 20) scale(0.86) rotate(270)"><use xlink:href="#fork"/></g>
+</g>
+<g id="v70">
+<text x="11" y="66" text-anchor="middle" font-size="18" font-weight="700" fill="#075f86">∅</text>
+<g color="#075f86" transform="translate(35 60) scale(0.86) rotate(270)"><use xlink:href="#fork"/><use xlink:href="#D"/></g>
+</g>
+</g>
+<g transform="translate(1011 128)">
+<use xlink:href="#pair"/>
+<g id="v7">
+<text x="11" y="26" text-anchor="middle" font-size="18" font-weight="700" fill="#162e41">␣</text>
+<g color="#162e41" transform="translate(35 20) scale(0.86) rotate(315)"><use xlink:href="#fork"/></g>
+</g>
+<g id="v71">
+<text x="11" y="66" text-anchor="middle" font-size="18" font-weight="700" fill="#075f86">∅</text>
+<g color="#075f86" transform="translate(35 60) scale(0.86) rotate(315)"><use xlink:href="#fork"/><use xlink:href="#D"/></g>
+</g>
+</g>
+<!-- Values 8–15 and 72–79. -->
+<g transform="translate(45 212)">
+<use xlink:href="#pair"/>
+<g id="v8">
+<text x="11" y="26" text-anchor="middle" font-size="18" font-weight="700" fill="#162e41">a</text>
+<g color="#162e41" transform="translate(35 20) scale(0.86) rotate(0)"><use xlink:href="#fork"/><use xlink:href="#A"/></g>
+</g>
+<g id="v72">
+<text x="11" y="66" text-anchor="middle" font-size="18" font-weight="700" fill="#075f86">A</text>
+<g color="#075f86" transform="translate(35 60) scale(0.86) rotate(0)"><use xlink:href="#fork"/><use xlink:href="#A"/><use xlink:href="#D"/></g>
+</g>
+</g>
+<g transform="translate(183 212)">
+<use xlink:href="#pair"/>
+<g id="v9">
+<text x="11" y="26" text-anchor="middle" font-size="18" font-weight="700" fill="#162e41">b</text>
+<g color="#162e41" transform="translate(35 20) scale(0.86) rotate(45)"><use xlink:href="#fork"/><use xlink:href="#A"/></g>
+</g>
+<g id="v73">
+<text x="11" y="66" text-anchor="middle" font-size="18" font-weight="700" fill="#075f86">B</text>
+<g color="#075f86" transform="translate(35 60) scale(0.86) rotate(45)"><use xlink:href="#fork"/><use xlink:href="#A"/><use xlink:href="#D"/></g>
+</g>
+</g>
+<g transform="translate(321 212)">
+<use xlink:href="#pair"/>
+<g id="v10">
+<text x="11" y="26" text-anchor="middle" font-size="18" font-weight="700" fill="#162e41">c</text>
+<g color="#162e41" transform="translate(35 20) scale(0.86) rotate(90)"><use xlink:href="#fork"/><use xlink:href="#A"/></g>
+</g>
+<g id="v74">
+<text x="11" y="66" text-anchor="middle" font-size="18" font-weight="700" fill="#075f86">C</text>
+<g color="#075f86" transform="translate(35 60) scale(0.86) rotate(90)"><use xlink:href="#fork"/><use xlink:href="#A"/><use xlink:href="#D"/></g>
+</g>
+</g>
+<g transform="translate(459 212)">
+<use xlink:href="#pair"/>
+<g id="v11">
+<text x="11" y="26" text-anchor="middle" font-size="18" font-weight="700" fill="#162e41">d</text>
+<g color="#162e41" transform="translate(35 20) scale(0.86) rotate(135)"><use xlink:href="#fork"/><use xlink:href="#A"/></g>
+</g>
+<g id="v75">
+<text x="11" y="66" text-anchor="middle" font-size="18" font-weight="700" fill="#075f86">D</text>
+<g color="#075f86" transform="translate(35 60) scale(0.86) rotate(135)"><use xlink:href="#fork"/><use xlink:href="#A"/><use xlink:href="#D"/></g>
+</g>
+</g>
+<g transform="translate(597 212)">
+<use xlink:href="#pair"/>
+<g id="v12">
+<text x="11" y="26" text-anchor="middle" font-size="18" font-weight="700" fill="#162e41">e</text>
+<g color="#162e41" transform="translate(35 20) scale(0.86) rotate(180)"><use xlink:href="#fork"/><use xlink:href="#A"/></g>
+</g>
+<g id="v76">
+<text x="11" y="66" text-anchor="middle" font-size="18" font-weight="700" fill="#075f86">E</text>
+<g color="#075f86" transform="translate(35 60) scale(0.86) rotate(180)"><use xlink:href="#fork"/><use xlink:href="#A"/><use xlink:href="#D"/></g>
+</g>
+</g>
+<g transform="translate(735 212)">
+<use xlink:href="#pair"/>
+<g id="v13">
+<text x="11" y="26" text-anchor="middle" font-size="18" font-weight="700" fill="#162e41">f</text>
+<g color="#162e41" transform="translate(35 20) scale(0.86) rotate(225)"><use xlink:href="#fork"/><use xlink:href="#A"/></g>
+</g>
+<g id="v77">
+<text x="11" y="66" text-anchor="middle" font-size="18" font-weight="700" fill="#075f86">F</text>
+<g color="#075f86" transform="translate(35 60) scale(0.86) rotate(225)"><use xlink:href="#fork"/><use xlink:href="#A"/><use xlink:href="#D"/></g>
+</g>
+</g>
+<g transform="translate(873 212)">
+<use xlink:href="#pair"/>
+<g id="v14">
+<text x="11" y="26" text-anchor="middle" font-size="18" font-weight="700" fill="#162e41">g</text>
+<g color="#162e41" transform="translate(35 20) scale(0.86) rotate(270)"><use xlink:href="#fork"/><use xlink:href="#A"/></g>
+</g>
+<g id="v78">
+<text x="11" y="66" text-anchor="middle" font-size="18" font-weight="700" fill="#075f86">G</text>
+<g color="#075f86" transform="translate(35 60) scale(0.86) rotate(270)"><use xlink:href="#fork"/><use xlink:href="#A"/><use xlink:href="#D"/></g>
+</g>
+</g>
+<g transform="translate(1011 212)">
+<use xlink:href="#pair"/>
+<g id="v15">
+<text x="11" y="26" text-anchor="middle" font-size="18" font-weight="700" fill="#162e41">h</text>
+<g color="#162e41" transform="translate(35 20) scale(0.86) rotate(315)"><use xlink:href="#fork"/><use xlink:href="#A"/></g>
+</g>
+<g id="v79">
+<text x="11" y="66" text-anchor="middle" font-size="18" font-weight="700" fill="#075f86">H</text>
+<g color="#075f86" transform="translate(35 60) scale(0.86) rotate(315)"><use xlink:href="#fork"/><use xlink:href="#A"/><use xlink:href="#D"/></g>
+</g>
+</g>
+<!-- Values 16–23 and 80–87. -->
+<g transform="translate(45 296)">
+<use xlink:href="#pair"/>
+<g id="v16">
+<text x="11" y="26" text-anchor="middle" font-size="18" font-weight="700" fill="#162e41">i</text>
+<g color="#162e41" transform="translate(35 20) scale(0.86) rotate(0)"><use xlink:href="#fork"/><use xlink:href="#B"/></g>
+</g>
+<g id="v80">
+<text x="11" y="66" text-anchor="middle" font-size="18" font-weight="700" fill="#075f86">I</text>
+<g color="#075f86" transform="translate(35 60) scale(0.86) rotate(0)"><use xlink:href="#fork"/><use xlink:href="#B"/><use xlink:href="#D"/></g>
+</g>
+</g>
+<g transform="translate(183 296)">
+<use xlink:href="#pair"/>
+<g id="v17">
+<text x="11" y="26" text-anchor="middle" font-size="18" font-weight="700" fill="#162e41">j</text>
+<g color="#162e41" transform="translate(35 20) scale(0.86) rotate(45)"><use xlink:href="#fork"/><use xlink:href="#B"/></g>
+</g>
+<g id="v81">
+<text x="11" y="66" text-anchor="middle" font-size="18" font-weight="700" fill="#075f86">J</text>
+<g color="#075f86" transform="translate(35 60) scale(0.86) rotate(45)"><use xlink:href="#fork"/><use xlink:href="#B"/><use xlink:href="#D"/></g>
+</g>
+</g>
+<g transform="translate(321 296)">
+<use xlink:href="#pair"/>
+<g id="v18">
+<text x="11" y="26" text-anchor="middle" font-size="18" font-weight="700" fill="#162e41">k</text>
+<g color="#162e41" transform="translate(35 20) scale(0.86) rotate(90)"><use xlink:href="#fork"/><use xlink:href="#B"/></g>
+</g>
+<g id="v82">
+<text x="11" y="66" text-anchor="middle" font-size="18" font-weight="700" fill="#075f86">K</text>
+<g color="#075f86" transform="translate(35 60) scale(0.86) rotate(90)"><use xlink:href="#fork"/><use xlink:href="#B"/><use xlink:href="#D"/></g>
+</g>
+</g>
+<g transform="translate(459 296)">
+<use xlink:href="#pair"/>
+<g id="v19">
+<text x="11" y="26" text-anchor="middle" font-size="18" font-weight="700" fill="#162e41">l</text>
+<g color="#162e41" transform="translate(35 20) scale(0.86) rotate(135)"><use xlink:href="#fork"/><use xlink:href="#B"/></g>
+</g>
+<g id="v83">
+<text x="11" y="66" text-anchor="middle" font-size="18" font-weight="700" fill="#075f86">L</text>
+<g color="#075f86" transform="translate(35 60) scale(0.86) rotate(135)"><use xlink:href="#fork"/><use xlink:href="#B"/><use xlink:href="#D"/></g>
+</g>
+</g>
+<g transform="translate(597 296)">
+<use xlink:href="#pair"/>
+<g id="v20">
+<text x="11" y="26" text-anchor="middle" font-size="18" font-weight="700" fill="#162e41">m</text>
+<g color="#162e41" transform="translate(35 20) scale(0.86) rotate(180)"><use xlink:href="#fork"/><use xlink:href="#B"/></g>
+</g>
+<g id="v84">
+<text x="11" y="66" text-anchor="middle" font-size="18" font-weight="700" fill="#075f86">M</text>
+<g color="#075f86" transform="translate(35 60) scale(0.86) rotate(180)"><use xlink:href="#fork"/><use xlink:href="#B"/><use xlink:href="#D"/></g>
+</g>
+</g>
+<g transform="translate(735 296)">
+<use xlink:href="#pair"/>
+<g id="v21">
+<text x="11" y="26" text-anchor="middle" font-size="18" font-weight="700" fill="#162e41">n</text>
+<g color="#162e41" transform="translate(35 20) scale(0.86) rotate(225)"><use xlink:href="#fork"/><use xlink:href="#B"/></g>
+</g>
+<g id="v85">
+<text x="11" y="66" text-anchor="middle" font-size="18" font-weight="700" fill="#075f86">N</text>
+<g color="#075f86" transform="translate(35 60) scale(0.86) rotate(225)"><use xlink:href="#fork"/><use xlink:href="#B"/><use xlink:href="#D"/></g>
+</g>
+</g>
+<g transform="translate(873 296)">
+<use xlink:href="#pair"/>
+<g id="v22">
+<text x="11" y="26" text-anchor="middle" font-size="18" font-weight="700" fill="#162e41">o</text>
+<g color="#162e41" transform="translate(35 20) scale(0.86) rotate(270)"><use xlink:href="#fork"/><use xlink:href="#B"/></g>
+</g>
+<g id="v86">
+<text x="11" y="66" text-anchor="middle" font-size="18" font-weight="700" fill="#075f86">O</text>
+<g color="#075f86" transform="translate(35 60) scale(0.86) rotate(270)"><use xlink:href="#fork"/><use xlink:href="#B"/><use xlink:href="#D"/></g>
+</g>
+</g>
+<g transform="translate(1011 296)">
+<use xlink:href="#pair"/>
+<g id="v23">
+<text x="11" y="26" text-anchor="middle" font-size="18" font-weight="700" fill="#162e41">p</text>
+<g color="#162e41" transform="translate(35 20) scale(0.86) rotate(315)"><use xlink:href="#fork"/><use xlink:href="#B"/></g>
+</g>
+<g id="v87">
+<text x="11" y="66" text-anchor="middle" font-size="18" font-weight="700" fill="#075f86">P</text>
+<g color="#075f86" transform="translate(35 60) scale(0.86) rotate(315)"><use xlink:href="#fork"/><use xlink:href="#B"/><use xlink:href="#D"/></g>
+</g>
+</g>
+<!-- Values 24–31 and 88–95. -->
+<g transform="translate(45 380)">
+<use xlink:href="#pair"/>
+<g id="v24">
+<text x="11" y="26" text-anchor="middle" font-size="18" font-weight="700" fill="#162e41">q</text>
+<g color="#162e41" transform="translate(35 20) scale(0.86) rotate(0)"><use xlink:href="#fork"/><use xlink:href="#A"/><use xlink:href="#B"/></g>
+</g>
+<g id="v88">
+<text x="11" y="66" text-anchor="middle" font-size="18" font-weight="700" fill="#075f86">Q</text>
+<g color="#075f86" transform="translate(35 60) scale(0.86) rotate(0)"><use xlink:href="#fork"/><use xlink:href="#A"/><use xlink:href="#B"/><use xlink:href="#D"/></g>
+</g>
+</g>
+<g transform="translate(183 380)">
+<use xlink:href="#pair"/>
+<g id="v25">
+<text x="11" y="26" text-anchor="middle" font-size="18" font-weight="700" fill="#162e41">r</text>
+<g color="#162e41" transform="translate(35 20) scale(0.86) rotate(45)"><use xlink:href="#fork"/><use xlink:href="#A"/><use xlink:href="#B"/></g>
+</g>
+<g id="v89">
+<text x="11" y="66" text-anchor="middle" font-size="18" font-weight="700" fill="#075f86">R</text>
+<g color="#075f86" transform="translate(35 60) scale(0.86) rotate(45)"><use xlink:href="#fork"/><use xlink:href="#A"/><use xlink:href="#B"/><use xlink:href="#D"/></g>
+</g>
+</g>
+<g transform="translate(321 380)">
+<use xlink:href="#pair"/>
+<g id="v26">
+<text x="11" y="26" text-anchor="middle" font-size="18" font-weight="700" fill="#162e41">s</text>
+<g color="#162e41" transform="translate(35 20) scale(0.86) rotate(90)"><use xlink:href="#fork"/><use xlink:href="#A"/><use xlink:href="#B"/></g>
+</g>
+<g id="v90">
+<text x="11" y="66" text-anchor="middle" font-size="18" font-weight="700" fill="#075f86">S</text>
+<g color="#075f86" transform="translate(35 60) scale(0.86) rotate(90)"><use xlink:href="#fork"/><use xlink:href="#A"/><use xlink:href="#B"/><use xlink:href="#D"/></g>
+</g>
+</g>
+<g transform="translate(459 380)">
+<use xlink:href="#pair"/>
+<g id="v27">
+<text x="11" y="26" text-anchor="middle" font-size="18" font-weight="700" fill="#162e41">t</text>
+<g color="#162e41" transform="translate(35 20) scale(0.86) rotate(135)"><use xlink:href="#fork"/><use xlink:href="#A"/><use xlink:href="#B"/></g>
+</g>
+<g id="v91">
+<text x="11" y="66" text-anchor="middle" font-size="18" font-weight="700" fill="#075f86">T</text>
+<g color="#075f86" transform="translate(35 60) scale(0.86) rotate(135)"><use xlink:href="#fork"/><use xlink:href="#A"/><use xlink:href="#B"/><use xlink:href="#D"/></g>
+</g>
+</g>
+<g transform="translate(597 380)">
+<use xlink:href="#pair"/>
+<g id="v28">
+<text x="11" y="26" text-anchor="middle" font-size="18" font-weight="700" fill="#162e41">u</text>
+<g color="#162e41" transform="translate(35 20) scale(0.86) rotate(180)"><use xlink:href="#fork"/><use xlink:href="#A"/><use xlink:href="#B"/></g>
+</g>
+<g id="v92">
+<text x="11" y="66" text-anchor="middle" font-size="18" font-weight="700" fill="#075f86">U</text>
+<g color="#075f86" transform="translate(35 60) scale(0.86) rotate(180)"><use xlink:href="#fork"/><use xlink:href="#A"/><use xlink:href="#B"/><use xlink:href="#D"/></g>
+</g>
+</g>
+<g transform="translate(735 380)">
+<use xlink:href="#pair"/>
+<g id="v29">
+<text x="11" y="26" text-anchor="middle" font-size="18" font-weight="700" fill="#162e41">v</text>
+<g color="#162e41" transform="translate(35 20) scale(0.86) rotate(225)"><use xlink:href="#fork"/><use xlink:href="#A"/><use xlink:href="#B"/></g>
+</g>
+<g id="v93">
+<text x="11" y="66" text-anchor="middle" font-size="18" font-weight="700" fill="#075f86">V</text>
+<g color="#075f86" transform="translate(35 60) scale(0.86) rotate(225)"><use xlink:href="#fork"/><use xlink:href="#A"/><use xlink:href="#B"/><use xlink:href="#D"/></g>
+</g>
+</g>
+<g transform="translate(873 380)">
+<use xlink:href="#pair"/>
+<g id="v30">
+<text x="11" y="26" text-anchor="middle" font-size="18" font-weight="700" fill="#162e41">w</text>
+<g color="#162e41" transform="translate(35 20) scale(0.86) rotate(270)"><use xlink:href="#fork"/><use xlink:href="#A"/><use xlink:href="#B"/></g>
+</g>
+<g id="v94">
+<text x="11" y="66" text-anchor="middle" font-size="18" font-weight="700" fill="#075f86">W</text>
+<g color="#075f86" transform="translate(35 60) scale(0.86) rotate(270)"><use xlink:href="#fork"/><use xlink:href="#A"/><use xlink:href="#B"/><use xlink:href="#D"/></g>
+</g>
+</g>
+<g transform="translate(1011 380)">
+<use xlink:href="#pair"/>
+<g id="v31">
+<text x="11" y="26" text-anchor="middle" font-size="18" font-weight="700" fill="#162e41">x</text>
+<g color="#162e41" transform="translate(35 20) scale(0.86) rotate(315)"><use xlink:href="#fork"/><use xlink:href="#A"/><use xlink:href="#B"/></g>
+</g>
+<g id="v95">
+<text x="11" y="66" text-anchor="middle" font-size="18" font-weight="700" fill="#075f86">X</text>
+<g color="#075f86" transform="translate(35 60) scale(0.86) rotate(315)"><use xlink:href="#fork"/><use xlink:href="#A"/><use xlink:href="#B"/><use xlink:href="#D"/></g>
+</g>
+</g>
+<!-- Values 32–39 and 96–103. -->
+<g transform="translate(45 464)">
+<use xlink:href="#pair"/>
+<g id="v32">
+<text x="11" y="26" text-anchor="middle" font-size="18" font-weight="700" fill="#162e41">y</text>
+<g color="#162e41" transform="translate(35 20) scale(0.86) rotate(0)"><use xlink:href="#fork"/><use xlink:href="#C"/></g>
+</g>
+<g id="v96">
+<text x="11" y="66" text-anchor="middle" font-size="18" font-weight="700" fill="#075f86">Y</text>
+<g color="#075f86" transform="translate(35 60) scale(0.86) rotate(0)"><use xlink:href="#fork"/><use xlink:href="#C"/><use xlink:href="#D"/></g>
+</g>
+</g>
+<g transform="translate(183 464)">
+<use xlink:href="#pair"/>
+<g id="v33">
+<text x="11" y="26" text-anchor="middle" font-size="18" font-weight="700" fill="#162e41">z</text>
+<g color="#162e41" transform="translate(35 20) scale(0.86) rotate(45)"><use xlink:href="#fork"/><use xlink:href="#C"/></g>
+</g>
+<g id="v97">
+<text x="11" y="66" text-anchor="middle" font-size="18" font-weight="700" fill="#075f86">Z</text>
+<g color="#075f86" transform="translate(35 60) scale(0.86) rotate(45)"><use xlink:href="#fork"/><use xlink:href="#C"/><use xlink:href="#D"/></g>
+</g>
+</g>
+<g transform="translate(321 464)">
+<use xlink:href="#pair"/>
+<g id="v34">
+<text x="11" y="26" text-anchor="middle" font-size="18" font-weight="700" fill="#162e41">.</text>
+<g color="#162e41" transform="translate(35 20) scale(0.86) rotate(90)"><use xlink:href="#fork"/><use xlink:href="#C"/></g>
+</g>
+<g id="v98">
+<text x="11" y="66" text-anchor="middle" font-size="15" font-weight="700" fill="#075f86">…</text>
+<g color="#075f86" transform="translate(35 60) scale(0.86) rotate(90)"><use xlink:href="#fork"/><use xlink:href="#C"/><use xlink:href="#D"/></g>
+</g>
+</g>
+<g transform="translate(459 464)">
+<use xlink:href="#pair"/>
+<g id="v35">
+<text x="11" y="26" text-anchor="middle" font-size="18" font-weight="700" fill="#162e41">,</text>
+<g color="#162e41" transform="translate(35 20) scale(0.86) rotate(135)"><use xlink:href="#fork"/><use xlink:href="#C"/></g>
+</g>
+<g id="v99">
+<text x="11" y="66" text-anchor="middle" font-size="18" font-weight="700" fill="#075f86">,</text>
+<g color="#075f86" transform="translate(35 60) scale(0.86) rotate(135)"><use xlink:href="#fork"/><use xlink:href="#C"/><use xlink:href="#D"/></g>
+</g>
+</g>
+<g transform="translate(597 464)">
+<use xlink:href="#pair"/>
+<g id="v36">
+<text x="11" y="26" text-anchor="middle" font-size="18" font-weight="700" fill="#162e41">?</text>
+<g color="#162e41" transform="translate(35 20) scale(0.86) rotate(180)"><use xlink:href="#fork"/><use xlink:href="#C"/></g>
+</g>
+<g id="v100">
+<text x="11" y="66" text-anchor="middle" font-size="18" font-weight="700" fill="#075f86">¿</text>
+<g color="#075f86" transform="translate(35 60) scale(0.86) rotate(180)"><use xlink:href="#fork"/><use xlink:href="#C"/><use xlink:href="#D"/></g>
+</g>
+</g>
+<g transform="translate(735 464)">
+<use xlink:href="#pair"/>
+<g id="v37">
+<text x="11" y="26" text-anchor="middle" font-size="18" font-weight="700" fill="#162e41">!</text>
+<g color="#162e41" transform="translate(35 20) scale(0.86) rotate(225)"><use xlink:href="#fork"/><use xlink:href="#C"/></g>
+</g>
+<g id="v101">
+<text x="11" y="66" text-anchor="middle" font-size="18" font-weight="700" fill="#075f86">¡</text>
+<g color="#075f86" transform="translate(35 60) scale(0.86) rotate(225)"><use xlink:href="#fork"/><use xlink:href="#C"/><use xlink:href="#D"/></g>
+</g>
+</g>
+<g transform="translate(873 464)">
+<use xlink:href="#pair"/>
+<g id="v38">
+<text x="11" y="26" text-anchor="middle" font-size="18" font-weight="700" fill="#162e41">-</text>
+<g color="#162e41" transform="translate(35 20) scale(0.86) rotate(270)"><use xlink:href="#fork"/><use xlink:href="#C"/></g>
+</g>
+<g id="v102">
+<text x="11" y="66" text-anchor="middle" font-size="15" font-weight="700" fill="#075f86">—</text>
+<g color="#075f86" transform="translate(35 60) scale(0.86) rotate(270)"><use xlink:href="#fork"/><use xlink:href="#C"/><use xlink:href="#D"/></g>
+</g>
+</g>
+<g transform="translate(1011 464)">
+<use xlink:href="#pair"/>
+<g id="v39">
+<text x="11" y="26" text-anchor="middle" font-size="18" font-weight="700" fill="#162e41">'</text>
+<g color="#162e41" transform="translate(35 20) scale(0.86) rotate(315)"><use xlink:href="#fork"/><use xlink:href="#C"/></g>
+</g>
+<g id="v103">
+<text x="11" y="66" text-anchor="middle" font-size="18" font-weight="700" fill="#075f86">'</text>
+<g color="#075f86" transform="translate(35 60) scale(0.86) rotate(315)"><use xlink:href="#fork"/><use xlink:href="#C"/><use xlink:href="#D"/></g>
+</g>
+</g>
+<!-- Values 40–47 and 104–111. -->
+<g transform="translate(45 548)">
+<use xlink:href="#pair"/>
+<g id="v40">
+<text x="11" y="26" text-anchor="middle" font-size="18" font-weight="700" fill="#162e41">0</text>
+<g color="#162e41" transform="translate(35 20) scale(0.86) rotate(0)"><use xlink:href="#fork"/><use xlink:href="#A"/><use xlink:href="#C"/></g>
+</g>
+<g id="v104">
+<text x="11" y="66" text-anchor="middle" font-size="18" font-weight="700" fill="#075f86">0</text>
+<g color="#075f86" transform="translate(35 60) scale(0.86) rotate(0)"><use xlink:href="#fork"/><use xlink:href="#A"/><use xlink:href="#C"/><use xlink:href="#D"/></g>
+</g>
+</g>
+<g transform="translate(183 548)">
+<use xlink:href="#pair"/>
+<g id="v41">
+<text x="11" y="26" text-anchor="middle" font-size="18" font-weight="700" fill="#162e41">1</text>
+<g color="#162e41" transform="translate(35 20) scale(0.86) rotate(45)"><use xlink:href="#fork"/><use xlink:href="#A"/><use xlink:href="#C"/></g>
+</g>
+<g id="v105">
+<text x="11" y="66" text-anchor="middle" font-size="18" font-weight="700" fill="#075f86">1</text>
+<g color="#075f86" transform="translate(35 60) scale(0.86) rotate(45)"><use xlink:href="#fork"/><use xlink:href="#A"/><use xlink:href="#C"/><use xlink:href="#D"/></g>
+</g>
+</g>
+<g transform="translate(321 548)">
+<use xlink:href="#pair"/>
+<g id="v42">
+<text x="11" y="26" text-anchor="middle" font-size="18" font-weight="700" fill="#162e41">2</text>
+<g color="#162e41" transform="translate(35 20) scale(0.86) rotate(90)"><use xlink:href="#fork"/><use xlink:href="#A"/><use xlink:href="#C"/></g>
+</g>
+<g id="v106">
+<text x="11" y="66" text-anchor="middle" font-size="18" font-weight="700" fill="#075f86">2</text>
+<g color="#075f86" transform="translate(35 60) scale(0.86) rotate(90)"><use xlink:href="#fork"/><use xlink:href="#A"/><use xlink:href="#C"/><use xlink:href="#D"/></g>
+</g>
+</g>
+<g transform="translate(459 548)">
+<use xlink:href="#pair"/>
+<g id="v43">
+<text x="11" y="26" text-anchor="middle" font-size="18" font-weight="700" fill="#162e41">3</text>
+<g color="#162e41" transform="translate(35 20) scale(0.86) rotate(135)"><use xlink:href="#fork"/><use xlink:href="#A"/><use xlink:href="#C"/></g>
+</g>
+<g id="v107">
+<text x="11" y="66" text-anchor="middle" font-size="18" font-weight="700" fill="#075f86">3</text>
+<g color="#075f86" transform="translate(35 60) scale(0.86) rotate(135)"><use xlink:href="#fork"/><use xlink:href="#A"/><use xlink:href="#C"/><use xlink:href="#D"/></g>
+</g>
+</g>
+<g transform="translate(597 548)">
+<use xlink:href="#pair"/>
+<g id="v44">
+<text x="11" y="26" text-anchor="middle" font-size="18" font-weight="700" fill="#162e41">4</text>
+<g color="#162e41" transform="translate(35 20) scale(0.86) rotate(180)"><use xlink:href="#fork"/><use xlink:href="#A"/><use xlink:href="#C"/></g>
+</g>
+<g id="v108">
+<text x="11" y="66" text-anchor="middle" font-size="18" font-weight="700" fill="#075f86">4</text>
+<g color="#075f86" transform="translate(35 60) scale(0.86) rotate(180)"><use xlink:href="#fork"/><use xlink:href="#A"/><use xlink:href="#C"/><use xlink:href="#D"/></g>
+</g>
+</g>
+<g transform="translate(735 548)">
+<use xlink:href="#pair"/>
+<g id="v45">
+<text x="11" y="26" text-anchor="middle" font-size="18" font-weight="700" fill="#162e41">5</text>
+<g color="#162e41" transform="translate(35 20) scale(0.86) rotate(225)"><use xlink:href="#fork"/><use xlink:href="#A"/><use xlink:href="#C"/></g>
+</g>
+<g id="v109">
+<text x="11" y="66" text-anchor="middle" font-size="18" font-weight="700" fill="#075f86">5</text>
+<g color="#075f86" transform="translate(35 60) scale(0.86) rotate(225)"><use xlink:href="#fork"/><use xlink:href="#A"/><use xlink:href="#C"/><use xlink:href="#D"/></g>
+</g>
+</g>
+<g transform="translate(873 548)">
+<use xlink:href="#pair"/>
+<g id="v46">
+<text x="11" y="26" text-anchor="middle" font-size="18" font-weight="700" fill="#162e41">6</text>
+<g color="#162e41" transform="translate(35 20) scale(0.86) rotate(270)"><use xlink:href="#fork"/><use xlink:href="#A"/><use xlink:href="#C"/></g>
+</g>
+<g id="v110">
+<text x="11" y="66" text-anchor="middle" font-size="18" font-weight="700" fill="#075f86">6</text>
+<g color="#075f86" transform="translate(35 60) scale(0.86) rotate(270)"><use xlink:href="#fork"/><use xlink:href="#A"/><use xlink:href="#C"/><use xlink:href="#D"/></g>
+</g>
+</g>
+<g transform="translate(1011 548)">
+<use xlink:href="#pair"/>
+<g id="v47">
+<text x="11" y="26" text-anchor="middle" font-size="18" font-weight="700" fill="#162e41">7</text>
+<g color="#162e41" transform="translate(35 20) scale(0.86) rotate(315)"><use xlink:href="#fork"/><use xlink:href="#A"/><use xlink:href="#C"/></g>
+</g>
+<g id="v111">
+<text x="11" y="66" text-anchor="middle" font-size="18" font-weight="700" fill="#075f86">7</text>
+<g color="#075f86" transform="translate(35 60) scale(0.86) rotate(315)"><use xlink:href="#fork"/><use xlink:href="#A"/><use xlink:href="#C"/><use xlink:href="#D"/></g>
+</g>
+</g>
+<!-- Values 48–55 and 112–119. -->
+<g transform="translate(45 632)">
+<use xlink:href="#pair"/>
+<g id="v48">
+<text x="11" y="26" text-anchor="middle" font-size="18" font-weight="700" fill="#162e41">8</text>
+<g color="#162e41" transform="translate(35 20) scale(0.86) rotate(0)"><use xlink:href="#fork"/><use xlink:href="#B"/><use xlink:href="#C"/></g>
+</g>
+<g id="v112">
+<text x="11" y="66" text-anchor="middle" font-size="18" font-weight="700" fill="#075f86">8</text>
+<g color="#075f86" transform="translate(35 60) scale(0.86) rotate(0)"><use xlink:href="#fork"/><use xlink:href="#B"/><use xlink:href="#C"/><use xlink:href="#D"/></g>
+</g>
+</g>
+<g transform="translate(183 632)">
+<use xlink:href="#pair"/>
+<g id="v49">
+<text x="11" y="26" text-anchor="middle" font-size="18" font-weight="700" fill="#162e41">9</text>
+<g color="#162e41" transform="translate(35 20) scale(0.86) rotate(45)"><use xlink:href="#fork"/><use xlink:href="#B"/><use xlink:href="#C"/></g>
+</g>
+<g id="v113">
+<text x="11" y="66" text-anchor="middle" font-size="18" font-weight="700" fill="#075f86">9</text>
+<g color="#075f86" transform="translate(35 60) scale(0.86) rotate(45)"><use xlink:href="#fork"/><use xlink:href="#B"/><use xlink:href="#C"/><use xlink:href="#D"/></g>
+</g>
+</g>
+<g transform="translate(321 632)">
+<use xlink:href="#pair"/>
+<g id="v50">
+<text x="11" y="26" text-anchor="middle" font-size="18" font-weight="700" fill="#162e41">◌́</text>
+<g color="#162e41" transform="translate(35 20) scale(0.86) rotate(90)"><use xlink:href="#fork"/><use xlink:href="#B"/><use xlink:href="#C"/></g>
+</g>
+<g id="v114">
+<text x="11" y="66" text-anchor="middle" font-size="18" font-weight="700" fill="#075f86">◌́</text>
+<g color="#075f86" transform="translate(35 60) scale(0.86) rotate(90)"><use xlink:href="#fork"/><use xlink:href="#B"/><use xlink:href="#C"/><use xlink:href="#D"/></g>
+</g>
+</g>
+<g transform="translate(459 632)">
+<use xlink:href="#pair"/>
+<g id="v51">
+<text x="11" y="26" text-anchor="middle" font-size="18" font-weight="700" fill="#162e41">◌̀</text>
+<g color="#162e41" transform="translate(35 20) scale(0.86) rotate(135)"><use xlink:href="#fork"/><use xlink:href="#B"/><use xlink:href="#C"/></g>
+</g>
+<g id="v115">
+<text x="11" y="66" text-anchor="middle" font-size="18" font-weight="700" fill="#075f86">`</text>
+<g color="#075f86" transform="translate(35 60) scale(0.86) rotate(135)"><use xlink:href="#fork"/><use xlink:href="#B"/><use xlink:href="#C"/><use xlink:href="#D"/></g>
+</g>
+</g>
+<g transform="translate(597 632)">
+<use xlink:href="#pair"/>
+<g id="v52">
+<text x="11" y="26" text-anchor="middle" font-size="18" font-weight="700" fill="#162e41">◌̂</text>
+<g color="#162e41" transform="translate(35 20) scale(0.86) rotate(180)"><use xlink:href="#fork"/><use xlink:href="#B"/><use xlink:href="#C"/></g>
+</g>
+<g id="v116">
+<text x="11" y="66" text-anchor="middle" font-size="18" font-weight="700" fill="#075f86">^</text>
+<g color="#075f86" transform="translate(35 60) scale(0.86) rotate(180)"><use xlink:href="#fork"/><use xlink:href="#B"/><use xlink:href="#C"/><use xlink:href="#D"/></g>
+</g>
+</g>
+<g transform="translate(735 632)">
+<use xlink:href="#pair"/>
+<g id="v53">
+<text x="11" y="26" text-anchor="middle" font-size="18" font-weight="700" fill="#162e41">◌̃</text>
+<g color="#162e41" transform="translate(35 20) scale(0.86) rotate(225)"><use xlink:href="#fork"/><use xlink:href="#B"/><use xlink:href="#C"/></g>
+</g>
+<g id="v117">
+<text x="11" y="66" text-anchor="middle" font-size="18" font-weight="700" fill="#075f86">~</text>
+<g color="#075f86" transform="translate(35 60) scale(0.86) rotate(225)"><use xlink:href="#fork"/><use xlink:href="#B"/><use xlink:href="#C"/><use xlink:href="#D"/></g>
+</g>
+</g>
+<g transform="translate(873 632)">
+<use xlink:href="#pair"/>
+<g id="v54">
+<text x="11" y="26" text-anchor="middle" font-size="18" font-weight="700" fill="#162e41">◌̈</text>
+<g color="#162e41" transform="translate(35 20) scale(0.86) rotate(270)"><use xlink:href="#fork"/><use xlink:href="#B"/><use xlink:href="#C"/></g>
+</g>
+<g id="v118">
+<text x="11" y="66" text-anchor="middle" font-size="18" font-weight="700" fill="#075f86">◌̈</text>
+<g color="#075f86" transform="translate(35 60) scale(0.86) rotate(270)"><use xlink:href="#fork"/><use xlink:href="#B"/><use xlink:href="#C"/><use xlink:href="#D"/></g>
+</g>
+</g>
+<g transform="translate(1011 632)">
+<use xlink:href="#pair"/>
+<g id="v55">
+<text x="11" y="26" text-anchor="middle" font-size="18" font-weight="700" fill="#162e41">◌̧</text>
+<g color="#162e41" transform="translate(35 20) scale(0.86) rotate(315)"><use xlink:href="#fork"/><use xlink:href="#B"/><use xlink:href="#C"/></g>
+</g>
+<g id="v119">
+<text x="11" y="66" text-anchor="middle" font-size="18" font-weight="700" fill="#075f86">◌̧</text>
+<g color="#075f86" transform="translate(35 60) scale(0.86) rotate(315)"><use xlink:href="#fork"/><use xlink:href="#B"/><use xlink:href="#C"/><use xlink:href="#D"/></g>
+</g>
+</g>
+<!-- Values 56–63 and 120–127. -->
+<g transform="translate(45 716)">
+<use xlink:href="#pair"/>
+<g id="v56">
+<text x="11" y="26" text-anchor="middle" font-size="18" font-weight="700" fill="#162e41">↵</text>
+<g color="#162e41" transform="translate(35 20) scale(0.86) rotate(0)"><use xlink:href="#fork"/><use xlink:href="#A"/><use xlink:href="#B"/><use xlink:href="#C"/></g>
+</g>
+<g id="v120">
+<text x="11" y="66" text-anchor="middle" font-size="18" font-weight="700" fill="#075f86">↵</text>
+<g color="#075f86" transform="translate(35 60) scale(0.86) rotate(0)"><use xlink:href="#fork"/><use xlink:href="#A"/><use xlink:href="#B"/><use xlink:href="#C"/><use xlink:href="#D"/></g>
+</g>
+</g>
+<g transform="translate(183 716)">
+<use xlink:href="#pair"/>
+<g id="v57">
+<text x="11" y="26" text-anchor="middle" font-size="18" font-weight="700" fill="#162e41">:</text>
+<g color="#162e41" transform="translate(35 20) scale(0.86) rotate(45)"><use xlink:href="#fork"/><use xlink:href="#A"/><use xlink:href="#B"/><use xlink:href="#C"/></g>
+</g>
+<g id="v121">
+<text x="11" y="66" text-anchor="middle" font-size="18" font-weight="700" fill="#075f86">:</text>
+<g color="#075f86" transform="translate(35 60) scale(0.86) rotate(45)"><use xlink:href="#fork"/><use xlink:href="#A"/><use xlink:href="#B"/><use xlink:href="#C"/><use xlink:href="#D"/></g>
+</g>
+</g>
+<g transform="translate(321 716)">
+<use xlink:href="#pair"/>
+<g id="v58">
+<text x="11" y="26" text-anchor="middle" font-size="18" font-weight="700" fill="#162e41">;</text>
+<g color="#162e41" transform="translate(35 20) scale(0.86) rotate(90)"><use xlink:href="#fork"/><use xlink:href="#A"/><use xlink:href="#B"/><use xlink:href="#C"/></g>
+</g>
+<g id="v122">
+<text x="11" y="66" text-anchor="middle" font-size="18" font-weight="700" fill="#075f86">;</text>
+<g color="#075f86" transform="translate(35 60) scale(0.86) rotate(90)"><use xlink:href="#fork"/><use xlink:href="#A"/><use xlink:href="#B"/><use xlink:href="#C"/><use xlink:href="#D"/></g>
+</g>
+</g>
+<g transform="translate(459 716)">
+<use xlink:href="#pair"/>
+<g id="v59">
+<text x="11" y="26" text-anchor="middle" font-size="18" font-weight="700" fill="#162e41">"</text>
+<g color="#162e41" transform="translate(35 20) scale(0.86) rotate(135)"><use xlink:href="#fork"/><use xlink:href="#A"/><use xlink:href="#B"/><use xlink:href="#C"/></g>
+</g>
+<g id="v123">
+<text x="11" y="66" text-anchor="middle" font-size="18" font-weight="700" fill="#075f86">"</text>
+<g color="#075f86" transform="translate(35 60) scale(0.86) rotate(135)"><use xlink:href="#fork"/><use xlink:href="#A"/><use xlink:href="#B"/><use xlink:href="#C"/><use xlink:href="#D"/></g>
+</g>
+</g>
+<g transform="translate(597 716)">
+<use xlink:href="#pair"/>
+<g id="v60">
+<text x="11" y="26" text-anchor="middle" font-size="18" font-weight="700" fill="#162e41">(</text>
+<g color="#162e41" transform="translate(35 20) scale(0.86) rotate(180)"><use xlink:href="#fork"/><use xlink:href="#A"/><use xlink:href="#B"/><use xlink:href="#C"/></g>
+</g>
+<g id="v124">
+<text x="11" y="66" text-anchor="middle" font-size="18" font-weight="700" fill="#075f86">[</text>
+<g color="#075f86" transform="translate(35 60) scale(0.86) rotate(180)"><use xlink:href="#fork"/><use xlink:href="#A"/><use xlink:href="#B"/><use xlink:href="#C"/><use xlink:href="#D"/></g>
+</g>
+</g>
+<g transform="translate(735 716)">
+<use xlink:href="#pair"/>
+<g id="v61">
+<text x="11" y="26" text-anchor="middle" font-size="18" font-weight="700" fill="#162e41">)</text>
+<g color="#162e41" transform="translate(35 20) scale(0.86) rotate(225)"><use xlink:href="#fork"/><use xlink:href="#A"/><use xlink:href="#B"/><use xlink:href="#C"/></g>
+</g>
+<g id="v125">
+<text x="11" y="66" text-anchor="middle" font-size="18" font-weight="700" fill="#075f86">]</text>
+<g color="#075f86" transform="translate(35 60) scale(0.86) rotate(225)"><use xlink:href="#fork"/><use xlink:href="#A"/><use xlink:href="#B"/><use xlink:href="#C"/><use xlink:href="#D"/></g>
+</g>
+</g>
+<g transform="translate(873 716)">
+<use xlink:href="#pair"/>
+<g id="v62">
+<text x="11" y="26" text-anchor="middle" font-size="18" font-weight="700" fill="#162e41">/</text>
+<g color="#162e41" transform="translate(35 20) scale(0.86) rotate(270)"><use xlink:href="#fork"/><use xlink:href="#A"/><use xlink:href="#B"/><use xlink:href="#C"/></g>
+</g>
+<g id="v126">
+<text x="11" y="66" text-anchor="middle" font-size="18" font-weight="700" fill="#075f86">/</text>
+<g color="#075f86" transform="translate(35 60) scale(0.86) rotate(270)"><use xlink:href="#fork"/><use xlink:href="#A"/><use xlink:href="#B"/><use xlink:href="#C"/><use xlink:href="#D"/></g>
+</g>
+</g>
+<g transform="translate(1011 716)">
+<use xlink:href="#pair"/>
+<g id="v63">
+<text x="11" y="26" text-anchor="middle" font-size="15" font-weight="700" fill="#162e41">@</text>
+<g color="#162e41" transform="translate(35 20) scale(0.86) rotate(315)"><use xlink:href="#fork"/><use xlink:href="#A"/><use xlink:href="#B"/><use xlink:href="#C"/></g>
+</g>
+<g id="v127">
+<text x="11" y="66" text-anchor="middle" font-size="15" font-weight="700" fill="#075f86">@</text>
+<g color="#075f86" transform="translate(35 60) scale(0.86) rotate(315)"><use xlink:href="#fork"/><use xlink:href="#A"/><use xlink:href="#B"/><use xlink:href="#C"/><use xlink:href="#D"/></g>
+</g>
+</g>
+</g>
+</svg>
