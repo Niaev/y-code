@@ -1,6 +1,10 @@
 <h1 align="center">Y Code</h1>
 
 <p align="center">
+<img src="imgs/y-code.svg" width="112" alt="Y Code logo">
+</p>
+
+<p align="center">
 A way of writing text in eight directions
 </p>
 
@@ -37,8 +41,9 @@ into `A`, `E` and `I`.
 There are [128 ways to draw a symbol](SPECIFICATION.md#alphabet).
 You only need three of them for this example.
 
-[See the whole alphabet side by side](imgs/alphabet.svg). If you have
-a printer handy, each of these sheets fits on one A4 page.
+![Y Code alphabet with base and junction forms side by side](imgs/alphabet.svg)
+
+If you have a printer handy, each of these sheets fits on one A4 page.
 
 * [Copy the alphabet](imgs/alphabet-practice.svg) — Two 10 mm squares
   beside each of the 128 symbols. Print in landscape.
@@ -77,6 +82,10 @@ without writing a space, even in the middle of a word.
 
 On the keyboard where this started, Y is one key to the right of T.
 Then it turned out to be a pretty useful shape.
+
+Wondering what the logo means? Draw all 128 symbols on top of each
+other and circle the result. Just like T Code, the whole alphabet is
+right there at the top of the page.
 
 ## Can I use it already?
 
