@@ -1,8 +1,8 @@
 # Where do we go from here?
 
-We're at the first stage. A checked box means the work is in this
-repository. The [specification](SPECIFICATION.md) describes what a
-reader and a writer should agree on, even before either one uses Python.
+Stage 1 is complete. Next up is the Python implementation of
+[classical Y Code](SPECIFICATION.md). A checked box means the work
+is in this repository.
 
 ## 1. Write down the rules
 
@@ -17,8 +17,10 @@ reader and a writer should agree on, even before either one uses Python.
 * [x] Check unlabeled glyphs in black and white. All 128 raster patterns
   were distinct at 5, 7 and 10 mm at both 150 and 300 dpi. This checks
   the drawings only. It says nothing about human recognition rates.
-* [ ] Try it on paper. Record which pens and sizes work for the stem,
-  junction dot and starting circle. Try the messages without the key.
+* [x] Record the [first paper test](SPECIFICATION.md#how-small-can-you-write)
+  for print, pen and pencil, including stem direction and junction dots.
+* [x] Check the starting circle and record whether the reader still
+  needed the alphabet for reference.
 * [x] Set the [text defaults](SPECIFICATION.md#text-input-conventions).
   Reject malformed movements even when ignoring unsupported characters.
 * [x] Define [version 1 binary framing](SPECIFICATION.md#file-framing).

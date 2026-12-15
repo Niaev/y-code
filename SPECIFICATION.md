@@ -5,6 +5,7 @@ to write a message by hand or to check an independent implementation.
 The [roadmap](ROADMAP.md) tracks what remains to be tested and built.
 
 * [Drawing a symbol](#drawing-a-symbol)
+  * [How small can you write?](#how-small-can-you-write)
 * [Alphabet](#alphabet)
 * [Forming sentences](#forming-sentences)
 * [Accents](#accents)
@@ -44,6 +45,30 @@ to distinguish a marked junction from three lines meeting there.
 
 Circle the first symbol, leaving enough room to see all its dots. The
 circle marks the start of the message and takes no space in the alphabet.
+
+### How small can you write?
+
+Try **7 mm squares** for handwriting. If you use a broad pen, try the
+10 mm grid. Here's what one reader found with the
+[handwriting sheet](imgs/handwriting.svg), using the sizes printed on it.
+
+| Medium | Smallest clear size tested | Observations |
+| --- | --- | --- |
+| Printed symbols | 5 mm | The stem was still easy to identify. |
+| Pen | 7 mm | At 5 mm an unmarked junction could look like a dot. With a broad pen, even 7 mm could be hard to read. |
+| Sharp pencil | 5 mm | 7 mm was more comfortable. |
+
+At 5 mm, even when the dots were clear, the direction of a handwritten
+stem could be easy to misread. If you're unsure, try copying `a` and `A`
+next to each other to check the junction, then `a` and `e` to check the stem.
+
+The reader could easily spot the starting circle and still needed to
+consult the alphabet to read the messages.
+
+The 50 mm line measured 45 mm on that printout. That's 90% of the intended
+width. If the page scaled evenly, the 5, 7 and 10 mm squares measured
+about 4.5, 6.3 and 9 mm respectively. Use the printed labels to compare
+rows and a ruler to compare different printouts.
 
 ## Alphabet
 
