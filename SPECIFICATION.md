@@ -11,6 +11,8 @@ The [roadmap](ROADMAP.md) lists the decisions still open.
 * [Preparing text](#preparing-text)
 * [Choosing a layout](#choosing-a-layout)
 * [Binary representation](#binary-representation)
+  * [File framing](#file-framing)
+  * [Reading binary data on paper](#reading-binary-data-on-paper)
 * [Test vectors](#test-vectors)
 
 ## Drawing a symbol
@@ -47,6 +49,13 @@ circle marks the start of the message and takes no space in the alphabet.
 Pick a row by the tips you marked. Pick a column by the direction of
 the stem. Columns start at south and go clockwise in steps of 45°.
 The ranges on the left are decimal glyph values, increasing left to right.
+
+![All 128 glyphs paired by their junction dot, with the same rows and columns as the tables below](imgs/alphabet.svg)
+
+The chart uses blue to point out the junction forms. You only need one
+color of ink. For practice, print the [A4 handwriting sheet](imgs/handwriting.svg)
+at actual size and check the 50 mm line. The three cell sizes are trial
+sizes. None is a required minimum.
 
 ### Without a junction dot
 
@@ -137,6 +146,12 @@ A nonempty sheet needs exactly one start. A reader can recover the order
 without knowing how the writer chose the spaces. The entire layout can
 be shifted to fit a page without changing that order.
 
+![Reading aei, Hebr and a silent northeast move, in numbered order](imgs/reading.svg)
+
+The dashed arrow passes over a cell you've already read. Your actual
+step stays in the same column. See the [coordinates](#test-vectors)
+for all three examples.
+
 ## Accents
 
 Write an accent **before** the letter, much like typing on a keyboard.
@@ -190,6 +205,39 @@ When entering spatial instructions, write `{n}`, `{ne}`, `{e}`, `{se}`,
 unsupported characters. Each inserts one silent move. For example,
 `a{ne}b` reads as `ab`. Braces aren't letters in the alphabet.
 
+### Text input conventions
+
+These are proposed defaults for review. They keep the same 128 glyphs
+and reading order.
+
+* Use `strict` by default. Report the first unsupported character and
+  its location. Under `ignore`, drop unsupported characters while
+  keeping supported punctuation and whitespace.
+* Read CRLF as one LF, then turn each remaining CR into LF. Preserve
+  leading, trailing and repeated line breaks. A tab is unsupported.
+* Use straight double and single quotes (U+0022 and U+0027). The double
+  quote at 59 or 123 works at both ends of a quotation. Curly quotes
+  follow the unsupported character policy until an optional substitution
+  policy exists.
+* Parse each brace expression as a complete movement before applying the
+  text policy. Only the eight lowercase spellings above are valid.
+  Reject unknown, empty, nested or unclosed escapes and unmatched closing
+  braces under either policy. Report the location of the offending brace.
+  Otherwise a typo like `{north}` might write five letters into a message.
+* An empty message produces zero glyphs and no start circle. A sheet
+  with no occupied cells and no circle reads as empty text. A circle
+  without a glyph is invalid. A silent move still needs a start circle
+  when it's first, even if there's nothing to print as text.
+
+| Input | Expected result |
+| --- | --- |
+| `"a"` | Values 59, 8, 59 |
+| `a` then CRLF then CR then `b` | Values 8, 56, 56, 9 |
+| `a#b` | Error in `strict`, values 8, 9 in `ignore` |
+| `{NE}`, `{north}`, `{}`, `{s` or `a}` | Syntax error under either policy |
+| Empty input | Zero glyphs |
+| `{s}` | One glyph, value 64, and empty decoded text |
+
 ## Choosing a layout
 
 **Canonical writing** uses eastward spaces (value 6), the form without
@@ -236,9 +284,86 @@ Keep these two uses separate.
   Recover the groups directly from the glyphs. Text decoding would lose
   distinctions such as 40 and 104, which both read as `0`.
 
-The bit layout of a single glyph is settled. The file format for packing
-groups, preserving the original length and identifying the mode is open.
+### File framing
+
+This proposed version 1 format is for review. It puts the header in
+the file, outside the drawing. No glyph is reserved as a delimiter.
 Binary representation by itself provides no secrecy.
+
+| Byte offset | Size in bytes | Contents |
+| --- | --- | --- |
+| 0 | 2 | ASCII `YC` (hex `59 43`) |
+| 2 | 1 | Version `01` |
+| 3 | 1 | Mode from the table below |
+| 4 | 8 | Unsigned count, most significant byte first |
+| 12 | Variable | Payload |
+
+One file contains one message. For a count of **n**, use the following
+units. Text counts include every prefix, space and silent move.
+
+| Mode | What the count means | Payload | What the reader returns |
+| --- | --- | --- | --- |
+| 00 | n glyphs | Packed seven-bit values | Decoded text |
+| 01 | n glyphs | Packed seven-bit values | Exact glyph values in reading order |
+| 02 | n bytes | The n original bytes | Exact bytes |
+
+For modes 00 and 01, concatenate the seven bits of each value, most
+significant bit first. Cut across glyph boundaries every eight bits.
+Pad only the last byte with zeros on the right. The payload occupies
+`ceil(7 × n / 8)` bytes. Read exactly n values. For instance, the final
+zero in the second example below is a real glyph, even though the
+payload looks like padding.
+
+~~~text
+                         Count (8 bytes)         Payload
+YC    Ver Mode           ───────────────────────
+59 43 01  00             00 00 00 00 00 00 00 03  10 24 50    abc
+59 43 01  01             00 00 00 00 00 00 00 02  00 00       glyphs 0, 0
+59 43 01  01             00 00 00 00 00 00 00 02  51 A0       glyphs 40, 104
+59 43 01  02             00 00 00 00 00 00 00 02  A5 00       bytes A5 00
+~~~
+
+In every mode, a count of zero means a header with no payload.
+Reject an incomplete header, wrong signature, unknown version or mode,
+wrong payload size, extra bytes or nonzero padding. Check the declared
+size against available data before allocating space for it.
+
+### Reading binary data on paper
+
+An ordinary sheet has no file header. Read it as text by default.
+A reader can always request the exact glyph sequence. For arbitrary
+bytes, the writer must tell the reader to choose binary mode. The
+drawing alone can't tell these interpretations apart.
+
+To put mode 02 on paper, split the original bytes into seven-bit groups
+from the most significant end. Pad only the last group with zeros on
+the right. Draw those values directly, with no text substitutions.
+
+For example, two bytes `A5 00` give three glyphs.
+
+~~~text
+Bytes       10100101 00000000
+Groups      1010010 1000000 00
+Padded      1010010 1000000 0000000
+Values         82      64       0
+~~~
+
+To recover the bytes from **m** glyphs, take `floor(7 × m / 8)` complete
+bytes. The writer added at most six bits, so a seventh leftover bit
+means an impossible length. Reject that case or any nonzero leftover
+bits. When a file count is present, the result must also match that count.
+Never trim whole zeros. Here the last glyph is a space in text mode and
+part of the last byte in binary mode.
+
+| Binary sheet, decimal glyphs | Result in hex |
+| --- | --- |
+| Empty sheet | Empty byte sequence |
+| 0, 0 | 00 |
+| 127, 64 | FF |
+| 82, 64, 0 | A5 00 |
+| 0, 64, 64, 48, 32, 20, 12, 7 | 01 02 03 04 05 06 07 |
+| 0 | Invalid length |
+| 127, 65 | Invalid padding |
 
 ## Test vectors
 

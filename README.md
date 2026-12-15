@@ -37,6 +37,9 @@ into `A`, `E` and `I`.
 There are [128 ways to draw a symbol](SPECIFICATION.md#alphabet).
 You only need three of them for this example.
 
+[See the whole alphabet side by side](imgs/alphabet.svg) or
+[print a sheet to practice on](imgs/handwriting.svg).
+
 ### Forming sentences
 
 Try writing `aei`. Circle the first symbol. The `a` tells you to put
@@ -54,6 +57,8 @@ Keep going up. Here's the result, using letters in place of the symbols.
 Start at the circle and follow the stems. On your way back up, skip
 the `a` you've already read. That's how you get `aei` out of a piece of
 paper that seems to say `iae`.
+
+![Three examples of following the stem, starting with aei](imgs/reading.svg)
 
 A plain Y without dots is a space. You get to choose which way it points.
 Add a dot at the center of that same Y and you can change direction

@@ -11,14 +11,15 @@ reader and a writer should agree on, even before either one uses Python.
 * [x] Explain how to start, skip occupied cells, cross paths and stop.
 * [x] Describe canonical writing, space choices and silent movements.
 * [x] Assign the seven bits and give examples with known answers.
-* [ ] Draw the reference diagrams and check them against the tables.
-* [ ] Try the alphabet on paper. Check how well the stem, junction dot
-  and starting circle stand out when the symbols get small.
-* [ ] Settle input details such as malformed escapes, the double quote
-  character, line endings and how to represent a completely empty sheet.
-* [ ] Define binary framing. Specify how to distinguish text, exact glyph
-  sequences and arbitrary bytes, how bits cross byte boundaries and how
-  to preserve length when the last group needs padding.
+* [x] Check the [alphabet](imgs/alphabet.svg) and [reading diagrams](imgs/reading.svg)
+  against the 128 values and the worked examples.
+* [x] Prepare a [printable A4 handwriting sheet](imgs/handwriting.svg).
+* [ ] Try it on paper. Record which pens and sizes work for the stem,
+  junction dot and starting circle. Try the messages without the key.
+* [ ] Review the [text defaults](SPECIFICATION.md#text-input-conventions),
+  especially what happens when a movement escape is malformed.
+* [ ] Review the [binary file proposal](SPECIFICATION.md#file-framing)
+  and how a reader identifies binary data on paper.
 
 ## 2. Implement classical Y Code in Python
 
