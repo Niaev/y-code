@@ -2,7 +2,7 @@
 
 This is the working specification for classical Y Code. You can use it
 to write a message by hand or to check an independent implementation.
-The [roadmap](ROADMAP.md) lists the decisions still open.
+The [roadmap](ROADMAP.md) tracks what remains to be tested and built.
 
 * [Drawing a symbol](#drawing-a-symbol)
 * [Alphabet](#alphabet)
@@ -11,6 +11,7 @@ The [roadmap](ROADMAP.md) lists the decisions still open.
 * [Preparing text](#preparing-text)
 * [Choosing a layout](#choosing-a-layout)
 * [Binary representation](#binary-representation)
+  * [One drawing, three readings](#one-drawing-three-readings)
   * [File framing](#file-framing)
   * [Reading binary data on paper](#reading-binary-data-on-paper)
 * [Test vectors](#test-vectors)
@@ -68,7 +69,7 @@ sizes. None is a required minimum.
 | 32–39 | C | y | z | . | , | ? | ! | - | ' |
 | 40–47 | AC | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
 | 48–55 | BC | 8 | 9 | ◌́ | ◌̀ | ◌̂ | ◌̃ | ◌̈ | ◌̧ |
-| 56–63 | ABC | ↵ | : | ; | “ | ( | ) | / | @ |
+| 56–63 | ABC | ↵ | : | ; | <code>"</code> | ( | ) | / | @ |
 
 ### With a junction dot
 
@@ -81,7 +82,7 @@ sizes. None is a required minimum.
 | 96–103 | C | Y | Z | … | , | ¿ | ¡ | — | ' |
 | 104–111 | AC | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
 | 112–119 | BC | 8 | 9 | ◌́ | <code>&#96;</code> | <code>^</code> | <code>~</code> | ◌̈ | ◌̧ |
-| 120–127 | ABC | ↵ | : | ; | “ | [ | ] | / | @ |
+| 120–127 | ABC | ↵ | : | ; | <code>"</code> | [ | ] | / | @ |
 
 ### Reading the tables
 
@@ -92,8 +93,8 @@ sizes. None is a required minimum.
 * **◌** marks a prefix in the table. The dotted circle itself never
   appears in the text. The grave accent, circumflex and tilde without
   that circle are literal characters.
-* **“** labels the double quote position in the original chart.
-  The apostrophe has its own position.
+* Use the same straight double quote (`"`) to open and close a quotation.
+  The straight apostrophe (`'`) has its own position.
 
 Compare the two tables one cell at a time. Adding D capitalizes 26
 letters, turns 8 spaces into silent moves, makes 3 accent marks literal
@@ -207,9 +208,6 @@ unsupported characters. Each inserts one silent move. For example,
 
 ### Text input conventions
 
-These are proposed defaults for review. They keep the same 128 glyphs
-and reading order.
-
 * Use `strict` by default. Report the first unsupported character and
   its location. Under `ignore`, drop unsupported characters while
   keeping supported punctuation and whitespace.
@@ -284,10 +282,24 @@ Keep these two uses separate.
   Recover the groups directly from the glyphs. Text decoding would lose
   distinctions such as 40 and 104, which both read as `0`.
 
+### One drawing, three readings
+
+Suppose you find a circled 40 with a 64 below it. Follow the stems and
+you'll recover the same two values every time. What should you keep?
+
+| Goal | Result | Why |
+| --- | --- | --- |
+| Read the text | `0` | 40 is the digit zero. The silent move at 64 emits no text. |
+| Copy the drawing | 40, 64 | Both glyphs matter, even the silent one. |
+| Recover the original byte | `51` in hex | Join `0101000` and `1000000`. Take the byte `01010001` and check the six padding zeros. |
+
+That byte happens to be the ASCII letter `Q`. If you only kept the
+decoded text `0`, you could no longer recover it.
+
 ### File framing
 
-This proposed version 1 format is for review. It puts the header in
-the file, outside the drawing. No glyph is reserved as a delimiter.
+Version 1 uses a 12-byte header in the file, outside the drawing.
+The header never becomes part of the path. No glyph is reserved as a delimiter.
 Binary representation by itself provides no secrecy.
 
 | Byte offset | Size in bytes | Contents |
@@ -323,6 +335,11 @@ YC    Ver Mode           ──────────────────�
 59 43 01  02             00 00 00 00 00 00 00 02  A5 00       bytes A5 00
 ~~~
 
+For the [same drawing](#one-drawing-three-readings) of 40 and 64,
+modes 00 and 01 both have count 2 and payload `51 00`. Mode 02 has
+count 1 and payload `51`. Its final six zero bits appear only when
+the byte is split into glyphs for the sheet.
+
 In every mode, a count of zero means a header with no payload.
 Reject an incomplete header, wrong signature, unknown version or mode,
 wrong payload size, extra bytes or nonzero padding. Check the declared
@@ -330,7 +347,8 @@ size against available data before allocating space for it.
 
 ### Reading binary data on paper
 
-An ordinary sheet has no file header. Read it as text by default.
+Every nonempty sheet uses one start circle, including binary sheets.
+Read a bare drawing as text unless the reader explicitly selects binary mode.
 A reader can always request the exact glyph sequence. For arbitrary
 bytes, the writer must tell the reader to choose binary mode. The
 drawing alone can't tell these interpretations apart.

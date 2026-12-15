@@ -14,12 +14,16 @@ reader and a writer should agree on, even before either one uses Python.
 * [x] Check the [alphabet](imgs/alphabet.svg) and [reading diagrams](imgs/reading.svg)
   against the 128 values and the worked examples.
 * [x] Prepare a [printable A4 handwriting sheet](imgs/handwriting.svg).
+* [x] Check unlabeled glyphs in black and white. All 128 raster patterns
+  were distinct at 5, 7 and 10 mm at both 150 and 300 dpi. This checks
+  the drawings only. It says nothing about human recognition rates.
 * [ ] Try it on paper. Record which pens and sizes work for the stem,
   junction dot and starting circle. Try the messages without the key.
-* [ ] Review the [text defaults](SPECIFICATION.md#text-input-conventions),
-  especially what happens when a movement escape is malformed.
-* [ ] Review the [binary file proposal](SPECIFICATION.md#file-framing)
-  and how a reader identifies binary data on paper.
+* [x] Set the [text defaults](SPECIFICATION.md#text-input-conventions).
+  Reject malformed movements even when ignoring unsupported characters.
+* [x] Define [version 1 binary framing](SPECIFICATION.md#file-framing).
+  Keep one start circle. Read a drawing as text by default and select
+  binary mode explicitly to recover bytes.
 
 ## 2. Implement classical Y Code in Python
 
