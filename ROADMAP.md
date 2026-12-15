@@ -1,0 +1,72 @@
+# Where do we go from here?
+
+We're at the first stage. A checked box means the work is in this
+repository. The [specification](SPECIFICATION.md) describes what a
+reader and a writer should agree on, even before either one uses Python.
+
+## 1. Write down the rules
+
+* [x] Describe the Y, its four dots, eight directions and 128 values.
+* [x] Define capitalization, punctuation, accents and free variation.
+* [x] Explain how to start, skip occupied cells, cross paths and stop.
+* [x] Describe canonical writing, space choices and silent movements.
+* [x] Assign the seven bits and give examples with known answers.
+* [ ] Draw the reference diagrams and check them against the tables.
+* [ ] Try the alphabet on paper. Check how well the stem, junction dot
+  and starting circle stand out when the symbols get small.
+* [ ] Settle input details such as malformed escapes, the double quote
+  character, line endings and how to represent a completely empty sheet.
+* [ ] Define binary framing. Specify how to distinguish text, exact glyph
+  sequences and arbitrary bytes, how bits cross byte boundaries and how
+  to preserve length when the last group needs padding.
+
+## 2. Implement classical Y Code in Python
+
+* [ ] Share one alphabet and direction table between the encoder and decoder.
+* [ ] Handle composed and decomposed accents, literal marks, silent movement
+  escapes and the `strict` and `ignore` policies.
+* [ ] Encode text canonically. Accept every legal variant when reading.
+* [ ] Place glyphs by coordinate and recover their order from a layout.
+  Detect invalid starts and leftover glyphs.
+* [ ] Serialize exact glyphs and support arbitrary binary data using the
+  agreed framing. Check that trailing zero bits survive a round trip.
+* [ ] Generate SVG by default and offer PNG export.
+* [ ] Add a small CLI and examples for people who prefer to import the
+  functions directly. Document actual requirements and commands.
+* [ ] Check the [test vectors](SPECIFICATION.md#test-vectors) and automate
+  round trips for supported text, layouts, all 128 glyph values and bytes.
+  Test long jumps and sparse messages as well as small, dense ones.
+
+### How big can a message get?
+
+T Code pastes predefined PNGs onto a canvas. For Y Code, draw the Y and
+its dots from the glyph value. Define each used symbol once in the SVG
+and reference it at each occupied coordinate. Keep the starting circle
+separate. Set the viewBox from the occupied bounds, leaving room for the
+circle. That way you can change the display size without redrawing the
+alphabet or keeping 128 image files in sync.
+
+Storage for the layout should grow with the number of symbols. A long
+diagonal of 1,000 symbols spans a million cells. At 16 pixels per cell
+a full 16,000 × 16,000 RGBA canvas takes about 977 MiB before compression.
+That's a memory estimate for one buffer, not the PNG file size.
+
+Check pixel dimensions and memory before allocating a PNG canvas. Compare
+output size, peak memory, generation time and viewing time for both formats
+on the same messages. Include the long diagonal, a compact sheet and a
+text with lots of repeated glyphs. SVG viewers still have work to do for
+every placement, and a dense PNG can be smaller at a fixed resolution.
+
+## 3. Add extensions as needed
+
+* [ ] Offer all eleven space modes and the three optional dot policies.
+* [ ] Add interactive writing, an alphabet explorer and step-by-step reading.
+* [ ] Experiment with compact layouts, circles, squares, hearts, crosses,
+  spirals and custom shapes. Choose directions and silent moves before
+  placement. Check the result with the ordinary decoder.
+* [ ] Revisit `normalize` for optional substitutions beyond Unicode equivalence.
+* [ ] Explore reading printed and handwritten sheets from images.
+* [ ] Explore puzzle variants, alternative alphabets and steganography.
+  Keep incompatible variants distinguishable from classical Y Code.
+* [ ] Explore authenticated encryption of data before binary encoding,
+  independently of the writing system.
