@@ -1,0 +1,197 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="210mm" height="297mm" viewBox="0 0 840 1188" role="img" aria-labelledby="title description">
+<title id="title">Y Code   /   Paper test</title>
+<desc id="description">Print at actual size on A4. Compare the control line with a ruler, copy the three sets of glyphs, then read them without looking at the originals.</desc>
+<rect width="840" height="1188" fill="white"/>
+<defs>
+  <path id="fork" d="M-8 -8L0 0L8 -8M0 0V13" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.95"/>
+  <circle id="A" cx="-8" cy="-8" r="2.95" fill="currentColor"/>
+  <circle id="B" cx="8" cy="-8" r="2.95" fill="currentColor"/>
+  <circle id="C" cy="13" r="2.95" fill="currentColor"/>
+  <circle id="D" r="3.25" fill="currentColor"/>
+  <circle id="start" r="19" stroke="currentColor" stroke-width="1.25" fill="none"/>
+</defs>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="52" y="66" text-anchor="start" font-size="31" font-weight="700" fill="#162e41">Y Code on paper</text>
+<text x="52" y="103" text-anchor="start" font-size="16" font-weight="400" fill="#40576a">Print at actual size on A4. Check the line with a ruler.</text>
+<path d="M585 86v14M585 93h200M785 86v14" fill="none" stroke="#162e41" stroke-width="1.6"/>
+<text x="685" y="79" text-anchor="middle" font-size="14" font-weight="400" fill="#162e41">50 mm</text>
+<path d="M52 132H788" fill="none" stroke="#cbd8df" stroke-width="1"/>
+<text x="52" y="176" text-anchor="start" font-size="22" font-weight="700" fill="#075f86">01   Copy the marks</text>
+<text x="52" y="208" text-anchor="start" font-size="16" font-weight="400" fill="#162e41">Copy each row into the empty squares. Cover the printed examples.</text>
+<text x="52" y="233" text-anchor="start" font-size="16" font-weight="400" fill="#162e41">Read the direction, then the dots. Each square is independent.</text>
+<text x="52" y="298.0" text-anchor="start" font-size="18" font-weight="700" fill="#162e41">10 mm</text>
+<g color="#162e41" transform="translate(190.0 293.0) scale(0.9302325581395349) rotate(0)"><use xlink:href="#fork"/><use xlink:href="#A"/><use xlink:href="#start"/></g>
+<rect x="170" y="273" width="40" height="40" fill="none" stroke="#cbd8df"/>
+<rect x="170" y="325" width="40" height="40" fill="none" stroke="#cbd8df"/>
+<g color="#162e41" transform="translate(230.0 293.0) scale(0.9302325581395349) rotate(0)"><use xlink:href="#fork"/><use xlink:href="#A"/><use xlink:href="#D"/></g>
+<rect x="210" y="273" width="40" height="40" fill="none" stroke="#cbd8df"/>
+<rect x="210" y="325" width="40" height="40" fill="none" stroke="#cbd8df"/>
+<g color="#162e41" transform="translate(270.0 293.0) scale(0.9302325581395349) rotate(180)"><use xlink:href="#fork"/><use xlink:href="#B"/></g>
+<rect x="250" y="273" width="40" height="40" fill="none" stroke="#cbd8df"/>
+<rect x="250" y="325" width="40" height="40" fill="none" stroke="#cbd8df"/>
+<g color="#162e41" transform="translate(310.0 293.0) scale(0.9302325581395349) rotate(270)"><use xlink:href="#fork"/></g>
+<rect x="290" y="273" width="40" height="40" fill="none" stroke="#cbd8df"/>
+<rect x="290" y="325" width="40" height="40" fill="none" stroke="#cbd8df"/>
+<g color="#162e41" transform="translate(350.0 293.0) scale(0.9302325581395349) rotate(270)"><use xlink:href="#fork"/><use xlink:href="#D"/></g>
+<rect x="330" y="273" width="40" height="40" fill="none" stroke="#cbd8df"/>
+<rect x="330" y="325" width="40" height="40" fill="none" stroke="#cbd8df"/>
+<g color="#162e41" transform="translate(390.0 293.0) scale(0.9302325581395349) rotate(135)"><use xlink:href="#fork"/><use xlink:href="#A"/><use xlink:href="#B"/><use xlink:href="#C"/><use xlink:href="#D"/><use xlink:href="#start"/></g>
+<rect x="370" y="273" width="40" height="40" fill="none" stroke="#cbd8df"/>
+<rect x="370" y="325" width="40" height="40" fill="none" stroke="#cbd8df"/>
+<g color="#162e41" transform="translate(430.0 293.0) scale(0.9302325581395349) rotate(135)"><use xlink:href="#fork"/><use xlink:href="#A"/><use xlink:href="#B"/><use xlink:href="#C"/></g>
+<rect x="410" y="273" width="40" height="40" fill="none" stroke="#cbd8df"/>
+<rect x="410" y="325" width="40" height="40" fill="none" stroke="#cbd8df"/>
+<g color="#162e41" transform="translate(470.0 293.0) scale(0.9302325581395349) rotate(45)"><use xlink:href="#fork"/><use xlink:href="#B"/><use xlink:href="#C"/></g>
+<rect x="450" y="273" width="40" height="40" fill="none" stroke="#cbd8df"/>
+<rect x="450" y="325" width="40" height="40" fill="none" stroke="#cbd8df"/>
+<g color="#162e41" transform="translate(510.0 293.0) scale(0.9302325581395349) rotate(315)"><use xlink:href="#fork"/><use xlink:href="#A"/><use xlink:href="#C"/></g>
+<rect x="490" y="273" width="40" height="40" fill="none" stroke="#cbd8df"/>
+<rect x="490" y="325" width="40" height="40" fill="none" stroke="#cbd8df"/>
+<g color="#162e41" transform="translate(550.0 293.0) scale(0.9302325581395349) rotate(90)"><use xlink:href="#fork"/><use xlink:href="#C"/><use xlink:href="#start"/></g>
+<rect x="530" y="273" width="40" height="40" fill="none" stroke="#cbd8df"/>
+<rect x="530" y="325" width="40" height="40" fill="none" stroke="#cbd8df"/>
+<g color="#162e41" transform="translate(590.0 293.0) scale(0.9302325581395349) rotate(225)"><use xlink:href="#fork"/><use xlink:href="#D"/></g>
+<rect x="570" y="273" width="40" height="40" fill="none" stroke="#cbd8df"/>
+<rect x="570" y="325" width="40" height="40" fill="none" stroke="#cbd8df"/>
+<g color="#162e41" transform="translate(630.0 293.0) scale(0.9302325581395349) rotate(225)"><use xlink:href="#fork"/></g>
+<rect x="610" y="273" width="40" height="40" fill="none" stroke="#cbd8df"/>
+<rect x="610" y="325" width="40" height="40" fill="none" stroke="#cbd8df"/>
+<text x="680" y="298.0" text-anchor="start" font-size="14" font-weight="400" fill="#40576a">Print</text>
+<text x="680" y="350.0" text-anchor="start" font-size="14" font-weight="400" fill="#40576a">Copy</text>
+<text x="52" y="440.0" text-anchor="start" font-size="18" font-weight="700" fill="#162e41">7 mm</text>
+<g color="#162e41" transform="translate(184.0 435.0) scale(0.6511627906976745) rotate(90)"><use xlink:href="#fork"/><use xlink:href="#D"/><use xlink:href="#start"/></g>
+<rect x="170" y="421" width="28" height="28" fill="none" stroke="#cbd8df"/>
+<rect x="170" y="461" width="28" height="28" fill="none" stroke="#cbd8df"/>
+<g color="#162e41" transform="translate(212.0 435.0) scale(0.6511627906976745) rotate(90)"><use xlink:href="#fork"/></g>
+<rect x="198" y="421" width="28" height="28" fill="none" stroke="#cbd8df"/>
+<rect x="198" y="461" width="28" height="28" fill="none" stroke="#cbd8df"/>
+<g color="#162e41" transform="translate(240.0 435.0) scale(0.6511627906976745) rotate(0)"><use xlink:href="#fork"/><use xlink:href="#B"/><use xlink:href="#D"/></g>
+<rect x="226" y="421" width="28" height="28" fill="none" stroke="#cbd8df"/>
+<rect x="226" y="461" width="28" height="28" fill="none" stroke="#cbd8df"/>
+<g color="#162e41" transform="translate(268.0 435.0) scale(0.6511627906976745) rotate(0)"><use xlink:href="#fork"/><use xlink:href="#B"/></g>
+<rect x="254" y="421" width="28" height="28" fill="none" stroke="#cbd8df"/>
+<rect x="254" y="461" width="28" height="28" fill="none" stroke="#cbd8df"/>
+<g color="#162e41" transform="translate(296.0 435.0) scale(0.6511627906976745) rotate(225)"><use xlink:href="#fork"/><use xlink:href="#A"/><use xlink:href="#C"/></g>
+<rect x="282" y="421" width="28" height="28" fill="none" stroke="#cbd8df"/>
+<rect x="282" y="461" width="28" height="28" fill="none" stroke="#cbd8df"/>
+<g color="#162e41" transform="translate(324.0 435.0) scale(0.6511627906976745) rotate(225)"><use xlink:href="#fork"/><use xlink:href="#A"/><use xlink:href="#C"/><use xlink:href="#D"/><use xlink:href="#start"/></g>
+<rect x="310" y="421" width="28" height="28" fill="none" stroke="#cbd8df"/>
+<rect x="310" y="461" width="28" height="28" fill="none" stroke="#cbd8df"/>
+<g color="#162e41" transform="translate(352.0 435.0) scale(0.6511627906976745) rotate(180)"><use xlink:href="#fork"/><use xlink:href="#A"/><use xlink:href="#B"/><use xlink:href="#C"/></g>
+<rect x="338" y="421" width="28" height="28" fill="none" stroke="#cbd8df"/>
+<rect x="338" y="461" width="28" height="28" fill="none" stroke="#cbd8df"/>
+<g color="#162e41" transform="translate(380.0 435.0) scale(0.6511627906976745) rotate(315)"><use xlink:href="#fork"/><use xlink:href="#A"/><use xlink:href="#D"/></g>
+<rect x="366" y="421" width="28" height="28" fill="none" stroke="#cbd8df"/>
+<rect x="366" y="461" width="28" height="28" fill="none" stroke="#cbd8df"/>
+<g color="#162e41" transform="translate(408.0 435.0) scale(0.6511627906976745) rotate(270)"><use xlink:href="#fork"/><use xlink:href="#A"/><use xlink:href="#B"/></g>
+<rect x="394" y="421" width="28" height="28" fill="none" stroke="#cbd8df"/>
+<rect x="394" y="461" width="28" height="28" fill="none" stroke="#cbd8df"/>
+<g color="#162e41" transform="translate(436.0 435.0) scale(0.6511627906976745) rotate(135)"><use xlink:href="#fork"/><use xlink:href="#A"/><use xlink:href="#start"/></g>
+<rect x="422" y="421" width="28" height="28" fill="none" stroke="#cbd8df"/>
+<rect x="422" y="461" width="28" height="28" fill="none" stroke="#cbd8df"/>
+<g color="#162e41" transform="translate(464.0 435.0) scale(0.6511627906976745) rotate(45)"><use xlink:href="#fork"/></g>
+<rect x="450" y="421" width="28" height="28" fill="none" stroke="#cbd8df"/>
+<rect x="450" y="461" width="28" height="28" fill="none" stroke="#cbd8df"/>
+<g color="#162e41" transform="translate(492.0 435.0) scale(0.6511627906976745) rotate(45)"><use xlink:href="#fork"/><use xlink:href="#D"/></g>
+<rect x="478" y="421" width="28" height="28" fill="none" stroke="#cbd8df"/>
+<rect x="478" y="461" width="28" height="28" fill="none" stroke="#cbd8df"/>
+<text x="680" y="440.0" text-anchor="start" font-size="14" font-weight="400" fill="#40576a">Print</text>
+<text x="680" y="480.0" text-anchor="start" font-size="14" font-weight="400" fill="#40576a">Copy</text>
+<text x="52" y="557.0" text-anchor="start" font-size="18" font-weight="700" fill="#162e41">5 mm</text>
+<g color="#162e41" transform="translate(180.0 552.0) scale(0.46511627906976744) rotate(135)"><use xlink:href="#fork"/><use xlink:href="#B"/><use xlink:href="#C"/><use xlink:href="#start"/></g>
+<rect x="170" y="542" width="20" height="20" fill="none" stroke="#cbd8df"/>
+<rect x="170" y="574" width="20" height="20" fill="none" stroke="#cbd8df"/>
+<g color="#162e41" transform="translate(200.0 552.0) scale(0.46511627906976744) rotate(135)"><use xlink:href="#fork"/><use xlink:href="#C"/></g>
+<rect x="190" y="542" width="20" height="20" fill="none" stroke="#cbd8df"/>
+<rect x="190" y="574" width="20" height="20" fill="none" stroke="#cbd8df"/>
+<g color="#162e41" transform="translate(220.0 552.0) scale(0.46511627906976744) rotate(180)"><use xlink:href="#fork"/><use xlink:href="#A"/><use xlink:href="#D"/></g>
+<rect x="210" y="542" width="20" height="20" fill="none" stroke="#cbd8df"/>
+<rect x="210" y="574" width="20" height="20" fill="none" stroke="#cbd8df"/>
+<g color="#162e41" transform="translate(240.0 552.0) scale(0.46511627906976744) rotate(180)"><use xlink:href="#fork"/><use xlink:href="#A"/></g>
+<rect x="230" y="542" width="20" height="20" fill="none" stroke="#cbd8df"/>
+<rect x="230" y="574" width="20" height="20" fill="none" stroke="#cbd8df"/>
+<g color="#162e41" transform="translate(260.0 552.0) scale(0.46511627906976744) rotate(315)"><use xlink:href="#fork"/></g>
+<rect x="250" y="542" width="20" height="20" fill="none" stroke="#cbd8df"/>
+<rect x="250" y="574" width="20" height="20" fill="none" stroke="#cbd8df"/>
+<g color="#162e41" transform="translate(280.0 552.0) scale(0.46511627906976744) rotate(315)"><use xlink:href="#fork"/><use xlink:href="#D"/><use xlink:href="#start"/></g>
+<rect x="270" y="542" width="20" height="20" fill="none" stroke="#cbd8df"/>
+<rect x="270" y="574" width="20" height="20" fill="none" stroke="#cbd8df"/>
+<g color="#162e41" transform="translate(300.0 552.0) scale(0.46511627906976744) rotate(270)"><use xlink:href="#fork"/><use xlink:href="#B"/></g>
+<rect x="290" y="542" width="20" height="20" fill="none" stroke="#cbd8df"/>
+<rect x="290" y="574" width="20" height="20" fill="none" stroke="#cbd8df"/>
+<g color="#162e41" transform="translate(320.0 552.0) scale(0.46511627906976744) rotate(270)"><use xlink:href="#fork"/><use xlink:href="#B"/><use xlink:href="#D"/></g>
+<rect x="310" y="542" width="20" height="20" fill="none" stroke="#cbd8df"/>
+<rect x="310" y="574" width="20" height="20" fill="none" stroke="#cbd8df"/>
+<g color="#162e41" transform="translate(340.0 552.0) scale(0.46511627906976744) rotate(45)"><use xlink:href="#fork"/><use xlink:href="#A"/><use xlink:href="#B"/><use xlink:href="#C"/><use xlink:href="#D"/></g>
+<rect x="330" y="542" width="20" height="20" fill="none" stroke="#cbd8df"/>
+<rect x="330" y="574" width="20" height="20" fill="none" stroke="#cbd8df"/>
+<g color="#162e41" transform="translate(360.0 552.0) scale(0.46511627906976744) rotate(45)"><use xlink:href="#fork"/><use xlink:href="#A"/><use xlink:href="#B"/><use xlink:href="#C"/><use xlink:href="#start"/></g>
+<rect x="350" y="542" width="20" height="20" fill="none" stroke="#cbd8df"/>
+<rect x="350" y="574" width="20" height="20" fill="none" stroke="#cbd8df"/>
+<g color="#162e41" transform="translate(380.0 552.0) scale(0.46511627906976744) rotate(90)"><use xlink:href="#fork"/><use xlink:href="#A"/><use xlink:href="#C"/></g>
+<rect x="370" y="542" width="20" height="20" fill="none" stroke="#cbd8df"/>
+<rect x="370" y="574" width="20" height="20" fill="none" stroke="#cbd8df"/>
+<g color="#162e41" transform="translate(400.0 552.0) scale(0.46511627906976744) rotate(90)"><use xlink:href="#fork"/><use xlink:href="#B"/><use xlink:href="#C"/></g>
+<rect x="390" y="542" width="20" height="20" fill="none" stroke="#cbd8df"/>
+<rect x="390" y="574" width="20" height="20" fill="none" stroke="#cbd8df"/>
+<text x="680" y="557.0" text-anchor="start" font-size="14" font-weight="400" fill="#40576a">Print</text>
+<text x="680" y="589.0" text-anchor="start" font-size="14" font-weight="400" fill="#40576a">Copy</text>
+<path d="M52 639H788" fill="none" stroke="#cbd8df" stroke-width="1"/>
+<text x="52" y="687" text-anchor="start" font-size="22" font-weight="700" fill="#075f86">02   Try a message</text>
+<text x="52" y="721" text-anchor="start" font-size="16" font-weight="400" fill="#162e41">Write aei, Hebr and a{ne}b on the grid. Leave room around each start.</text>
+<text x="52" y="747" text-anchor="start" font-size="16" font-weight="400" fill="#162e41">Read them back later or ask a friend. The answers are in the specification.</text>
+<path d="M60 774v200" fill="none" stroke="#cbd8df" stroke-width="1"/>
+<path d="M80 774v200" fill="none" stroke="#cbd8df" stroke-width="1"/>
+<path d="M100 774v200" fill="none" stroke="#cbd8df" stroke-width="1"/>
+<path d="M120 774v200" fill="none" stroke="#cbd8df" stroke-width="1"/>
+<path d="M140 774v200" fill="none" stroke="#cbd8df" stroke-width="1"/>
+<path d="M160 774v200" fill="none" stroke="#cbd8df" stroke-width="1"/>
+<path d="M180 774v200" fill="none" stroke="#cbd8df" stroke-width="1"/>
+<path d="M200 774v200" fill="none" stroke="#cbd8df" stroke-width="1"/>
+<path d="M220 774v200" fill="none" stroke="#cbd8df" stroke-width="1"/>
+<path d="M240 774v200" fill="none" stroke="#cbd8df" stroke-width="1"/>
+<path d="M260 774v200" fill="none" stroke="#cbd8df" stroke-width="1"/>
+<path d="M280 774v200" fill="none" stroke="#cbd8df" stroke-width="1"/>
+<path d="M300 774v200" fill="none" stroke="#cbd8df" stroke-width="1"/>
+<path d="M320 774v200" fill="none" stroke="#cbd8df" stroke-width="1"/>
+<path d="M340 774v200" fill="none" stroke="#cbd8df" stroke-width="1"/>
+<path d="M360 774v200" fill="none" stroke="#cbd8df" stroke-width="1"/>
+<path d="M380 774v200" fill="none" stroke="#cbd8df" stroke-width="1"/>
+<path d="M400 774v200" fill="none" stroke="#cbd8df" stroke-width="1"/>
+<path d="M420 774v200" fill="none" stroke="#cbd8df" stroke-width="1"/>
+<path d="M440 774v200" fill="none" stroke="#cbd8df" stroke-width="1"/>
+<path d="M460 774v200" fill="none" stroke="#cbd8df" stroke-width="1"/>
+<path d="M480 774v200" fill="none" stroke="#cbd8df" stroke-width="1"/>
+<path d="M500 774v200" fill="none" stroke="#cbd8df" stroke-width="1"/>
+<path d="M520 774v200" fill="none" stroke="#cbd8df" stroke-width="1"/>
+<path d="M540 774v200" fill="none" stroke="#cbd8df" stroke-width="1"/>
+<path d="M560 774v200" fill="none" stroke="#cbd8df" stroke-width="1"/>
+<path d="M580 774v200" fill="none" stroke="#cbd8df" stroke-width="1"/>
+<path d="M600 774v200" fill="none" stroke="#cbd8df" stroke-width="1"/>
+<path d="M620 774v200" fill="none" stroke="#cbd8df" stroke-width="1"/>
+<path d="M640 774v200" fill="none" stroke="#cbd8df" stroke-width="1"/>
+<path d="M660 774v200" fill="none" stroke="#cbd8df" stroke-width="1"/>
+<path d="M680 774v200" fill="none" stroke="#cbd8df" stroke-width="1"/>
+<path d="M700 774v200" fill="none" stroke="#cbd8df" stroke-width="1"/>
+<path d="M720 774v200" fill="none" stroke="#cbd8df" stroke-width="1"/>
+<path d="M740 774v200" fill="none" stroke="#cbd8df" stroke-width="1"/>
+<path d="M760 774v200" fill="none" stroke="#cbd8df" stroke-width="1"/>
+<path d="M780 774v200" fill="none" stroke="#cbd8df" stroke-width="1"/>
+<path d="M60 774h720" fill="none" stroke="#cbd8df" stroke-width="1"/>
+<path d="M60 794h720" fill="none" stroke="#cbd8df" stroke-width="1"/>
+<path d="M60 814h720" fill="none" stroke="#cbd8df" stroke-width="1"/>
+<path d="M60 834h720" fill="none" stroke="#cbd8df" stroke-width="1"/>
+<path d="M60 854h720" fill="none" stroke="#cbd8df" stroke-width="1"/>
+<path d="M60 874h720" fill="none" stroke="#cbd8df" stroke-width="1"/>
+<path d="M60 894h720" fill="none" stroke="#cbd8df" stroke-width="1"/>
+<path d="M60 914h720" fill="none" stroke="#cbd8df" stroke-width="1"/>
+<path d="M60 934h720" fill="none" stroke="#cbd8df" stroke-width="1"/>
+<path d="M60 954h720" fill="none" stroke="#cbd8df" stroke-width="1"/>
+<path d="M60 974h720" fill="none" stroke="#cbd8df" stroke-width="1"/>
+<text x="52" y="1023" text-anchor="start" font-size="22" font-weight="700" fill="#075f86">03   Record what you could read</text>
+<text x="52" y="1063" text-anchor="start" font-size="16" font-weight="400" fill="#162e41">Smallest clear size   __________ mm</text>
+<text x="441" y="1063" text-anchor="start" font-size="16" font-weight="400" fill="#162e41">Pen or pencil   __________________</text>
+<text x="52" y="1105" text-anchor="start" font-size="16" font-weight="400" fill="#162e41">Any missed junctions, reversed stems or circles mistaken for dots?</text>
+<path d="M52 1142H788" fill="none" stroke="#cbd8df" stroke-width="1"/>
+</g>
+</svg>

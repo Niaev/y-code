@@ -1,0 +1,444 @@
+# How does Y Code work?
+
+This is the working specification for classical Y Code. You can use it
+to write a message by hand or to check an independent implementation.
+The [roadmap](ROADMAP.md) tracks what remains to be tested and built.
+
+* [Drawing a symbol](#drawing-a-symbol)
+  * [How small can you write?](#how-small-can-you-write)
+* [Alphabet](#alphabet)
+* [Forming sentences](#forming-sentences)
+* [Accents](#accents)
+* [Preparing text](#preparing-text)
+* [Choosing a layout](#choosing-a-layout)
+* [Binary representation](#binary-representation)
+  * [One drawing, three readings](#one-drawing-three-readings)
+  * [File framing](#file-framing)
+  * [Reading binary data on paper](#reading-binary-data-on-paper)
+* [Test vectors](#test-vectors)
+
+## Drawing a symbol
+
+Use one square per symbol. Draw a Y with the two branches about 90°
+apart and a slightly longer stem. The letters below mark the four
+places where you can put a dot. You don't write those letters.
+
+~~~text
+      A       B
+       ╲     ╱
+        ╲   ╱
+         ╲ ╱
+          D
+          │
+          │
+          │
+          C
+~~~
+
+* **A** is the left tip and **B** is the right tip of the upright Y.
+* **C** is the end of the stem. Follow it to get to the next symbol.
+* **D** is the junction of all three lines.
+
+Rotate the whole symbol, dots and all. Left and right refer to the
+upright Y even after you've turned the paper. Make the dots heavy enough
+to distinguish a marked junction from three lines meeting there.
+
+Circle the first symbol, leaving enough room to see all its dots. The
+circle marks the start of the message and takes no space in the alphabet.
+
+### How small can you write?
+
+Try **7 mm squares** for handwriting. If you use a broad pen, try the
+10 mm grid. Here's what one reader found with the
+[handwriting sheet](imgs/handwriting.svg), using the sizes printed on it.
+
+| Medium | Smallest clear size tested | Observations |
+| --- | --- | --- |
+| Printed symbols | 5 mm | The stem was still easy to identify. |
+| Pen | 7 mm | At 5 mm an unmarked junction could look like a dot. With a broad pen, even 7 mm could be hard to read. |
+| Sharp pencil | 5 mm | 7 mm was more comfortable. |
+
+At 5 mm, even when the dots were clear, the direction of a handwritten
+stem could be easy to misread. If you're unsure, try copying `a` and `A`
+next to each other to check the junction, then `a` and `e` to check the stem.
+
+The reader could easily spot the starting circle and still needed to
+consult the alphabet to read the messages.
+
+The 50 mm line measured 45 mm on that printout. That's 90% of the intended
+width. If the page scaled evenly, the 5, 7 and 10 mm squares measured
+about 4.5, 6.3 and 9 mm respectively. Use the printed labels to compare
+rows and a ruler to compare different printouts.
+
+## Alphabet
+
+Pick a row by the tips you marked. Pick a column by the direction of
+the stem. Columns start at south and go clockwise in steps of 45°.
+The ranges on the left are decimal glyph values, increasing left to right.
+
+![All 128 glyphs paired by their junction dot, with the same rows and columns as the tables below](imgs/alphabet.svg)
+
+The chart uses blue to point out the junction forms. You only need one
+color of ink. On the [alphabet practice sheet](imgs/alphabet-practice.svg),
+each junction form sits below its base form. Copy each symbol twice,
+then try writing a message on the [blank 10 mm grid](imgs/writing-grid.svg).
+
+To compare sizes, try the [handwriting test](imgs/handwriting.svg).
+Print at actual size on A4 and check the 50 mm line. The three cell
+sizes are trial sizes. None is a required minimum.
+
+### Without a junction dot
+
+| Values | Tips | ↓ s | ↙ sw | ← w | ↖ nw | ↑ n | ↗ ne | → e | ↘ se |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0–7 | None | ␣ | ␣ | ␣ | ␣ | ␣ | ␣ | ␣ | ␣ |
+| 8–15 | A | a | b | c | d | e | f | g | h |
+| 16–23 | B | i | j | k | l | m | n | o | p |
+| 24–31 | AB | q | r | s | t | u | v | w | x |
+| 32–39 | C | y | z | . | , | ? | ! | - | ' |
+| 40–47 | AC | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+| 48–55 | BC | 8 | 9 | ◌́ | ◌̀ | ◌̂ | ◌̃ | ◌̈ | ◌̧ |
+| 56–63 | ABC | ↵ | : | ; | <code>"</code> | ( | ) | / | @ |
+
+### With a junction dot
+
+| Values | Tips | ↓ s | ↙ sw | ← w | ↖ nw | ↑ n | ↗ ne | → e | ↘ se |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 64–71 | None | ∅ | ∅ | ∅ | ∅ | ∅ | ∅ | ∅ | ∅ |
+| 72–79 | A | A | B | C | D | E | F | G | H |
+| 80–87 | B | I | J | K | L | M | N | O | P |
+| 88–95 | AB | Q | R | S | T | U | V | W | X |
+| 96–103 | C | Y | Z | … | , | ¿ | ¡ | — | ' |
+| 104–111 | AC | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+| 112–119 | BC | 8 | 9 | ◌́ | <code>&#96;</code> | <code>^</code> | <code>~</code> | ◌̈ | ◌̧ |
+| 120–127 | ABC | ↵ | : | ; | <code>"</code> | [ | ] | / | @ |
+
+### Reading the tables
+
+* **␣** writes a space. **∅** moves silently. Both occupy a cell and
+  send you in the direction of the stem. A blank cell has no glyph.
+* **↵** writes a newline in the decoded text. The stem still determines
+  the next position on paper.
+* **◌** marks a prefix in the table. The dotted circle itself never
+  appears in the text. The grave accent, circumflex and tilde without
+  that circle are literal characters.
+* Use the same straight double quote (`"`) to open and close a quotation.
+  The straight apostrophe (`'`) has its own position.
+
+Compare the two tables one cell at a time. Adding D capitalizes 26
+letters, turns 8 spaces into silent moves, makes 3 accent marks literal
+and changes 6 punctuation marks. In the remaining **21 pairs**, either
+drawing has exactly the same meaning and direction.
+
+Those 21 pairs are the ten digits, the acute, diaeresis and cedilla
+prefixes, the comma, apostrophe, newline, colon, semicolon, double quote,
+slash and at sign.
+
+## Forming sentences
+
+Use integer coordinates. Start at `(0, 0)`. Moving right increases x
+and moving down increases y. Negative coordinates are fine.
+
+| Rotation | Direction | Step (x, y) |
+| --- | --- | --- |
+| 0 | s ↓ | (0, 1) |
+| 1 | sw ↙ | (−1, 1) |
+| 2 | w ← | (−1, 0) |
+| 3 | nw ↖ | (−1, −1) |
+| 4 | n ↑ | (0, −1) |
+| 5 | ne ↗ | (1, −1) |
+| 6 | e → | (1, 0) |
+| 7 | se ↘ | (1, 1) |
+
+### Writing
+
+1. Place the first glyph and circle it.
+2. Move one step along its stem.
+3. While the cell is occupied, keep taking the same step. Ignore the
+   stems of the glyphs you pass over.
+4. Put the next glyph in the first free cell. Repeat from that glyph
+   until you've written the message.
+
+Only landing on an occupied cell counts as a collision. Two diagonal
+steps can cross halfway between cells. Nothing happens there.
+
+### Reading
+
+1. Start at the circled glyph. Record its value and mark its cell as read.
+2. Move one step along its stem. Skip previously read cells in the
+   same direction.
+3. At the first cell you haven't read, stop if it's blank. Otherwise
+   read that glyph and repeat step 2.
+4. Finish any pending accent. If glyphs remain unread, report a
+   malformed sheet. Don't jump over a gap to find another sentence.
+
+A nonempty sheet needs exactly one start. A reader can recover the order
+without knowing how the writer chose the spaces. The entire layout can
+be shifted to fit a page without changing that order.
+
+![Reading aei, Hebr and a silent northeast move, in numbered order](imgs/reading.svg)
+
+The dashed arrow passes over a cell you've already read. Your actual
+step stays in the same column. See the [coordinates](#test-vectors)
+for all three examples.
+
+## Accents
+
+Write an accent **before** the letter, much like typing on a keyboard.
+Each prefix gets its own cell and movement. These are all supported
+combinations, with the same rule for uppercase letters.
+
+| Prefix | a | e | i | o | u | c | n |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Acute ◌́ | á | é | í | ó | ú | — | — |
+| Grave ◌̀ | à | è | ì | ò | ù | — | — |
+| Circumflex ◌̂ | â | ê | î | ô | û | — | — |
+| Tilde ◌̃ | ã | ẽ | ĩ | õ | ũ | — | ñ |
+| Diaeresis ◌̈ | ä | ë | ï | ö | ü | — | — |
+| Cedilla ◌̧ | — | — | — | — | — | ç | — |
+
+An accent stays pending until one of the following things happens.
+
+| Next event | What to do |
+| --- | --- |
+| Silent move | Move and keep the accent pending. |
+| Compatible letter | Write the combined letter and clear the accent. |
+| Another prefix | Write the old accent literally and keep the new one pending. |
+| Space | Write the accent literally and consume that space. |
+| Any other text character | Write the literal accent followed by that character. Clear the accent. |
+| End of message | Write the literal accent. |
+
+For the fallback, use the spacing forms ´, <code>&#96;</code>, ^, ~, ¨ and ¸
+in table order. Dotted literal marks at values 115, 116 and 117 emit
+their own character immediately. They don't set a pending accent.
+
+For instance, an acute prefix followed by `1` gives `´1`. Two acute
+prefixes followed by `a` give `´á`. To write the two characters `´a`,
+use an acute prefix, a space and an `a`. To keep an actual space after
+that literal accent, write a second space.
+
+## Preparing text
+
+Preserve case, repeated spaces, line breaks, digits and supported
+punctuation. Treat a supported precomposed letter and its equivalent
+letter plus combining mark alike. For example, both forms of `ã` produce
+a tilde prefix and `a`, in that order. A literal spacing accent in the
+input must survive the trip back to text.
+
+* `strict` reports unsupported input.
+* `ignore` drops unsupported input.
+* A broader `normalize` policy for substitutions is deferred. Recognizing
+  equivalent spellings of accented letters is already part of text handling.
+
+When entering spatial instructions, write `{n}`, `{ne}`, `{e}`, `{se}`,
+`{s}`, `{sw}`, `{w}` or `{nw}`. Recognize these escapes before removing
+unsupported characters. Each inserts one silent move. For example,
+`a{ne}b` reads as `ab`. Braces aren't letters in the alphabet.
+
+### Text input conventions
+
+* Use `strict` by default. Report the first unsupported character and
+  its location. Under `ignore`, drop unsupported characters while
+  keeping supported punctuation and whitespace.
+* Read CRLF as one LF, then turn each remaining CR into LF. Preserve
+  leading, trailing and repeated line breaks. A tab is unsupported.
+* Use straight double and single quotes (U+0022 and U+0027). The double
+  quote at 59 or 123 works at both ends of a quotation. Curly quotes
+  follow the unsupported character policy until an optional substitution
+  policy exists.
+* Parse each brace expression as a complete movement before applying the
+  text policy. Only the eight lowercase spellings above are valid.
+  Reject unknown, empty, nested or unclosed escapes and unmatched closing
+  braces under either policy. Report the location of the offending brace.
+  Otherwise a typo like `{north}` might write five letters into a message.
+* An empty message produces zero glyphs and no start circle. A sheet
+  with no occupied cells and no circle reads as empty text. A circle
+  without a glyph is invalid. A silent move still needs a start circle
+  when it's first, even if there's nothing to print as text.
+
+| Input | Expected result |
+| --- | --- |
+| `"a"` | Values 59, 8, 59 |
+| `a` then CRLF then CR then `b` | Values 8, 56, 56, 9 |
+| `a#b` | Error in `strict`, values 8, 9 in `ignore` |
+| `{NE}`, `{north}`, `{}`, `{s` or `a}` | Syntax error under either policy |
+| Empty input | Zero glyphs |
+| `{s}` | One glyph, value 64, and empty decoded text |
+
+## Choosing a layout
+
+**Canonical writing** uses eastward spaces (value 6), the form without
+D for each interchangeable pair and no silent movements. Use a dedicated
+literal accent when available. Otherwise use the prefix and consumed
+space for a literal mark. Preserve the junction dot wherever it changes
+meaning.
+
+**Artistic writing** lets the writer choose space directions, insert
+silent moves and pick either form of an interchangeable pair. These
+choices happen before placement. No extra instructions go to the reader.
+
+The planned controls belong to the extensions.
+
+* Fixed spaces use `n`, `ne`, `e`, `se`, `s`, `sw`, `w` or `nw`.
+* `clockwise` starts at east and cycles through e, se, s, sw, w, nw, n, ne.
+* `counterclockwise` starts at east and cycles through e, ne, n, nw, w, sw, s, se.
+* `interactive` asks the writer for each space.
+
+Advance the rotation once per space glyph, including consecutive spaces.
+Silent moves and newlines leave it alone. Start over with each document.
+The optional dot policies `never`, `always` and `random` apply only to the
+21 interchangeable pairs.
+
+## Binary representation
+
+Read the seven bits from left to right, most significant first.
+
+~~~text
+    D   C   B   A   R   R   R
+   64  32  16   8   4   2   1
+~~~
+
+The last three bits give the rotation. Add the weights of the marked
+dots to that rotation. For example, `a` is 8, `e` is 12 and `E` is 76.
+Adding 64 to a base value sets D. All values from 0 through 127 are valid.
+
+Keep these two uses separate.
+
+* **Glyph serialization** preserves the exact sequence in reading order,
+  including silent movements and optional dots. The first value is the
+  starting glyph. Applying the placement rules recovers the layout.
+* **Arbitrary binary data** uses each seven-bit group as a glyph value.
+  Recover the groups directly from the glyphs. Text decoding would lose
+  distinctions such as 40 and 104, which both read as `0`.
+
+### One drawing, three readings
+
+Suppose you find a circled 40 with a 64 below it. Follow the stems and
+you'll recover the same two values every time. What should you keep?
+
+| Goal | Result | Why |
+| --- | --- | --- |
+| Read the text | `0` | 40 is the digit zero. The silent move at 64 emits no text. |
+| Copy the drawing | 40, 64 | Both glyphs matter, even the silent one. |
+| Recover the original byte | `51` in hex | Join `0101000` and `1000000`. Take the byte `01010001` and check the six padding zeros. |
+
+That byte happens to be the ASCII letter `Q`. If you only kept the
+decoded text `0`, you could no longer recover it.
+
+### File framing
+
+Version 1 uses a 12-byte header in the file, outside the drawing.
+The header never becomes part of the path. No glyph is reserved as a delimiter.
+Binary representation by itself provides no secrecy.
+
+| Byte offset | Size in bytes | Contents |
+| --- | --- | --- |
+| 0 | 2 | ASCII `YC` (hex `59 43`) |
+| 2 | 1 | Version `01` |
+| 3 | 1 | Mode from the table below |
+| 4 | 8 | Unsigned count, most significant byte first |
+| 12 | Variable | Payload |
+
+One file contains one message. For a count of **n**, use the following
+units. Text counts include every prefix, space and silent move.
+
+| Mode | What the count means | Payload | What the reader returns |
+| --- | --- | --- | --- |
+| 00 | n glyphs | Packed seven-bit values | Decoded text |
+| 01 | n glyphs | Packed seven-bit values | Exact glyph values in reading order |
+| 02 | n bytes | The n original bytes | Exact bytes |
+
+For modes 00 and 01, concatenate the seven bits of each value, most
+significant bit first. Cut across glyph boundaries every eight bits.
+Pad only the last byte with zeros on the right. The payload occupies
+`ceil(7 × n / 8)` bytes. Read exactly n values. For instance, the final
+zero in the second example below is a real glyph, even though the
+payload looks like padding.
+
+~~~text
+                         Count (8 bytes)         Payload
+YC    Ver Mode           ───────────────────────
+59 43 01  00             00 00 00 00 00 00 00 03  10 24 50    abc
+59 43 01  01             00 00 00 00 00 00 00 02  00 00       glyphs 0, 0
+59 43 01  01             00 00 00 00 00 00 00 02  51 A0       glyphs 40, 104
+59 43 01  02             00 00 00 00 00 00 00 02  A5 00       bytes A5 00
+~~~
+
+For the [same drawing](#one-drawing-three-readings) of 40 and 64,
+modes 00 and 01 both have count 2 and payload `51 00`. Mode 02 has
+count 1 and payload `51`. Its final six zero bits appear only when
+the byte is split into glyphs for the sheet.
+
+In every mode, a count of zero means a header with no payload.
+Reject an incomplete header, wrong signature, unknown version or mode,
+wrong payload size, extra bytes or nonzero padding. Check the declared
+size against available data before allocating space for it.
+
+### Reading binary data on paper
+
+Every nonempty sheet uses one start circle, including binary sheets.
+Read a bare drawing as text unless the reader explicitly selects binary mode.
+A reader can always request the exact glyph sequence. For arbitrary
+bytes, the writer must tell the reader to choose binary mode. The
+drawing alone can't tell these interpretations apart.
+
+To put mode 02 on paper, split the original bytes into seven-bit groups
+from the most significant end. Pad only the last group with zeros on
+the right. Draw those values directly, with no text substitutions.
+
+For example, two bytes `A5 00` give three glyphs.
+
+~~~text
+Bytes       10100101 00000000
+Groups      1010010 1000000 00
+Padded      1010010 1000000 0000000
+Values         82      64       0
+~~~
+
+To recover the bytes from **m** glyphs, take `floor(7 × m / 8)` complete
+bytes. The writer added at most six bits, so a seventh leftover bit
+means an impossible length. Reject that case or any nonzero leftover
+bits. When a file count is present, the result must also match that count.
+Never trim whole zeros. Here the last glyph is a space in text mode and
+part of the last byte in binary mode.
+
+| Binary sheet, decimal glyphs | Result in hex |
+| --- | --- |
+| Empty sheet | Empty byte sequence |
+| 0, 0 | 00 |
+| 127, 64 | FF |
+| 82, 64, 0 | A5 00 |
+| 0, 64, 64, 48, 32, 20, 12, 7 | 01 02 03 04 05 06 07 |
+| 0 | Invalid length |
+| 127, 65 | Invalid padding |
+
+## Test vectors
+
+These are expected results for future implementations. Values are decimal.
+Positions are relative to the circled glyph and listed in reading order.
+
+| Text or instructions | Values | Positions |
+| --- | --- | --- |
+| `abc` | 8, 9, 10 | (0, 0), (0, 1), (−1, 2) |
+| `aei` | 8, 12, 16 | (0, 0), (0, 1), (0, −1) |
+| `Hebr` | 79, 12, 9, 25 | (0, 0), (1, 1), (1, 0), (0, 1) |
+| `a b` | 8, 6, 9 | (0, 0), (0, 1), (1, 1) |
+| `a{ne}b` | 8, 69, 9 | (0, 0), (0, 1), (1, 0) |
+
+In `aei`, skip the first cell on the way back up. In `Hebr`, the
+two diagonals cross without a collision. The last two examples differ
+by one visible space when decoded.
+
+| Values in reading order | Expected text | What to check |
+| --- | --- | --- |
+| 0 | One space | A southward space occupies a cell. |
+| 64 | Empty text | One silent glyph still occupies a cell. |
+| 8, 55, 10, 53, 8, 22 | `ação` | Cedilla and tilde. |
+| 100, 88, 28, 50, 12, 36 | `¿Qué?` | Inverted question mark, capital Q and acute. |
+| 50, 69, 8 | `á` | A silent move leaves the prefix pending. |
+| 50, 41 | `´1` | Incompatible character. |
+| 50, 50, 8 | `´á` | Consecutive prefixes. |
+| 50, 6, 8 | `´a` | Space consumed by the prefix. |
+| 50 | `´` | Pending accent at the end. |
+| 117, 8 | `~a` | Literal tilde. |
+| 40, 104 | `00` | Free variation preserves the digit. |
