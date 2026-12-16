@@ -80,18 +80,20 @@ def render_svg(sheet: Sheet, cell_size: int = CELL, remove_circle: bool = False)
     ]
     lines.extend(_symbol(value) for value in sorted(set(sheet.cells.values())))
     lines.append('</defs>')
-    for (x, y), value in sheet.cells.items():
+    # An unmarked puzzle shouldn't give away the path through XML order.
+    cells = sheet.cells.items()
+    for (x, y), value in (sorted(cells) if remove_circle else cells):
         cx = (x - left) * CELL + CELL // 2
         cy = (y - top) * CELL + CELL // 2
         lines.append(f'<use xlink:href="#g{value}" x="{cx}" y="{cy}"/>')
-    
-    if not remove_circle:
-      for x, y in sheet.starts:
-          cx = (x - left) * CELL + CELL // 2
-          cy = (y - top) * CELL + CELL // 2
-          lines.append(f'<circle cx="{cx}" cy="{cy}" r="{RING}" fill="none" '
-                       f'stroke="black" stroke-width="{RING_WIDTH}"/>')
-                       
+
+    if sheet.starts and not remove_circle:
+        x, y = sheet.starts[0]
+        cx = (x - left) * CELL + CELL // 2
+        cy = (y - top) * CELL + CELL // 2
+        lines.append(f'<circle cx="{cx}" cy="{cy}" r="{RING}" fill="none" '
+                     f'stroke="black" stroke-width="{RING_WIDTH}"/>')
+
     lines.append('</svg>\n')
     return '\n'.join(lines).encode('ascii')
 
@@ -148,7 +150,7 @@ def parse_svg(data: bytes) -> Sheet:
     return Sheet(cells, tuple(starts))
 
 
-def _tile(value: int, start: bool, size: int, remove_circle: bool) -> 'Image.Image':
+def _tile(value: int, start: bool, size: int) -> 'Image.Image':
     """Draw at a higher resolution to smooth the tips and the junction."""
     from PIL import Image, ImageDraw
 
@@ -163,7 +165,7 @@ def _tile(value: int, start: bool, size: int, remove_circle: bool) -> 'Image.Ima
         r = radius * scale
         draw.ellipse((round(x - r), round(y - r), round(x + r), round(y + r)), fill=ink)
 
-    if start and not remove_circle:
+    if start:
         disk(center, center, RING + RING_WIDTH / 2)
         disk(center, center, RING - RING_WIDTH / 2, 255)
     for bit, x, y, radius in DOTS:
@@ -192,9 +194,9 @@ def render_png(sheet: Sheet, cell_size: int = CELL, remove_circle: bool = False)
     image = Image.new('L', (width, height), 255)
     tiles = {}
     for (x, y), value in sheet.cells.items():
-        key = (value, (x, y) in sheet.starts)
+        key = (value, not remove_circle and (x, y) in sheet.starts)
         if key not in tiles:
-            tiles[key] = _tile(*key, cell_size, remove_circle)
+            tiles[key] = _tile(*key, cell_size)
         image.paste(tiles[key], ((x - left) * cell_size, (y - top) * cell_size))
     result = BytesIO()
     image.save(result, format='PNG')

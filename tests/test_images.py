@@ -100,3 +100,28 @@ class ImageTests(unittest.TestCase):
             tiles.add(tile.tobytes())
             self.assertEqual(tile.getpixel((16, 2)) < 128, (x, y) == (0, 0))
         self.assertEqual(len(tiles), 128)
+
+    def test_hide_only_start(self) -> None:
+        sheet = place_glyphs([8, 12, 16])
+        hidden = parse_svg(render_svg(sheet, remove_circle=True))
+        self.assertEqual(hidden.cells, parse_svg(render_svg(sheet)).cells)
+        self.assertEqual(list(hidden.cells), [(0, 0), (0, 1), (0, 2)])
+        reversed_sheet = Sheet(dict(reversed(sheet.cells.items())), sheet.starts)
+        self.assertEqual(render_svg(sheet, remove_circle=True),
+                         render_svg(reversed_sheet, remove_circle=True))
+        self.assertEqual(hidden.starts, ())
+        with self.assertRaisesRegex(ValueError, 'starting circle'):
+            read_glyphs(hidden)
+        blank = place_glyphs([])
+        self.assertEqual(render_svg(blank, remove_circle=True), render_svg(blank))
+
+    @unittest.skipUnless(find_spec('PIL'), 'PNG export needs Pillow')
+    def test_hidden_png(self) -> None:
+        from PIL import Image
+
+        sheet = place_glyphs([8, 8])
+        marked = Image.open(BytesIO(render_png(sheet, 32)))
+        plain = Image.open(BytesIO(render_png(sheet, 32, remove_circle=True)))
+        tile = marked.crop((0, 32, 32, 64)).tobytes()
+        self.assertEqual(plain.tobytes(), tile * 2)
+        self.assertNotEqual(marked.tobytes(), plain.tobytes())
