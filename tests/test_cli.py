@@ -87,6 +87,14 @@ class CommandTests(unittest.TestCase):
     def test_ambiguous_numbers_and_overrides(self) -> None:
         self.run_cli('decode', '-', data=b'111 110', error='--from bits or --from glyphs')
         self.run_cli('convert', '-', data=b'0 1', error='Ambiguous')
+
+        # Glyphs 0 to 7 written as bits are also small decimal numbers.
+        spaces = self.run_cli('encode', '  ', '--to', 'bits')
+        self.assertEqual(spaces, b'0000110 0000110')
+        self.assertEqual(self.run_cli('decode', '-', data=spaces), b'  ')
+        self.assertEqual(self.run_cli('convert', '-', '--to', 'glyphs', data=b'0000000'), b'0')
+        self.assertEqual(self.run_cli('convert', '-', '--from', 'glyphs', '--to', 'bits',
+                                      data=b'0000110'), b'1101110')
         with TemporaryDirectory() as directory:
             bits = Path(directory) / 'message.bits'
             glyphs = bits.with_suffix('.glyphs')

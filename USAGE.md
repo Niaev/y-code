@@ -79,7 +79,8 @@ choice takes precedence over a file extension.
   or `--from text` explicitly. Use `convert` for existing Y Code.
 * `decode` and `convert` use the input extension first. With no recognized
   extension, they check the file signature, SVG structure or numeric
-  contents. Ambiguous numbers require `--from bits` or `--from glyphs`.
+  contents. A number with leading zeros, such as `0000110`, reads as
+  bits. Ambiguous numbers require `--from bits` or `--from glyphs`.
 * For output, a recognized extension selects the format. Without one,
   `encode` and `convert` draw SVG. `decode` uses the reading stored in
   a `.yc` file and otherwise returns text. An exact-glyph `.yc` has no

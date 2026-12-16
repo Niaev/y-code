@@ -23,6 +23,9 @@ def _numbers(text: str) -> bytes:
         return b''
     if any(char in '23456789' for char in text):
         return _decimal(text)
+    # Decimal glyphs never carry leading zeros, so 0000110 can only be bits.
+    if any(len(token) > 1 and token.startswith('0') for token in text.split()):
+        return parse_bits(text)
     try:
         decimal = _decimal(text)
     except ValueError:
