@@ -414,7 +414,7 @@ part of the last byte in binary mode.
 
 ## Test vectors
 
-These are expected results for future implementations. Values are decimal.
+Use these examples to check any implementation. Values are decimal.
 Positions are relative to the circled glyph and listed in reading order.
 
 | Text or instructions | Values | Positions |

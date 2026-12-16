@@ -15,7 +15,9 @@ A way of writing text in eight directions
   * [Alphabet](#alphabet)
   * [Forming sentences](#forming-sentences)
 * [Why Y?](#why-y)
-* [Can I use it already?](#can-i-use-it-already)
+* [How can I try it?](#how-can-i-try-it)
+  * [From the command line](#from-the-command-line)
+  * [From Python](#from-python)
 
 ## What is it?
 
@@ -87,12 +89,40 @@ Wondering what the logo means? Draw all 128 symbols on top of each
 other and circle the result. Just like T Code, the whole alphabet is
 right there at the top of the page.
 
-## Can I use it already?
+## How can I try it?
 
-By hand, yes. See the [rules and worked examples](SPECIFICATION.md).
-There's no Python implementation yet. The [roadmap](ROADMAP.md) covers
-what comes next. If you're working on this repository, see
-[AGENTS.md](AGENTS.md).
+### From the command line
+
+Use Python 3.10 or newer. From the repository directory, try the same
+three letters you wrote by hand.
+
+~~~sh
+python3 index.py encode "aei" -o message.svg
+python3 index.py decode message.svg
+~~~
+
+Open `message.svg` in a browser. Is the starting circle in the middle?
+Now try `"a b"` and `"a{ne}b"`. The second drawing still has three
+symbols, but the reader prints `ab`.
+
+SVG is the default. Only PNG export needs [Pillow](reqs.txt).
+See the [usage guide](USAGE.md) for installation, larger drawings,
+exact glyphs, binary files and tests.
+
+### From Python
+
+~~~python
+from utils.handle_matrix import place_glyphs, read_glyphs
+from utils.handle_text import decode_text, encode_text
+
+sheet = place_glyphs(encode_text('ação'))
+print(sheet.cells)
+print(decode_text(read_glyphs(sheet)))  # ação
+~~~
+
+The [specification](SPECIFICATION.md) has the rules and worked examples.
+The [roadmap](ROADMAP.md) covers the measurements and planned extensions.
+If you're working on this repository, see [AGENTS.md](AGENTS.md).
 
 Y Code is a writing system. Anyone who knows the rules can read a
 classical Y Code message. Don't rely on it to keep a secret.
