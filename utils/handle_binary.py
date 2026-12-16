@@ -74,3 +74,24 @@ def unpack_file(frame: bytes) -> tuple[str, bytes]:
     if padding and payload[-1] & ((1 << padding) - 1):
         raise ValueError('Nonzero padding bits.')
     return mode, _regroup(payload, 8, 7, pad=False)[:count]
+
+
+def format_bits(glyphs: Iterable[int]) -> str:
+    """Write one seven-bit group per glyph, in reading order."""
+    return ' '.join(f'{value:07b}' for value in glyph_values(glyphs))
+
+
+def parse_bits(text: str) -> bytes:
+    """Read binary glyph values or a continuous sequence of seven-bit groups."""
+    groups = text.split()
+    if len(groups) == 1 and len(groups[0]) > 7:
+        stream = groups[0]
+        if len(stream) % 7:
+            raise ValueError('A continuous bit string needs seven bits per glyph.')
+        groups = [stream[i:i + 7] for i in range(0, len(stream), 7)]
+    values = bytearray()
+    for index, group in enumerate(groups, 1):
+        if len(group) > 7 or any(bit not in '01' for bit in group):
+            raise ValueError(f'Expected one to seven binary digits in group {index}.')
+        values.append(int(group, 2))
+    return bytes(values)

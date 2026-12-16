@@ -1,7 +1,10 @@
 # How do I use Y Code?
 
 * [What do I need?](#what-do-i-need)
+* [Which command and mode do I need?](#which-command-and-mode-do-i-need)
 * [How do I write a message?](#how-do-i-write-a-message)
+* [How do I write the bits?](#how-do-i-write-the-bits)
+* [Can I hide the circle?](#can-i-hide-the-circle)
 * [How do I keep a copy?](#how-do-i-keep-a-copy)
 * [What if my message is a file?](#what-if-my-message-is-a-file)
 * [Which functions can I import?](#which-functions-can-i-import)
@@ -22,6 +25,25 @@ python3 -m pip install -r reqs.txt
 Run `python3 index.py --help` to see the commands. Each command has
 its own help, e.g. `python3 index.py encode --help`.
 
+## Which command and mode do I need?
+
+| Command | What goes in | What comes out | What `--mode` selects |
+| --- | --- | --- | --- |
+| `encode` | Your message | SVG, PNG, written bits or a `.yc` file | How to read your input |
+| `decode` | SVG, written bits or a `.yc` file | Your choice of reading | How to return the result |
+| `render` | SVG, written bits or a `.yc` file | SVG or PNG | No mode needed. The glyphs stay the same. |
+
+For example, `encode "a{ne}b"` writes three glyphs. Reading the text
+gives `ab`. Encoding that text again gives only two glyphs. Use `render`
+to resize the original drawing or export a PNG while keeping the silent
+move and any optional dots.
+
+Use `--mode text` for ordinary writing, `glyphs` for decimal values,
+`bits` for the same values in binary digits and `binary` for raw bytes.
+The output file extension or `--format` selects the container for
+`encode` and `render`. The [same drawing](#how-do-i-keep-a-copy) can
+have four different CLI readings.
+
 ## How do I write a message?
 
 ~~~sh
@@ -32,7 +54,9 @@ python3 index.py render note.svg --cell-size 32 -o note.png
 ~~~
 
 Text files use UTF-8. The reader preserves spaces and line breaks, even
-at the ends of a message. It adds no newline of its own. Write `{ne}`
+at the ends of a message. At a terminal, text, decimal glyphs and written
+bits get a final newline if needed. Files, pipes and raw bytes stay exact.
+Write `{ne}`
 for a silent step northeast. See the [text rules](SPECIFICATION.md#preparing-text)
 for all eight directions and the supported accents.
 
@@ -48,8 +72,9 @@ result to standard output. Progress and errors go to standard error.
 printf 'a{ne}b' | python3 index.py encode | python3 index.py decode -
 ~~~
 
-The output suffix selects `.svg`, `.png` or `.yc`. Use `-f svg`, `-f png`
-or `-f yc` to choose explicitly. SVG is the default. Both drawings use
+The output suffix selects the format. Use `-f svg` or `-f png` to choose
+a drawing explicitly. Encoding also supports `-f yc` and `-f bits`.
+SVG is the default. Both drawings use
 44 pixels per square unless you set `--cell-size`. SVG keeps the same
 geometry at any display size.
 
@@ -58,6 +83,40 @@ dimensions before allocating the grayscale canvas. It allows at most
 65,535 pixels per side and 256 MiB for the canvas. Tiles and compression
 use additional memory. For a long, sparse path, see the
 [measurements](ROADMAP.md#how-big-can-a-message-get).
+
+## How do I write the bits?
+
+~~~sh
+python3 index.py encode "aei" -f bits
+python3 index.py encode "aei" -o message.bits
+python3 index.py decode message.bits
+python3 index.py encode --mode bits "0001000 0001100 0010000" -o message.svg
+python3 index.py decode message.svg --mode bits
+~~~
+
+Both ways of printing the bits give `0001000 0001100 0010000`.
+Each group is one [seven-bit glyph](SPECIFICATION.md#binary-representation)
+in reading order. The first group already tells you where to start.
+
+Separate groups with whitespace. You can omit leading zeros, so `111 110`
+means glyphs 7 and 6. A single string longer than seven digits must
+contain whole groups of seven. Empty input represents zero glyphs.
+The writer always prints all seven digits. Written bits have no header.
+Saving `--mode bits` input as `.yc` uses the existing exact glyph mode.
+
+## Can I hide the circle?
+
+~~~sh
+python3 index.py encode "aei" -o original.yc
+python3 index.py render original.yc --remove-circle -o puzzle.svg
+python3 index.py render original.yc -o answer.svg
+~~~
+
+Both `encode` and `render` accept `--remove-circle` for SVG and PNG.
+Glyphs stay in place. Unmarked SVGs list them by coordinate so the
+source order won't give away the path. Keep the marked SVG, written bits or
+`.yc` file. The ordinary reader needs one circled glyph to follow a
+nonempty drawing. It cannot decode or redraw an unmarked puzzle.
 
 ## How do I keep a copy?
 
@@ -72,20 +131,19 @@ Try writing a zero followed by a silent move. Both stems point south.
 python3 index.py encode --mode glyphs "40 64" -o pair.yc
 python3 index.py render pair.yc -o pair.svg
 python3 index.py decode pair.svg
-printf '\n'
 python3 index.py decode pair.svg --mode glyphs
-printf '\n'
-python3 index.py decode pair.svg --mode binary
-printf '\n'
+python3 index.py decode pair.svg --mode bits
+python3 index.py decode pair.svg --mode binary -o pair.bin
 ~~~
 
 | Reading | Result |
 | --- | --- |
 | Text | `0` |
 | Exact glyphs | `40 64` |
+| Written bits | `0101000 1000000` |
 | Binary | One byte, hex `51`, the ASCII letter `Q` |
 
-A drawing defaults to text. A `.yc` file remembers the mode. Try
+Drawings and written bits default to text. A `.yc` file remembers the mode. Try
 `python3 index.py decode pair.yc` and you'll get `40 64`. In glyph
 mode, enter decimal values from 0 to 127 separated by whitespace.
 
@@ -142,5 +200,5 @@ python3 -m unittest discover -v
 
 The tests include the [worked examples](SPECIFICATION.md#test-vectors),
 the alphabet chart, invalid inputs, long jumps and round trips. Without
-Pillow, the PNG drawing test is skipped and the CLI checks the missing
+Pillow, the PNG drawing tests are skipped and the CLI checks the missing
 dependency message.

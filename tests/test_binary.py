@@ -1,6 +1,7 @@
 import unittest
 
 from utils.handle_binary import bytes_to_glyphs, glyphs_to_bytes, pack_file, unpack_file
+from utils.handle_binary import format_bits, parse_bits
 
 
 class BinaryTests(unittest.TestCase):
@@ -55,3 +56,13 @@ class BinaryTests(unittest.TestCase):
                 frame = pack_file(values, mode)
                 self.assertEqual(len(frame), 12 + (len(values) * 7 + 7) // 8)
                 self.assertEqual(unpack_file(frame), (mode, values))
+
+    def test_bit_groups(self) -> None:
+        values = bytes(range(128))
+        written = format_bits(values)
+        self.assertEqual(parse_bits(written), values)
+        self.assertEqual(parse_bits(written.replace(' ', '')), values)
+        self.assertEqual(parse_bits('111\n110 0'), bytes([7, 6, 0]))
+        for invalid in ('1010201', '11111111', '11_0', '0b1', '-1', '11111111 0'):
+            with self.assertRaises(ValueError):
+                parse_bits(invalid)

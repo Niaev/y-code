@@ -106,8 +106,9 @@ Now try `"a b"` and `"a{ne}b"`. The second drawing still has three
 symbols, but the reader prints `ab`.
 
 SVG is the default. Only PNG export needs [Pillow](reqs.txt).
-See the [usage guide](USAGE.md) for installation, larger drawings,
-exact glyphs, binary files and tests.
+Try `python3 index.py encode "aei" -f bits` to see the three glyphs
+as `0001000 0001100 0010000`. The [usage guide](USAGE.md) explains
+the commands, written bits, binary files and hiding the starting circle.
 
 ### From Python
 
