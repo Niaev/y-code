@@ -33,6 +33,8 @@ def arguments() -> argparse.Namespace:
         formats = ('svg', 'png', 'yc') if command is encode else ('svg', 'png')
         command.add_argument('-f', '--format', choices=formats,
                              help='Defaults to the output suffix or SVG.')
+        command.add_argument('--remove-circle', action='store_true',
+                             help='Remove starting point circle.')
     for command in (encode, decode, render):
         command.add_argument('-o', '--output', type=Path,
                              help='Output path. Defaults to standard output.')
@@ -93,7 +95,7 @@ def _output(args: argparse.Namespace) -> bytes:
         return pack_file(data, mode)
     values = bytes_to_glyphs(data) if mode == 'binary' else data
     render = render_png if output_format == 'png' else render_svg
-    return render(place_glyphs(values), args.cell_size)
+    return render(place_glyphs(values), args.cell_size, args.remove_circle)
 
 
 def main() -> int:

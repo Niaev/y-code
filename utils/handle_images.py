@@ -61,12 +61,13 @@ def _symbol(value: int) -> str:
     )
 
 
-def render_svg(sheet: Sheet, cell_size: int = CELL) -> bytes:
+def render_svg(sheet: Sheet, cell_size: int = CELL, remove_circle: bool = False) -> bytes:
     """Draw each distinct glyph once and place copies at the occupied cells.
 
     Arguments:
         sheet: The completed layout, including its start.
         cell_size: Display width of a square in pixels.
+        remove_circle: Remove starting point circle.
     Returns:
         An SVG document with a resolution-independent viewBox.
     """
@@ -83,11 +84,14 @@ def render_svg(sheet: Sheet, cell_size: int = CELL) -> bytes:
         cx = (x - left) * CELL + CELL // 2
         cy = (y - top) * CELL + CELL // 2
         lines.append(f'<use xlink:href="#g{value}" x="{cx}" y="{cy}"/>')
-    for x, y in sheet.starts:
-        cx = (x - left) * CELL + CELL // 2
-        cy = (y - top) * CELL + CELL // 2
-        lines.append(f'<circle cx="{cx}" cy="{cy}" r="{RING}" fill="none" '
-                     f'stroke="black" stroke-width="{RING_WIDTH}"/>')
+    
+    if not remove_circle:
+      for x, y in sheet.starts:
+          cx = (x - left) * CELL + CELL // 2
+          cy = (y - top) * CELL + CELL // 2
+          lines.append(f'<circle cx="{cx}" cy="{cy}" r="{RING}" fill="none" '
+                       f'stroke="black" stroke-width="{RING_WIDTH}"/>')
+                       
     lines.append('</svg>\n')
     return '\n'.join(lines).encode('ascii')
 
@@ -144,7 +148,7 @@ def parse_svg(data: bytes) -> Sheet:
     return Sheet(cells, tuple(starts))
 
 
-def _tile(value: int, start: bool, size: int) -> 'Image.Image':
+def _tile(value: int, start: bool, size: int, remove_circle: bool) -> 'Image.Image':
     """Draw at a higher resolution to smooth the tips and the junction."""
     from PIL import Image, ImageDraw
 
@@ -159,7 +163,7 @@ def _tile(value: int, start: bool, size: int) -> 'Image.Image':
         r = radius * scale
         draw.ellipse((round(x - r), round(y - r), round(x + r), round(y + r)), fill=ink)
 
-    if start:
+    if start and not remove_circle:
         disk(center, center, RING + RING_WIDTH / 2)
         disk(center, center, RING - RING_WIDTH / 2, 255)
     for bit, x, y, radius in DOTS:
@@ -170,7 +174,7 @@ def _tile(value: int, start: bool, size: int) -> 'Image.Image':
     return image.resize((size, size), Image.Resampling.LANCZOS)
 
 
-def render_png(sheet: Sheet, cell_size: int = CELL) -> bytes:
+def render_png(sheet: Sheet, cell_size: int = CELL, remove_circle: bool = False) -> bytes:
     """Export an antialiased grayscale PNG, checking the canvas before allocation."""
     left, top, columns, rows = _bounds(sheet, cell_size)
     width, height = columns * cell_size, rows * cell_size
@@ -190,7 +194,7 @@ def render_png(sheet: Sheet, cell_size: int = CELL) -> bytes:
     for (x, y), value in sheet.cells.items():
         key = (value, (x, y) in sheet.starts)
         if key not in tiles:
-            tiles[key] = _tile(*key, cell_size)
+            tiles[key] = _tile(*key, cell_size, remove_circle)
         image.paste(tiles[key], ((x - left) * cell_size, (y - top) * cell_size))
     result = BytesIO()
     image.save(result, format='PNG')
