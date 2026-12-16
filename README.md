@@ -14,6 +14,7 @@ A way of writing text in eight directions
 * [How does Y Code work?](#how-does-y-code-work)
   * [Alphabet](#alphabet)
   * [Forming sentences](#forming-sentences)
+* [Can I write a file on paper?](#can-i-write-a-file-on-paper)
 * [Why Y?](#why-y)
 * [How can I try it?](#how-can-i-try-it)
   * [From the command line](#from-the-command-line)
@@ -80,6 +81,16 @@ A plain Y without dots is a space. You get to choose which way it points.
 Add a dot at the center of that same Y and you can change direction
 without writing a space, even in the middle of a word.
 
+## Can I write a file on paper?
+
+Yes. Base64 takes six bits at a time and picks one of 64 characters.
+Y Code has 128 glyphs, so each one can carry seven bits and tell you
+where to put the next one. Seven bytes fit exactly into eight squares.
+
+That works for a photograph, a song, a ZIP archive or text in any script.
+You might need a lot of paper! Use [`--from binary`](USAGE.md#what-if-my-message-is-a-file)
+to preserve every byte, including zeros at the end.
+
 ## Why Y?
 
 On the keyboard where this started, Y is one key to the right of T.
@@ -99,6 +110,7 @@ three letters you wrote by hand.
 ~~~sh
 python3 index.py encode "aei" -o message.svg
 python3 index.py decode message.svg
+python3 index.py convert message.svg -o message.bits
 ~~~
 
 Open `message.svg` in a browser. Is the starting circle in the middle?
@@ -106,9 +118,10 @@ Now try `"a b"` and `"a{ne}b"`. The second drawing still has three
 symbols, but the reader prints `ab`.
 
 SVG is the default. Only PNG export needs [Pillow](reqs.txt).
-Try `python3 index.py encode "aei" -f bits` to see the three glyphs
-as `0001000 0001100 0010000`. The [usage guide](USAGE.md) explains
-the commands, written bits, binary files and hiding the starting circle.
+Open `message.bits` to see `0001000 0001100 0010000`. Use `convert` to
+keep every glyph when changing formats. A [`.yc` file](SPECIFICATION.md#file-framing)
+packs those same glyphs and records how to read them. The
+[usage guide](USAGE.md) covers all seven formats.
 
 ### From Python
 

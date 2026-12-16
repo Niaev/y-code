@@ -14,6 +14,10 @@ The [roadmap](ROADMAP.md) tracks what remains to be tested and built.
 * [Binary representation](#binary-representation)
   * [One drawing, three readings](#one-drawing-three-readings)
   * [File framing](#file-framing)
+    * [What goes in a .yc file?](#what-goes-in-a-yc-file)
+    * [How do I pack the glyphs?](#how-do-i-pack-the-glyphs)
+    * [How do I check a file?](#how-do-i-check-a-file)
+    * [Complete file examples](#complete-file-examples)
   * [Reading binary data on paper](#reading-binary-data-on-paper)
 * [Test vectors](#test-vectors)
 
@@ -327,52 +331,101 @@ decoded text `0`, you could no longer recover it.
 
 ### File framing
 
-Version 1 uses a 12-byte header in the file, outside the drawing.
-The header never becomes part of the path. No glyph is reserved as a delimiter.
-Binary representation by itself provides no secrecy.
+#### What goes in a .yc file?
 
-| Byte offset | Size in bytes | Contents |
+A **Y Code version 2** file stores one ordered sequence of glyphs and
+a hint about how to read them. It has a 12-byte header followed by a
+packed payload. Version 2 is the only supported version. The earlier
+draft used a different unit for binary messages.
+
+The first glyph is the start. Apply the [placement rules](#forming-sentences)
+to reconstruct the drawing, including silent movements, space directions
+and optional dots. The header never appears on the path. The file stores
+no coordinates, cell size, circle visibility, original filename or MIME type.
+
+| Byte offset | Bytes | Field | Value |
+| --- | ---: | --- | --- |
+| 0 | 2 | Signature | ASCII `YC`, hex `59 43` |
+| 2 | 1 | Version | Hex `02` |
+| 3 | 1 | Mode | One of the values below |
+| 4 | 8 | Glyph count | Unsigned 64-bit integer, most significant byte first |
+| 12 | Variable | Payload | Packed seven-bit glyphs in reading order |
+
+The count **n** includes every glyph, even zero, prefixes and silent moves.
+Only the reading changes with the mode.
+
+| Mode (hex) | Meaning | How to interpret the glyphs |
 | --- | --- | --- |
-| 0 | 2 | ASCII `YC` (hex `59 43`) |
-| 2 | 1 | Version `01` |
-| 3 | 1 | Mode from the table below |
-| 4 | 8 | Unsigned count, most significant byte first |
-| 12 | Variable | Payload |
+| `00` | Text | Follow the [text rules](#accents) to recover the message. |
+| `01` | Exact glyphs | Keep the values. The writer supplied no text or binary interpretation. |
+| `02` | Binary | Recover original bytes using the [binary reading rules](#reading-binary-data-on-paper). |
 
-One file contains one message. For a count of **n**, use the following
-units. Text counts include every prefix, space and silent move.
+For the [drawing of 40 and 64](#one-drawing-three-readings), all three modes
+have count 2 and payload `51 00`. Mode `00` reads as the digit `0`. Mode
+`01` keeps the pair. Mode `02` reads as one byte, hex `51`.
 
-| Mode | What the count means | Payload | What the reader returns |
-| --- | --- | --- | --- |
-| 00 | n glyphs | Packed seven-bit values | Decoded text |
-| 01 | n glyphs | Packed seven-bit values | Exact glyph values in reading order |
-| 02 | n bytes | The n original bytes | Exact bytes |
+#### How do I pack the glyphs?
 
-For modes 00 and 01, concatenate the seven bits of each value, most
-significant bit first. Cut across glyph boundaries every eight bits.
-Pad only the last byte with zeros on the right. The payload occupies
-`ceil(7 × n / 8)` bytes. Read exactly n values. For instance, the final
-zero in the second example below is a real glyph, even though the
-payload looks like padding.
+1. For text, write the [canonical sequence](#choosing-a-layout) with any
+   requested silent moves. For exact glyphs, keep the given sequence.
+   For binary, split the original bytes into groups of seven bits, most
+   significant bit first. Fill the last group on the right with zeros.
+2. Record the resulting glyph count **n** in the header.
+3. Concatenate the seven bits of each glyph, most significant bit first.
+   Cut the stream into eight-bit bytes. Fill the last byte on the right
+   with zeros. The payload occupies `ceil(7 × n / 8)` bytes in every mode.
+
+For example, a binary file containing just the byte `51` in hex needs
+two kinds of padding. Six zeros finish the second glyph. Two more
+finish the second payload byte.
 
 ~~~text
-                         Count (8 bytes)         Payload
-YC    Ver Mode           ───────────────────────
-59 43 01  00             00 00 00 00 00 00 00 03  10 24 50    abc
-59 43 01  01             00 00 00 00 00 00 00 02  00 00       glyphs 0, 0
-59 43 01  01             00 00 00 00 00 00 00 02  51 A0       glyphs 40, 104
-59 43 01  02             00 00 00 00 00 00 00 02  A5 00       bytes A5 00
+Original byte      01010001
+Glyphs             0101000 1000000     40, 64
+Packed payload     01010001 00000000   51 00
 ~~~
 
-For the [same drawing](#one-drawing-three-readings) of 40 and 64,
-modes 00 and 01 both have count 2 and payload `51 00`. Mode 02 has
-count 1 and payload `51`. Its final six zero bits appear only when
-the byte is split into glyphs for the sheet.
+For **b** original bytes, **n** is `ceil(8 × b / 7)`. The packed payload
+has the same length as the input when **b** is a multiple of seven.
+Otherwise it has one extra zero byte. Always use the count to recover
+the glyphs. Trimming zeros would lose real data.
 
-In every mode, a count of zero means a header with no payload.
-Reject an incomplete header, wrong signature, unknown version or mode,
-wrong payload size, extra bytes or nonzero padding. Check the declared
-size against available data before allocating space for it.
+#### How do I check a file?
+
+1. Require the entire header, the signature, version `02` and a known mode.
+2. Compare the remaining length with `(7 × n + 7) // 8` before allocating
+   space for the glyphs. Compute this without integer overflow. Reject
+   truncation and extra bytes. A count of zero means a header alone.
+3. Read exactly **n** seven-bit values. Check that the remaining zero
+   to seven low bits of the payload are all zero. Seven spare bits can
+   look like an extra glyph of value zero.
+4. In binary mode, also check `(7 × n) mod 8`. Seven leftover bits mean
+   an impossible glyph count. Otherwise the leftover bits of the last
+   glyph must be zero. The original length is `floor(7 × n / 8)` bytes.
+
+For example, with mode `02` and count 2, reject payload `51 01` for
+nonzero byte padding and `51 04` for nonzero glyph padding. These
+checks cannot detect every change. The format includes no checksum,
+authentication or encryption.
+
+#### Complete file examples
+
+Every line below is one complete file in hexadecimal. Spaces separate
+fields for readability. The last column describes the input.
+
+~~~text
+YC    Ver Mode  Glyph count              Payload
+59 43 02  00    00 00 00 00 00 00 00 00                   empty text
+59 43 02  00    00 00 00 00 00 00 00 03  10 24 50         text abc
+59 43 02  01    00 00 00 00 00 00 00 02  00 00            glyphs 0, 0
+59 43 02  01    00 00 00 00 00 00 00 02  51 A0            glyphs 40, 104
+59 43 02  02    00 00 00 00 00 00 00 02  51 00            byte 51
+59 43 02  02    00 00 00 00 00 00 00 03  A5 00 00         bytes A5 00
+59 43 02  02    00 00 00 00 00 00 00 04  61 62 63 00      bytes 61 62 63
+~~~
+
+See the [CLI examples](USAGE.md#how-do-i-keep-a-copy) and the
+[executable test vectors](tests/test_binary.py).
 
 ### Reading binary data on paper
 
@@ -398,7 +451,7 @@ Values         82      64       0
 To recover the bytes from **m** glyphs, take `floor(7 × m / 8)` complete
 bytes. The writer added at most six bits, so a seventh leftover bit
 means an impossible length. Reject that case or any nonzero leftover
-bits. When a file count is present, the result must also match that count.
+bits. For a `.yc` file, **m** is the glyph count from the header.
 Never trim whole zeros. Here the last glyph is a space in text mode and
 part of the last byte in binary mode.
 

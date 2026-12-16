@@ -23,7 +23,7 @@ means the work is in this repository.
   needed the alphabet for reference.
 * [x] Set the [text defaults](SPECIFICATION.md#text-input-conventions).
   Reject malformed movements even when ignoring unsupported characters.
-* [x] Define [version 1 binary framing](SPECIFICATION.md#file-framing).
+* [x] Define [version 2 binary framing](SPECIFICATION.md#file-framing).
   Keep one start circle. Read a drawing as text by default and select
   binary mode explicitly to recover bytes.
 
@@ -38,8 +38,10 @@ means the work is in this repository.
 * [x] Serialize exact glyphs and support arbitrary binary data using the
   agreed framing. Check that trailing zero bits survive a round trip.
 * [x] Generate SVG by default and offer PNG export.
-* [x] Add a small CLI and examples for people who prefer to import the
-  functions directly. Document actual requirements and commands.
+* [x] Document [encoding, decoding and conversion](USAGE.md) with
+  `--from` and `--to`, including explicit raw binary input.
+* [x] Pack seven-bit glyphs in every `.yc` mode and document the header,
+  validation rules and [complete examples](SPECIFICATION.md#complete-file-examples).
 * [x] Check the [test vectors](SPECIFICATION.md#test-vectors) and automate
   round trips for supported text, layouts, all 128 glyph values and bytes.
   Test long jumps and sparse messages as well as small, dense ones.
