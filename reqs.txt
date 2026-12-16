@@ -1,0 +1,2 @@
+# Only needed for PNG export.
+Pillow>=9.1

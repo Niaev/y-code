@@ -1,8 +1,8 @@
 # Where do we go from here?
 
-Stage 1 is complete. Next up is the Python implementation of
-[classical Y Code](SPECIFICATION.md). A checked box means the work
-is in this repository.
+Stages 1 and 2 are complete. You can [try classical Y Code](USAGE.md)
+or follow the [specification](SPECIFICATION.md) by hand. A checked box
+means the work is in this repository.
 
 ## 1. Write down the rules
 
@@ -23,49 +23,81 @@ is in this repository.
   needed the alphabet for reference.
 * [x] Set the [text defaults](SPECIFICATION.md#text-input-conventions).
   Reject malformed movements even when ignoring unsupported characters.
-* [x] Define [version 1 binary framing](SPECIFICATION.md#file-framing).
+* [x] Define [the `.yc` file format](SPECIFICATION.md#file-framing).
   Keep one start circle. Read a drawing as text by default and select
   binary mode explicitly to recover bytes.
 
 ## 2. Implement classical Y Code in Python
 
-* [ ] Share one alphabet and direction table between the encoder and decoder.
-* [ ] Handle composed and decomposed accents, literal marks, silent movement
+* [x] Share one alphabet and direction table between the encoder and decoder.
+* [x] Handle composed and decomposed accents, literal marks, silent movement
   escapes and the `strict` and `ignore` policies.
-* [ ] Encode text canonically. Accept every legal variant when reading.
-* [ ] Place glyphs by coordinate and recover their order from a layout.
+* [x] Encode text canonically. Accept every legal variant when reading.
+* [x] Place glyphs by coordinate and recover their order from a layout.
   Detect invalid starts and leftover glyphs.
-* [ ] Serialize exact glyphs and support arbitrary binary data using the
+* [x] Serialize exact glyphs and support arbitrary binary data using the
   agreed framing. Check that trailing zero bits survive a round trip.
-* [ ] Generate SVG by default and offer PNG export.
-* [ ] Add a small CLI and examples for people who prefer to import the
-  functions directly. Document actual requirements and commands.
-* [ ] Check the [test vectors](SPECIFICATION.md#test-vectors) and automate
+* [x] Generate SVG by default and offer PNG export.
+* [x] Document [encoding, decoding and conversion](USAGE.md) with
+  `--from` and `--to`, including explicit raw binary input.
+* [x] Pack seven-bit glyphs in every `.yc` mode and document the header,
+  validation rules and [complete examples](SPECIFICATION.md#complete-file-examples).
+* [x] Check the [test vectors](SPECIFICATION.md#test-vectors) and automate
   round trips for supported text, layouts, all 128 glyph values and bytes.
   Test long jumps and sparse messages as well as small, dense ones.
 
 ### How big can a message get?
 
-T Code pastes predefined PNGs onto a canvas. For Y Code, draw the Y and
-its dots from the glyph value. Define each used symbol once in the SVG
-and reference it at each occupied coordinate. Keep the starting circle
-separate. Set the viewBox from the occupied bounds, leaving room for the
-circle. That way you can change the display size without redrawing the
-alphabet or keeping 128 image files in sync.
+The Python layout stores only occupied cells. The SVG defines each used
+glyph once, references it at each position and draws the starting circle
+separately. PNG export draws reusable tiles on a grayscale canvas. The
+[export limits](USAGE.md#how-do-i-write-a-message) apply before allocation.
 
-Storage for the layout should grow with the number of symbols. A long
-diagonal of 1,000 symbols spans a million cells. At 16 pixels per cell
-a full 16,000 × 16,000 RGBA canvas takes about 977 MiB before compression.
-That's a memory estimate for one buffer, not the PNG file size.
+A diagonal of 1,000 symbols spans a million cells. At 16 pixels per cell
+it fills a 16,000 × 16,000 image. The SVG took about 45 KB on disk, yet
+opening it at full size used about 1 GiB. A viewer drawing the entire
+sheet into a four-byte-per-pixel buffer needs about 977 MiB for that
+buffer alone.
 
-Check pixel dimensions and memory before allocating a PNG canvas. Compare
-output size, peak memory, generation time and viewing time for both formats
-on the same messages. Include the long diagonal, a compact sheet and a
-text with lots of repeated glyphs. SVG viewers still have work to do for
-every placement, and a dense PNG can be smaller at a fixed resolution.
+| Path | Format | Bytes | Write (ms) | Peak writing (MiB) | View (ms) | Peak viewing (MiB) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Diagonal | SVG | 44,988 | 0.58 | 13.8 | 446 | 1,013 |
+| Diagonal | PNG | 415,818 | 1,384 | 268.3 | 1,138 | 993 |
+| Compact | SVG | 44,583 | 0.57 | 13.8 | 24.9 | 38.0 |
+| Compact | PNG | 3,051 | 8.98 | 23.0 | 1.29 | 16.2 |
+| Repeated | SVG | 42,234 | 0.63 | 13.6 | 20.6 | 38.2 |
+| Repeated | PNG | 939 | 8.25 | 22.9 | 1.28 | 16.4 |
+
+Each test used 1,000 glyphs at 16 pixels per cell. Try these inputs with
+the [Python functions](USAGE.md#which-functions-can-i-import).
+
+~~~python
+diagonal = 'h' * 1000
+compact = ''.join(
+    (('gowGOW' if row % 2 == 0 else 'cksCKS') * 7)[:39] + 'a'
+    for row in range(25)
+)
+repeated = 'g' * 1000
+~~~
+
+The compact path fills 40 columns and 25 rows by alternating east and
+west. The repeated text fills one row. For those two paths the PNG was
+smaller and opened faster. SVG was quicker to generate in all three cases.
+
+These are medians of three runs on Linux with a Ryzen 7 5700G, Python
+3.14.7 and Pillow 11.3.0. Each measurement used a fresh process.
+Writing timed the renderer with the layout ready. Viewing timed a
+full-size rasterization with librsvg 2.61.4 and Cairo 1.18.4 for SVG,
+or a full PNG decode with Cairo. Timings exclude imports and disk I/O.
+Memory is peak resident size for the whole process. Viewers that render
+only the visible region can give different results.
 
 ## 3. Add extensions as needed
 
+* [ ] Try every occupied cell as the start of an unmarked drawing.
+  Keep paths that read every glyph under the ordinary movement rules.
+  Report no solution, a unique start or all valid alternatives. Keep
+  this search separate from ordinary decoding.
 * [ ] Offer all eleven space modes and the three optional dot policies.
 * [ ] Add interactive writing, an alphabet explorer and step-by-step reading.
 * [ ] Experiment with compact layouts, circles, squares, hearts, crosses,

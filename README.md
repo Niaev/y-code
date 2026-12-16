@@ -1,6 +1,10 @@
 <h1 align="center">Y Code</h1>
 
 <p align="center">
+<img src="imgs/y-code.svg" width="112" alt="Y Code logo">
+</p>
+
+<p align="center">
 A way of writing text in eight directions
 </p>
 
@@ -10,8 +14,11 @@ A way of writing text in eight directions
 * [How does Y Code work?](#how-does-y-code-work)
   * [Alphabet](#alphabet)
   * [Forming sentences](#forming-sentences)
+* [Can I write a file on paper?](#can-i-write-a-file-on-paper)
 * [Why Y?](#why-y)
-* [Can I use it already?](#can-i-use-it-already)
+* [How can I try it?](#how-can-i-try-it)
+  * [From the command line](#from-the-command-line)
+  * [From Python](#from-python)
 
 ## What is it?
 
@@ -37,8 +44,9 @@ into `A`, `E` and `I`.
 There are [128 ways to draw a symbol](SPECIFICATION.md#alphabet).
 You only need three of them for this example.
 
-[See the whole alphabet side by side](imgs/alphabet.svg). If you have
-a printer handy, each of these sheets fits on one A4 page.
+![Y Code alphabet with base and junction forms side by side](imgs/alphabet.svg)
+
+If you have a printer handy, each of these sheets fits on one A4 page.
 
 * [Copy the alphabet](imgs/alphabet-practice.svg) — Two 10 mm squares
   beside each of the 128 symbols. Print in landscape.
@@ -73,17 +81,62 @@ A plain Y without dots is a space. You get to choose which way it points.
 Add a dot at the center of that same Y and you can change direction
 without writing a space, even in the middle of a word.
 
+## Can I write a file on paper?
+
+Yes. Base64 takes six bits at a time and picks one of 64 characters.
+Y Code has 128 glyphs, so each one can carry seven bits and tell you
+where to put the next one. Seven bytes fit exactly into eight squares.
+
+That works for a photograph, a song, a ZIP archive or text in any script.
+You might need a lot of paper! Use [`--from binary`](USAGE.md#what-if-my-message-is-a-file)
+to preserve every byte, including zeros at the end.
+
 ## Why Y?
 
 On the keyboard where this started, Y is one key to the right of T.
 Then it turned out to be a pretty useful shape.
 
-## Can I use it already?
+Wondering what the logo means? Draw all 128 symbols on top of each
+other and circle the result. Just like T Code, the whole alphabet is
+right there at the top of the page.
 
-By hand, yes. See the [rules and worked examples](SPECIFICATION.md).
-There's no Python implementation yet. The [roadmap](ROADMAP.md) covers
-what comes next. If you're working on this repository, see
-[AGENTS.md](AGENTS.md).
+## How can I try it?
+
+### From the command line
+
+Use Python 3.10 or newer. From the repository directory, try the same
+three letters you wrote by hand.
+
+~~~sh
+python3 index.py encode "aei" -o message.svg
+python3 index.py decode message.svg
+python3 index.py convert message.svg -o message.bits
+~~~
+
+Open `message.svg` in a browser. Is the starting circle in the middle?
+Now try `"a b"` and `"a{ne}b"`. The second drawing still has three
+symbols, but the reader prints `ab`.
+
+SVG is the default. Only PNG export needs [Pillow](reqs.txt).
+Open `message.bits` to see `0001000 0001100 0010000`. Use `convert` to
+keep every glyph when changing formats. A [`.yc` file](SPECIFICATION.md#file-framing)
+packs those same glyphs and records how to read them. The
+[usage guide](USAGE.md) covers all seven formats.
+
+### From Python
+
+~~~python
+from utils.handle_matrix import place_glyphs, read_glyphs
+from utils.handle_text import decode_text, encode_text
+
+sheet = place_glyphs(encode_text('ação'))
+print(sheet.cells)
+print(decode_text(read_glyphs(sheet)))  # ação
+~~~
+
+The [specification](SPECIFICATION.md) has the rules and worked examples.
+The [roadmap](ROADMAP.md) covers the measurements and planned extensions.
+If you're working on this repository, see [AGENTS.md](AGENTS.md).
 
 Y Code is a writing system. Anyone who knows the rules can read a
 classical Y Code message. Don't rely on it to keep a secret.

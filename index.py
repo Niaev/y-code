@@ -1,0 +1,135 @@
+"""Command-line entry point for classical Y Code."""
+
+import argparse
+import sys
+from pathlib import Path
+
+from utils.handle_binary import bytes_to_glyphs, glyphs_to_bytes
+from utils.handle_formats import SOURCES, TARGETS, read_encoded, write_encoded
+from utils.handle_images import CELL
+from utils.handle_text import decode_text, encode_text
+
+MESSAGES = ('text', 'binary')
+EXTENSIONS = {'.txt': 'text', '.bin': 'binary', **{'.' + name: name for name in TARGETS}}
+
+
+def arguments() -> argparse.Namespace:
+    """Parse commands with the same input and output conventions."""
+    parser = argparse.ArgumentParser(description='Write, read and convert classical Y Code.')
+    commands = parser.add_subparsers(dest='command', required=True)
+    encode = commands.add_parser('encode', help='Turn text or raw bytes into Y Code.')
+    decode = commands.add_parser('decode', help='Recover text or raw bytes from Y Code.')
+    convert = commands.add_parser('convert', help='Change format while keeping every glyph.')
+
+    for command in (encode, decode, convert):
+        source = command.add_mutually_exclusive_group()
+        if command is encode:
+            source.add_argument('message', nargs='?', help='Plain text to encode.')
+            command.add_argument('--from', dest='source', choices=MESSAGES,
+                                 help='Defaults to text. Raw bytes require --from binary.')
+            command.add_argument('--errors', choices=('strict', 'ignore'),
+                                 help='Unsupported text policy (default strict).')
+        else:
+            source.add_argument('path', nargs='?', type=Path, help='Encoded input file.')
+            command.add_argument('--from', dest='source', choices=SOURCES,
+                                 help='Defaults to the input extension, then file contents.')
+        source.add_argument('-i', '--input', type=Path, help='Read a file or - for standard input.')
+        command.add_argument('-o', '--output', type=Path, help='Write a file or - for standard output.')
+        if command is decode:
+            command.add_argument('--to', dest='target', choices=MESSAGES,
+                                 help='Defaults to the output extension, .yc reading or text.')
+        else:
+            command.add_argument('--to', dest='target', choices=TARGETS,
+                                 help='Defaults to the output extension or SVG.')
+            command.add_argument('--cell-size', type=int,
+                                 help=f'Pixels per square in SVG or PNG (default {CELL}).')
+            command.add_argument('--remove-circle', action='store_true',
+                                 help='Hide the start in SVG or PNG. Keep a copy for decoding.')
+    args = parser.parse_args()
+    if args.command != 'encode' and args.path is not None:
+        args.input = args.path
+    return args
+
+
+def _extension(path: Path | None) -> str | None:
+    return EXTENSIONS.get(path.suffix.lower()) if path else None
+
+
+def _read(path: Path | None) -> bytes:
+    if path is None or path == Path('-'):
+        return sys.stdin.buffer.read()
+    return path.read_bytes()
+
+
+def _encode(args: argparse.Namespace) -> tuple[str, bytes]:
+    """Only an explicit request can turn input bytes directly into glyphs."""
+    if args.source == 'binary':
+        if args.message is not None or args.errors is not None:
+            raise ValueError('Use -i or standard input for raw bytes without --errors.')
+        return 'binary', bytes_to_glyphs(_read(args.input))
+    if args.source is None:
+        inferred = _extension(args.input)
+        if inferred in SOURCES:
+            raise ValueError('This looks like Y Code. Use convert or specify --from text or binary.')
+        if inferred in ('binary', 'png'):
+            raise ValueError('For this file, specify --from binary or --from text.')
+    text = args.message if args.message is not None else _read(args.input).decode('utf-8')
+    return 'text', encode_text(text, args.errors or 'strict')
+
+
+def _output(args: argparse.Namespace) -> tuple[bytes, str]:
+    """Resolve formats and keep the glyph sequence intact until decoding."""
+    target = args.target or _extension(args.output)
+    if args.command == 'decode':
+        if target and target not in MESSAGES:
+            raise ValueError('Use convert to write an encoded format.')
+    else:
+        target = target or 'svg'
+        if target not in TARGETS:
+            raise ValueError('Choose an encoded output format with --to.')
+        if target not in ('svg', 'png') and (args.remove_circle or args.cell_size is not None):
+            raise ValueError('--remove-circle and --cell-size require SVG or PNG output.')
+
+    if args.command == 'encode':
+        mode, values = _encode(args)
+    else:
+        source = args.source or _extension(args.input)
+        if source and source not in SOURCES:
+            raise ValueError('Expected glyphs, bits, YC or SVG. PNG is for export only.')
+        mode, values = read_encoded(_read(args.input), source)
+
+    if args.command == 'decode':
+        if target is None and mode == 'glyphs':
+            raise ValueError('This .yc file stores exact glyphs. Choose --to text or --to binary.')
+        target = target or mode or 'text'
+        if target == 'binary':
+            return glyphs_to_bytes(values), target
+        return decode_text(values).encode('utf-8'), target
+
+    size = CELL if args.cell_size is None else args.cell_size
+    return write_encoded(values, target, mode, size, args.remove_circle), target
+
+
+def main() -> int:
+    args = arguments()
+    try:
+        output, target = _output(args)
+        if args.output is None or args.output == Path('-'):
+            sys.stdout.buffer.write(output)
+            printable = target in ('text', 'bits', 'glyphs')
+            if printable and sys.stdout.isatty() and not output.endswith(b'\n'):
+                sys.stdout.buffer.write(b'\n')
+        else:
+            if (args.input and args.input != Path('-') and args.output.exists()
+                    and args.output.samefile(args.input)):
+                raise ValueError('Choose a different output path to keep the original.')
+            args.output.write_bytes(output)
+            print(f'[+] Wrote {args.output}', file=sys.stderr)
+    except (OSError, ValueError, MemoryError) as error:
+        print(f'[-] {str(error) or "Insufficient memory."}', file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
