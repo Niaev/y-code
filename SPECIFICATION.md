@@ -333,10 +333,9 @@ decoded text `0`, you could no longer recover it.
 
 #### What goes in a .yc file?
 
-A **Y Code version 2** file stores one ordered sequence of glyphs and
-a hint about how to read them. It has a 12-byte header followed by a
-packed payload. Version 2 is the only supported version. The earlier
-draft used a different unit for binary messages.
+A `.yc` file stores one sequence of glyphs in reading order. Its
+12-byte header gives the glyph count and tells the reader how to
+interpret the packed glyphs that follow.
 
 The first glyph is the start. Apply the [placement rules](#forming-sentences)
 to reconstruct the drawing, including silent movements, space directions
@@ -392,7 +391,7 @@ the glyphs. Trimming zeros would lose real data.
 
 #### How do I check a file?
 
-1. Require the entire header, the signature, version `02` and a known mode.
+1. Require the entire header, the signature, the version shown above and a known mode.
 2. Compare the remaining length with `(7 × n + 7) // 8` before allocating
    space for the glyphs. Compute this without integer overflow. Reject
    truncation and extra bytes. A count of zero means a header alone.

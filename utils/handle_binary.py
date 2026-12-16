@@ -1,4 +1,4 @@
-"""Seven-bit groups on paper and version 2 Y Code files."""
+"""Seven-bit groups on paper and Y Code files."""
 
 from collections.abc import Iterable
 from struct import Struct

@@ -161,9 +161,8 @@ drawing. It cannot decode or convert an unmarked puzzle.
 
 ## How do I keep a copy?
 
-Use a [version 2 `.yc` file](SPECIFICATION.md#file-framing) to store
+Use a [`.yc` file](SPECIFICATION.md#file-framing) to store
 every glyph, including optional dots, space directions and silent moves.
-The CLI reads version 2 only. The earlier version 1 draft is incompatible.
 
 `encode` records a text or binary reading. Converting a `.yc` file directly
 to `.yc` preserves that choice. SVG, written bits and decimal glyphs have

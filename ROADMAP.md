@@ -23,7 +23,7 @@ means the work is in this repository.
   needed the alphabet for reference.
 * [x] Set the [text defaults](SPECIFICATION.md#text-input-conventions).
   Reject malformed movements even when ignoring unsupported characters.
-* [x] Define [version 2 binary framing](SPECIFICATION.md#file-framing).
+* [x] Define [the `.yc` file format](SPECIFICATION.md#file-framing).
   Keep one start circle. Read a drawing as text by default and select
   binary mode explicitly to recover bytes.
 
