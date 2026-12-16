@@ -1,0 +1,76 @@
+"""Seven-bit groups on paper and version 1 Y Code files."""
+
+from collections.abc import Iterable
+from struct import Struct
+
+from utils.alphabet import glyph_values
+
+MODES = ('text', 'glyphs', 'binary')
+HEADER = Struct('>2sBBQ')
+VERSION = 1
+
+
+def _regroup(data: bytes, width: int, output_width: int, pad: bool) -> bytes:
+    """Read bits from the most significant end, keeping only the partial group."""
+    result = bytearray()
+    bits = size = 0
+    for value in data:
+        bits = (bits << width) | value
+        size += width
+        while size >= output_width:
+            size -= output_width
+            result.append(bits >> size)
+            bits &= (1 << size) - 1
+    if size and pad:
+        result.append(bits << (output_width - size))
+    elif bits:
+        raise ValueError('Nonzero padding bits.')
+    return bytes(result)
+
+
+def bytes_to_glyphs(data: bytes) -> bytes:
+    """Split arbitrary bytes into seven-bit glyphs for a drawing."""
+    return _regroup(data, 8, 7, pad=True)
+
+
+def glyphs_to_bytes(glyphs: Iterable[int]) -> bytes:
+    """Recover whole bytes from a drawing, including all trailing zeros."""
+    values = glyph_values(glyphs)
+    if len(values) * 7 % 8 == 7:
+        raise ValueError('Impossible number of glyphs for a binary message.')
+    return _regroup(values, 7, 8, pad=False)
+
+
+def pack_file(data: bytes, mode: str) -> bytes:
+    """Frame exact glyphs (text or glyphs mode) or original bytes (binary mode)."""
+    if mode not in MODES:
+        raise ValueError(f'Unknown file mode {mode!r}.')
+    payload = data if mode == 'binary' else _regroup(glyph_values(data), 7, 8, pad=True)
+    return HEADER.pack(b'YC', VERSION, MODES.index(mode), len(data)) + payload
+
+
+def unpack_file(frame: bytes) -> tuple[str, bytes]:
+    """Check a frame and return its mode and unpacked data without losing glyphs."""
+    if len(frame) < HEADER.size:
+        raise ValueError('Incomplete Y Code header.')
+    signature, version, mode_id, count = HEADER.unpack_from(frame)
+    if signature != b'YC':
+        raise ValueError('Invalid Y Code signature.')
+    if version != VERSION:
+        raise ValueError(f'Unknown Y Code version {version}.')
+    if mode_id >= len(MODES):
+        raise ValueError(f'Unknown Y Code mode {mode_id}.')
+    mode = MODES[mode_id]
+    size = count if mode == 'binary' else (7 * count + 7) // 8
+    if len(frame) - HEADER.size != size:
+        raise ValueError('Payload size does not match the header.')
+    payload = frame[HEADER.size:]
+    if mode == 'binary':
+        return mode, payload
+
+    # Seven padding bits can look like a whole extra glyph. Check them
+    # against the count before discarding that group.
+    padding = size * 8 - count * 7
+    if padding and payload[-1] & ((1 << padding) - 1):
+        raise ValueError('Nonzero padding bits.')
+    return mode, _regroup(payload, 8, 7, pad=False)[:count]

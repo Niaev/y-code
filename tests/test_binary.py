@@ -1,0 +1,57 @@
+import unittest
+
+from utils.handle_binary import bytes_to_glyphs, glyphs_to_bytes, pack_file, unpack_file
+
+
+class BinaryTests(unittest.TestCase):
+    def test_paper_vectors(self) -> None:
+        for values, hex_data in (
+            ([], ''), ([0, 0], '00'), ([127, 64], 'ff'), ([82, 64, 0], 'a500'),
+            ([0, 64, 64, 48, 32, 20, 12, 7], '01020304050607'), ([40, 64], '51'),
+        ):
+            data = bytes.fromhex(hex_data)
+            self.assertEqual(bytes_to_glyphs(data), bytes(values))
+            self.assertEqual(glyphs_to_bytes(values), data)
+        for bad in ([0], [127, 65], [0] * 9, [128, 0]):
+            with self.assertRaises(ValueError):
+                glyphs_to_bytes(bad)
+
+    def test_file_vectors(self) -> None:
+        for mode, data, hex_frame in (
+            ('text', [8, 9, 10], '59430100 0000000000000003 102450'),
+            ('glyphs', [0, 0], '59430101 0000000000000002 0000'),
+            ('glyphs', [40, 104], '59430101 0000000000000002 51a0'),
+            ('binary', [165, 0], '59430102 0000000000000002 a500'),
+            ('text', [40, 64], '59430100 0000000000000002 5100'),
+            ('glyphs', [40, 64], '59430101 0000000000000002 5100'),
+            ('binary', [81], '59430102 0000000000000001 51'),
+        ):
+            frame = bytes.fromhex(hex_frame)
+            self.assertEqual(pack_file(bytes(data), mode), frame)
+            self.assertEqual(unpack_file(frame), (mode, bytes(data)))
+
+    def test_bad_frames(self) -> None:
+        frame = bytes.fromhex('59430100 0000000000000003 102450')
+        for bad in (
+            frame[:11], b'XX' + frame[2:], b'YC\x02' + frame[3:], b'YC\x01\x03' + frame[4:],
+            frame[:-1], frame + b'\0', frame[:-1] + b'Q', frame[:4] + b'\xff' * 8,
+            bytes.fromhex('59430101 0000000000000007 00000000000001'),
+            bytes.fromhex('59430102 0000000000000000 ff'),
+        ):
+            with self.subTest(frame=bad), self.assertRaises(ValueError):
+                unpack_file(bad)
+        with self.assertRaises(ValueError):
+            pack_file(b'\x80', 'text')
+        with self.assertRaises(ValueError):
+            pack_file(b'', 'unknown')
+
+    def test_all_values_and_tail_lengths(self) -> None:
+        for size in range(257):
+            data = bytes(range(size)) + bytes(size)
+            self.assertEqual(glyphs_to_bytes(bytes_to_glyphs(data)), data)
+            self.assertEqual(unpack_file(pack_file(data, 'binary')), ('binary', data))
+            values = bytes(i % 128 for i in range(size)) + bytes(8 if size else 0)
+            for mode in ('text', 'glyphs'):
+                frame = pack_file(values, mode)
+                self.assertEqual(len(frame), 12 + (len(values) * 7 + 7) // 8)
+                self.assertEqual(unpack_file(frame), (mode, values))
