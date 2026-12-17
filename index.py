@@ -36,8 +36,10 @@ def arguments() -> argparse.Namespace:
         source.add_argument('-i', '--input', type=Path, help='Read a file or - for standard input.')
         command.add_argument('-o', '--output', type=Path, help='Write a file or - for standard output.')
         if command is decode:
-            command.add_argument('--to', dest='target', choices=MESSAGES,
-                                 help='Defaults to the output extension, .yc reading or text.')
+            command.add_argument(
+                '--to', dest='target', choices=MESSAGES,
+                help='Defaults to the .yc reading, output extension or text; required on mismatch.',
+            )
         else:
             command.add_argument('--to', dest='target', choices=TARGETS,
                                  help='Defaults to the output extension or SVG.')

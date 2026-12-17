@@ -103,6 +103,7 @@ class CommandTests(unittest.TestCase):
             self.run_cli('decode', '--to', 'binary', '-o', str(txt), data=binary_yc)
             self.assertEqual(txt.read_bytes(), raw_text)
             self.run_cli('decode', '--to', 'text', '-o', str(txt), data=binary_yc)
+            self.assertNotEqual(txt.read_bytes(), raw_text)
 
             bin_out = root / 'note.BIN'
             self.run_cli(
