@@ -74,8 +74,28 @@ class TextTests(unittest.TestCase):
                 encode_text('a\r\n' + char + '#')
         with self.assertRaisesRegex(ValueError, 'U\\+0023.*position 1'):
             encode_text('a#b')
+        with self.assertRaisesRegex(ValueError, 'U\\+0063 U\\+0301.*position 1'):
+            encode_text('ac\u0301b')
         self.assertEqual(encode_text('a#b', 'ignore'), bytes([8, 9]))
         self.assertEqual(encode_text('“a”\t# {s}\r', 'ignore'), bytes([8, 6, 64, 56]))
+        for sample in (
+            'ć', 'c\u0301', 'ý', 'y\u0301', 'č', 'c\u030c', 'q\u0301',
+            'ệ', 'ê\u0323', 'e\u0302\u0323', 'e\u0323\u0302',
+            'á\u0308', 'a\u0301\u0308', '1\ufe0f\u20e3', '´\u0301',
+            '\u212a', '\u037e',
+        ):
+            with self.subTest(sample=sample):
+                with self.assertRaisesRegex(ValueError, 'position 1'):
+                    encode_text('a' + sample + 'b')
+                self.assertEqual(encode_text(sample, 'ignore'), b'')
+                self.assertEqual(encode_text('a' + sample + 'b', 'ignore'), bytes([8, 9]))
+        with self.assertRaisesRegex(ValueError, 'U\\+0301.*position 0'):
+            encode_text('\u0301\u0308')
+        self.assertEqual(encode_text('\u0301\u0308', 'ignore'), b'')
+        self.assertEqual(encode_text('a \u0301b', 'ignore'), bytes([8, 6, 9]))
+        self.assertEqual(encode_text('a\n\u0301b', 'ignore'), bytes([8, 56, 9]))
+        self.assertEqual(encode_text('a\r\n\u0301b', 'ignore'), bytes([8, 56, 9]))
+        self.assertEqual(encode_text('{s}\u0301a', 'ignore'), bytes([64, 8]))
         with self.assertRaises(ValueError):
             encode_text('a', 'normalize')
         for bad in (-1, 128, True, 'a'):

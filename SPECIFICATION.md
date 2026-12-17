@@ -224,10 +224,10 @@ that literal accent, write a second space.
 ## Preparing text
 
 Preserve case, repeated spaces, line breaks, digits and supported
-punctuation. Treat a supported precomposed letter and its equivalent
-letter plus combining mark alike. For example, both forms of `ã` produce
-a tilde prefix and `a`, in that order. A literal spacing accent in the
-input must survive the trip back to text.
+punctuation. Treat a precomposed letter and its equivalent letter plus
+combining marks alike. For example, both forms of `ã` produce a tilde
+prefix and `a`, in that order. A literal spacing accent in the input
+must survive the trip back to text.
 
 * `strict` reports unsupported input.
 * `ignore` drops unsupported input.
@@ -244,6 +244,13 @@ unsupported characters. Each inserts one silent move. For example,
 * Use `strict` by default. Report the first unsupported character and
   its location. Under `ignore`, drop unsupported characters while
   keeping supported punctuation and whitespace.
+* Treat a non-control, non-whitespace character and any immediately
+  following Unicode combining marks as one character before applying
+  the text policy. Both spellings of an unsupported accented letter,
+  such as precomposed `ć` and `c` plus U+0301, fail in `strict` and
+  drop the whole letter in `ignore` without falling back to the base
+  letter. Stray combining marks after whitespace, line breaks or
+  movement escapes are unsupported on their own.
 * Read CRLF as one LF, then turn each remaining CR into LF. Preserve
   leading, trailing and repeated line breaks. A tab is unsupported.
 * Use straight double and single quotes (U+0022 and U+0027). The double
@@ -265,6 +272,7 @@ unsupported characters. Each inserts one silent move. For example,
 | `"a"` | Values 59, 8, 59 |
 | `a` then CRLF then CR then `b` | Values 8, 56, 56, 9 |
 | `a#b` | Error in `strict`, values 8, 9 in `ignore` |
+| `ć` or `c` then U+0301 | Error in `strict`, zero glyphs in `ignore` |
 | `{NE}`, `{north}`, `{}`, `{s` or `a}` | Syntax error under either policy |
 | Empty input | Zero glyphs |
 | `{s}` | One glyph, value 64, and empty decoded text |

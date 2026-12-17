@@ -1,7 +1,7 @@
 """Convert between Unicode text and Y Code glyphs."""
 
 from collections.abc import Iterable
-from unicodedata import normalize
+from unicodedata import category, normalize
 
 from utils.alphabet import ALPHABET, D, DIRECTIONS, LITERALS, PREFIXES, check_glyph
 
@@ -49,6 +49,19 @@ def _movement(text: str, start: int) -> tuple[int, int]:
     return MOVES[direction], end + 1
 
 
+def _token(text: str, start: int) -> str:
+    """Read one line break or one base character with any combining marks."""
+    if text[start:start + 2] == '\r\n':
+        return '\r\n'
+    char = text[start]
+    if category(char)[0] in ('C', 'Z', 'M'):
+        return char
+    end = start + 1
+    while end < len(text) and category(text[end])[0] == 'M':
+        end += 1
+    return text[start:end]
+
+
 def encode_text(text: str, errors: str = 'strict') -> bytes:
     """Write canonical glyphs, inserting only the silent moves requested.
 
@@ -71,12 +84,12 @@ def encode_text(text: str, errors: str = 'strict') -> bytes:
         if char == '}':
             raise ValueError(f'Unmatched closing brace at position {index}.')
 
-        pair = text[index:index + 2]
-        key = pair if pair in SPELLINGS else char
+        key = _token(text, index)
         if key in SPELLINGS:
             result.extend(SPELLINGS[key])
         elif errors == 'strict':
-            raise ValueError(f'Unsupported character {char!r} (U+{ord(char):04X}) at position {index}.')
+            codes = ' '.join(f'U+{ord(item):04X}' for item in key)
+            raise ValueError(f'Unsupported character {key!r} ({codes}) at position {index}.')
         index += len(key)
     return bytes(result)
 
