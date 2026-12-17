@@ -49,9 +49,11 @@ def place_glyphs(glyphs: Iterable[int]) -> Sheet:
     return Sheet(cells, ((0, 0),) if cells else ())
 
 
-def _check_point(point: Point) -> None:
+def check_point(point: Point) -> Point:
+    """Check a grid position before indexing or looking it up."""
     if not isinstance(point, tuple) or len(point) != 2 or any(type(n) is not int for n in point):
         raise ValueError(f'Invalid cell coordinates {point!r}.')
+    return point
 
 
 def read_glyphs(sheet: Sheet) -> bytes:
@@ -67,12 +69,11 @@ def read_glyphs(sheet: Sheet) -> bytes:
         return b''
     if len(starts) != 1:
         raise ValueError('Expected exactly one starting circle.')
-    point = starts[0]
-    _check_point(point)
+    point = check_point(starts[0])
     if point not in cells:
         raise ValueError('The starting circle is on a blank cell.')
     for cell in cells:
-        _check_point(cell)
+        check_point(cell)
 
     visited = set()
     jumps = {}

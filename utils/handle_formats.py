@@ -42,6 +42,8 @@ def _numbers(text: str) -> bytes:
 
 def read_encoded(data: bytes, source: str | None = None) -> tuple[str | None, bytes]:
     """Return the recorded reading, if any, and the exact glyphs."""
+    if source is not None and source not in SOURCES:
+        raise ValueError(f'Unknown input format {source!r}.')
     if source is None:
         if data.startswith(b'YC'):
             source = 'yc'
@@ -60,16 +62,12 @@ def read_encoded(data: bytes, source: str | None = None) -> tuple[str | None, by
             raise ValueError('Expected binary digits and whitespace.') from error
         if source == 'glyphs':
             raise ValueError('Expected decimal glyphs between 0 and 127.') from error
-        if source is None:
-            raise ValueError(UNRECOGNIZED) from error
-        raise
+        raise ValueError(UNRECOGNIZED) from error
     if source == 'bits':
         return None, parse_bits(text)
     if source == 'glyphs':
         return None, _decimal(text)
-    if source is None:
-        return None, _numbers(text)
-    raise ValueError(f'Unknown input format {source!r}.')
+    return None, _numbers(text)
 
 
 def write_encoded(values: bytes, target: str, mode: str | None = None,
