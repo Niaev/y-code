@@ -38,7 +38,9 @@ python3 index.py convert note.svg --to glyphs
 
 `encode` writes three glyphs. `decode` reads the text `ab`. Encoding that
 text again would give only two glyphs. `convert` keeps all three, so
-you see `8 69 9`, including the silent step at 69.
+you see `8 69 9`, including the silent step at 69. `decode` only returns
+text or bytes, so use `convert` to extract glyphs or written bits from a
+drawing.
 
 | Command | `--from` accepts | `--to` accepts |
 | --- | --- | --- |
@@ -86,10 +88,6 @@ choice takes precedence over a file extension.
   a `.yc` file and otherwise returns text. An exact-glyph `.yc` has no
   preferred reading, so select `--to text` or `--to binary`, or give
   the output a `.txt` or `.bin` extension.
-
-If you used the earlier CLI, `convert` replaces `render`. Use `--from`
-and `--to` in place of `--mode` and `--format`. To extract glyphs or
-written bits from a drawing, use `convert`.
 
 ## How do I write a message?
 
