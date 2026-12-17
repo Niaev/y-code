@@ -85,9 +85,12 @@ choice takes precedence over a file extension.
   bits. Ambiguous numbers require `--from bits` or `--from glyphs`.
 * For output, a recognized extension selects the format. Without one,
   `encode` and `convert` draw SVG. `decode` uses the reading stored in
-  a `.yc` file and otherwise returns text. An exact-glyph `.yc` has no
-  preferred reading, so select `--to text` or `--to binary`, or give
-  the output a `.txt` or `.bin` extension.
+  a `.yc` file and otherwise returns text. When an output extension
+  disagrees with `decode` or with a `.yc` file's recorded reading,
+  choose `--to text` or `--to binary` explicitly (or use `convert` for
+  an encoded format). An exact-glyph `.yc` has no preferred reading, so
+  select `--to text` or `--to binary`, or give the output a `.txt` or
+  `.bin` extension.
 
 ## How do I write a message?
 
