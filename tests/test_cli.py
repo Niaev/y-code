@@ -77,8 +77,59 @@ class CommandTests(unittest.TestCase):
                 error='The .png extension selects an encoded format. '
                       'Use convert, or choose --to binary or --to text.',
             )
+            upper = Path(directory) / 'Back.SVG'
+            self.run_cli(
+                'decode', '-o', str(upper), data=frame,
+                error='The .SVG extension selects an encoded format. '
+                      'Use convert, or choose --to binary or --to text.',
+            )
             self.run_cli('decode', '--to', 'binary', '-o', str(output), data=frame)
             self.assertEqual(output.read_bytes(), data)
+
+    def test_yc_reading_mismatch_requires_explicit_target(self) -> None:
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            raw_text = 'Hello #world — こんにちは\n'.encode()
+            binary_yc = self.run_cli('encode', '--from', 'binary', '--to', 'yc', data=raw_text)
+            text_yc = self.run_cli('encode', '0{s}', '--to', 'yc')
+            glyphs_yc = self.run_cli('convert', '-', '--to', 'yc', data=b'40 64')
+
+            txt = root / 'restored.txt'
+            self.run_cli(
+                'decode', '-o', str(txt), data=binary_yc,
+                error='This .yc file records a binary reading, while .txt selects text. '
+                      'Choose --to binary or --to text.',
+            )
+            self.run_cli('decode', '--to', 'binary', '-o', str(txt), data=binary_yc)
+            self.assertEqual(txt.read_bytes(), raw_text)
+            self.run_cli('decode', '--to', 'text', '-o', str(txt), data=binary_yc)
+            self.assertNotEqual(txt.read_bytes(), raw_text)
+
+            bin_out = root / 'note.BIN'
+            self.run_cli(
+                'decode', '-o', str(bin_out), data=text_yc,
+                error='This .yc file records a text reading, while .BIN selects binary. '
+                      'Choose --to text or --to binary.',
+            )
+            self.run_cli('decode', '--to', 'text', '-o', str(bin_out), data=text_yc)
+            self.assertEqual(bin_out.read_bytes(), b'0')
+            self.run_cli('decode', '--to', 'binary', '-o', str(bin_out), data=text_yc)
+            self.assertEqual(bin_out.read_bytes(), b'Q')
+
+            # Matching extensions and exact-glyph .yc files need no --to override.
+            matching_txt = root / 'match.txt'
+            matching_bin = root / 'match.bin'
+            self.run_cli('decode', '-o', str(matching_txt), data=text_yc)
+            self.assertEqual(matching_txt.read_bytes(), b'0')
+            self.run_cli('decode', '-o', str(matching_bin), data=binary_yc)
+            self.assertEqual(matching_bin.read_bytes(), raw_text)
+
+            exact_txt = root / 'exact.txt'
+            exact_bin = root / 'exact.bin'
+            self.run_cli('decode', '-o', str(exact_txt), data=glyphs_yc)
+            self.assertEqual(exact_txt.read_bytes(), b'0')
+            self.run_cli('decode', '-o', str(exact_bin), data=glyphs_yc)
+            self.assertEqual(exact_bin.read_bytes(), b'Q')
 
     def test_written_bits(self) -> None:
         bits = self.run_cli('encode', 'aei', '--to', 'bits')

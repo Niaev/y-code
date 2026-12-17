@@ -36,8 +36,10 @@ def arguments() -> argparse.Namespace:
         source.add_argument('-i', '--input', type=Path, help='Read a file or - for standard input.')
         command.add_argument('-o', '--output', type=Path, help='Write a file or - for standard output.')
         if command is decode:
-            command.add_argument('--to', dest='target', choices=MESSAGES,
-                                 help='Defaults to the output extension, .yc reading or text.')
+            command.add_argument(
+                '--to', dest='target', choices=MESSAGES,
+                help='Defaults to the .yc reading, output extension or text; required on mismatch.',
+            )
         else:
             command.add_argument('--to', dest='target', choices=TARGETS,
                                  help='Defaults to the output extension or SVG.')
@@ -82,7 +84,7 @@ def _output(args: argparse.Namespace) -> tuple[bytes, str]:
     target = args.target or _extension(args.output)
     if args.command == 'decode':
         if target and target not in MESSAGES:
-            extension = args.output.suffix.lower()
+            extension = args.output.suffix
             raise ValueError(
                 f'The {extension} extension selects an encoded format. '
                 'Use convert, or choose --to binary or --to text.'
@@ -103,6 +105,12 @@ def _output(args: argparse.Namespace) -> tuple[bytes, str]:
         mode, values = read_encoded(_read(args.input), source)
 
     if args.command == 'decode':
+        if args.target is None and target is not None and mode in MESSAGES and target != mode:
+            extension = args.output.suffix
+            raise ValueError(
+                f'This .yc file records a {mode} reading, while {extension} selects {target}. '
+                f'Choose --to {mode} or --to {target}.'
+            )
         if target is None and mode == 'glyphs':
             raise ValueError('This .yc file stores exact glyphs. Choose --to text or --to binary.')
         target = target or mode or 'text'
