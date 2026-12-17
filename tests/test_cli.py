@@ -72,6 +72,11 @@ class CommandTests(unittest.TestCase):
                                           '--to', 'glyphs'), b'8 9 10')
             data = b'\x89PNG\r\n\x1a\n\x00\xff\x00'
             frame = self.run_cli('encode', '--from', 'binary', '--to', 'yc', data=data)
+            self.run_cli(
+                'decode', '-o', str(output), data=frame,
+                error='The .png extension selects an encoded format. '
+                      'Use convert, or choose --to binary or --to text.',
+            )
             self.run_cli('decode', '--to', 'binary', '-o', str(output), data=frame)
             self.assertEqual(output.read_bytes(), data)
 
@@ -111,6 +116,12 @@ class CommandTests(unittest.TestCase):
     def test_errors(self) -> None:
         self.run_cli('decode', '-', data=b'YC', error='Incomplete')
         self.run_cli('decode', '-', data=b'00010x0', error='binary digits')
+        self.run_cli('decode', '-', data=b'\xff\xd8\xff',
+                     error='Not a recognized Y Code format. Choose --from')
+        self.run_cli('decode', '-', data=b'hello world',
+                     error='Not a recognized Y Code format. Choose --from')
+        self.run_cli('decode', '-', '--from', 'bits', data=b'\xff', error='binary digits')
+        self.run_cli('decode', '-', '--from', 'glyphs', data=b'\xff', error='decimal glyphs')
         self.run_cli('encode', 'a#', error='Unsupported')
         self.run_cli('encode', '{north}', '--errors', 'ignore', error='movement')
         self.run_cli('convert', '-', '--from', 'glyphs', data=b'128', error='Invalid glyph')
@@ -149,11 +160,14 @@ class CommandTests(unittest.TestCase):
         self.run_cli('encode', 'aei', '--to', 'yc', '--remove-circle', error='SVG or PNG')
 
     def test_terminal(self) -> None:
-        for source, expected in (
-            (b'0001000', b'a\n'), (b'0001000 0111000', b'a\n'),
-            (bytes.fromhex('59430202 0000000000000002 5100'), b'Q'),
+        for argv, source, expected in (
+            (['index.py', 'decode', '-'], b'0001000', b'a\n'),
+            (['index.py', 'decode', '-'], b'0001000 0111000', b'a\n'),
+            (['index.py', 'decode', '-'], b'', b''),
+            (['index.py', 'encode', '', '--to', 'bits'], b'', b''),
+            (['index.py', 'decode', '-'], bytes.fromhex('59430202 0000000000000002 5100'), b'Q'),
         ):
-            with patch.object(sys, 'argv', ['index.py', 'decode', '-']), \
+            with patch.object(sys, 'argv', argv), \
                     patch('sys.stdin') as stdin, patch('sys.stdout') as stdout:
                 stdin.buffer = BytesIO(source)
                 stdout.buffer = BytesIO()

@@ -7,6 +7,7 @@ from utils.handle_matrix import place_glyphs, read_glyphs
 
 SOURCES = ('glyphs', 'bits', 'yc', 'svg')
 TARGETS = (*SOURCES, 'png')
+UNRECOGNIZED = 'Not a recognized Y Code format. Choose --from glyphs, bits, yc or svg.'
 
 
 def _decimal(text: str) -> bytes:
@@ -21,6 +22,8 @@ def _numbers(text: str) -> bytes:
     """Detect numeric input only when one spelling is possible."""
     if not text.strip():
         return b''
+    if not any(char.isdigit() for char in text):
+        raise ValueError(UNRECOGNIZED)
     if any(char in '23456789' for char in text):
         return _decimal(text)
     # Decimal glyphs never carry leading zeros, so 0000110 can only be bits.
@@ -50,7 +53,16 @@ def read_encoded(data: bytes, source: str | None = None) -> tuple[str | None, by
         return unpack_file(data)
     if source == 'svg':
         return None, read_glyphs(parse_svg(data))
-    text = data.decode('ascii')
+    try:
+        text = data.decode('ascii')
+    except UnicodeDecodeError as error:
+        if source == 'bits':
+            raise ValueError('Expected binary digits and whitespace.') from error
+        if source == 'glyphs':
+            raise ValueError('Expected decimal glyphs between 0 and 127.') from error
+        if source is None:
+            raise ValueError(UNRECOGNIZED) from error
+        raise
     if source == 'bits':
         return None, parse_bits(text)
     if source == 'glyphs':

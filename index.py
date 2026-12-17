@@ -82,7 +82,11 @@ def _output(args: argparse.Namespace) -> tuple[bytes, str]:
     target = args.target or _extension(args.output)
     if args.command == 'decode':
         if target and target not in MESSAGES:
-            raise ValueError('Use convert to write an encoded format.')
+            extension = args.output.suffix.lower()
+            raise ValueError(
+                f'The {extension} extension selects an encoded format. '
+                'Use convert, or choose --to binary or --to text.'
+            )
     else:
         target = target or 'svg'
         if target not in TARGETS:
@@ -117,7 +121,7 @@ def main() -> int:
         if args.output is None or args.output == Path('-'):
             sys.stdout.buffer.write(output)
             printable = target in ('text', 'bits', 'glyphs')
-            if printable and sys.stdout.isatty() and not output.endswith(b'\n'):
+            if printable and output and sys.stdout.isatty() and not output.endswith(b'\n'):
                 sys.stdout.buffer.write(b'\n')
         else:
             if (args.input and args.input != Path('-') and args.output.exists()
