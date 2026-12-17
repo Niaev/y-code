@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, NamedTuple
 from xml.etree import ElementTree as ET
 
 from utils.alphabet import A, B, C, D, ROTATION, check_glyph
-from utils.handle_matrix import Point, Sheet
+from utils.handle_matrix import Point, Sheet, check_point
 
 if TYPE_CHECKING:
     from PIL import Image
@@ -35,14 +35,15 @@ def _bounds(sheet: Sheet, cell_size: int) -> Bounds:
     cells, starts = sheet
     if not starts and not cells:
         return Bounds(0, 0, 1, 1)
-    if len(starts) != 1 or starts[0] not in cells:
+    if len(starts) != 1:
         raise ValueError('Expected one starting circle on an occupied cell.')
-    left = right = starts[0][0]
-    top = bottom = starts[0][1]
-    for (x, y), value in cells.items():
+    left, top = check_point(starts[0])
+    if (left, top) not in cells:
+        raise ValueError('Expected one starting circle on an occupied cell.')
+    right, bottom = left, top
+    for point, value in cells.items():
         check_glyph(value)
-        if type(x) is not int or type(y) is not int:
-            raise ValueError('Expected integer cell coordinates.')
+        x, y = check_point(point)
         left, right = min(left, x), max(right, x)
         top, bottom = min(top, y), max(bottom, y)
     return Bounds(left, top, right - left + 1, bottom - top + 1)

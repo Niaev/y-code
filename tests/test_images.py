@@ -78,6 +78,19 @@ class ImageTests(unittest.TestCase):
             render_svg(Sheet({(0, 0): 0}, ()))
         with self.assertRaises(ValueError):
             render_svg(place_glyphs([]), 0)
+        for bad_sheet in (
+            Sheet({123: 8}, (123,)),
+            Sheet({(0,): 8}, ((0,),)),
+            Sheet({(0, 0, 0): 8}, ((0, 0, 0),)),
+            Sheet({(0, 0): 8}, ([0, 0],)),
+            Sheet({(1, 0): 8}, ((1.0, 0),)),
+            Sheet({(1, 0): 8}, ((True, 0),)),
+            Sheet({(0, 0): 8, 'bad': 9}, ((0, 0),)),
+        ):
+            for render in (render_svg, render_png):
+                with self.subTest(sheet=bad_sheet, render=render.__name__), \
+                        self.assertRaisesRegex(ValueError, 'Invalid cell coordinates'):
+                    render(bad_sheet)
 
     def test_png_limits_before_allocation(self) -> None:
         for value, length, size in ((15, 1000, 44), (8, 2000, 44), (8, 1, 513), (8, 1, 0)):

@@ -195,3 +195,9 @@ class FormatTests(unittest.TestCase):
             for target in ('bits', 'glyphs', 'yc', 'svg'):
                 data = write_encoded(values, target, mode)
                 self.assertEqual(read_encoded(data), (mode if target == 'yc' else None, values))
+
+    def test_unknown_source_checked_before_decoding(self) -> None:
+        for data in (b'\xff', b'8 9', b'YC'):
+            with self.subTest(data=data), \
+                    self.assertRaisesRegex(ValueError, 'Unknown input format'):
+                read_encoded(data, 'bogus')
