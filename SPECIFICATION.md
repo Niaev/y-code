@@ -303,17 +303,24 @@ meaning.
 silent moves and pick either form of an interchangeable pair. These
 choices happen before placement. No extra instructions go to the reader.
 
-The planned controls belong to the extensions.
+When choosing directions for spaces, use one of these eleven modes.
 
 * Fixed spaces use `n`, `ne`, `e`, `se`, `s`, `sw`, `w` or `nw`.
 * `clockwise` starts at east and cycles through e, se, s, sw, w, nw, n, ne.
 * `counterclockwise` starts at east and cycles through e, ne, n, nw, w, sw, s, se.
 * `interactive` asks the writer for each space.
 
-Advance the rotation once per space glyph, including consecutive spaces.
-Silent moves and newlines leave it alone. Start over with each document.
-The optional dot policies `never`, `always` and `random` apply only to the
-21 interchangeable pairs.
+Advance the rotation once per space glyph, including consecutive spaces
+and a space consumed by a literal accent. Silent moves and newlines
+leave it alone. Start over with each document. For `a  b`, `clockwise`
+writes values `8 6 7 9`, and `counterclockwise` writes `8 6 5 9`.
+
+The optional dot policies `never`, `always` and `random` apply only to
+the [21 interchangeable pairs](#reading-the-tables). `never` selects the
+form without D, `always` selects the form with D, and `random` chooses
+independently between the two with equal probability for each eligible
+glyph. For example, `A 0,á` with eastward spaces gives `72 6 40 35 50 8`
+under `never` and `72 6 104 99 114 8` under `always`. Both read `A 0,á`.
 
 ## Binary representation
 

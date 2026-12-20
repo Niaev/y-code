@@ -25,6 +25,7 @@ CHANGES = {
     **{mark: LITERALS[mark] for mark in PREFIXES[1:4]},
 }
 ALPHABET = tuple(BASE) + tuple(CHANGES.get(char, char.upper()) for char in BASE)
+OPTIONAL_DOT_VALUES = frozenset(value for value in range(D) if ALPHABET[value] == ALPHABET[value + D])
 
 
 def check_glyph(value: int) -> int:

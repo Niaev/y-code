@@ -235,6 +235,34 @@ class CommandTests(unittest.TestCase):
         self.run_cli('convert', '-', '--from', 'bits', '--find-start', data=b'0001000',
                      error='--find-start requires an unmarked Y Code SVG.')
 
+    def test_writer_options(self) -> None:
+        self.assertEqual(self.run_cli('encode', 'a 0\n  b', '--space-mode', 'clockwise',
+                                      '--optional-dots', 'always', '--to', 'glyphs'),
+                         b'8 6 104 120 7 0 9')
+        for args in (('--space-mode', 'e'), ('--optional-dots', 'never')):
+            self.run_cli('encode', '--from', 'binary', *args, error='require text input')
+        for command, option, choice in (
+            ('decode', '--space-mode', 'n'), ('convert', '--optional-dots', 'random'),
+        ):
+            self.run_cli(command, option, choice, error='unrecognized arguments')
+
+    def test_interactive_space_prompts(self) -> None:
+        args = ('--space-mode', 'interactive', '--to', 'glyphs')
+        result = subprocess.run(
+            [sys.executable, str(SCRIPT), 'encode', 'a  b', *args],
+            input=b'north\nn\nsw\n', capture_output=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, b'8 4 1 9')
+        self.assertEqual(result.stderr.count(b'Space direction'), 3)
+        self.assertIn(b'Choose one of the listed directions', result.stderr)
+        self.run_cli('encode', 'a b', *args, error='Input ended while choosing a space direction')
+        self.run_cli('encode', '-i', '-', *args, data=b'a b', error='stdin can answer prompts')
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / 'message.txt'
+            path.write_text('a b', encoding='utf-8')
+            self.assertEqual(self.run_cli('encode', '-i', str(path), *args, data=b'se\n'), b'8 7 9')
+
     def test_terminal(self) -> None:
         for argv, source, expected in (
             (['index.py', 'decode', '-'], b'0001000', b'a\n'),

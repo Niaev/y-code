@@ -4,10 +4,11 @@ import argparse
 import sys
 from pathlib import Path
 
+from utils.alphabet import DIRECTIONS
 from utils.handle_binary import bytes_to_glyphs, glyphs_to_bytes
 from utils.handle_formats import SOURCES, TARGETS, find_svg_start, read_encoded, write_encoded
 from utils.handle_images import CELL
-from utils.handle_text import decode_text, encode_text
+from utils.handle_text import DOT_POLICIES, SPACE_MODES, decode_text, encode_text
 
 MESSAGES = ('text', 'binary')
 EXTENSIONS = {'.txt': 'text', '.bin': 'binary', **{'.' + name: name for name in TARGETS}}
@@ -29,6 +30,10 @@ def arguments() -> argparse.Namespace:
                                  help='Defaults to text. Raw bytes require --from binary.')
             command.add_argument('--errors', choices=('strict', 'ignore'),
                                  help='Unsupported text policy (default strict).')
+            command.add_argument('--space-mode', choices=SPACE_MODES,
+                                 help='Direction of space glyphs (default e).')
+            command.add_argument('--optional-dots', choices=DOT_POLICIES,
+                                 help='Junction dots on interchangeable glyphs (default never).')
         else:
             source.add_argument('path', nargs='?', type=Path, help='Encoded input file.')
             command.add_argument('--from', dest='source', choices=SOURCES,
@@ -65,11 +70,27 @@ def _read(path: Path | None) -> bytes:
     return path.read_bytes()
 
 
+def _choose_space() -> str:
+    """Prompt on standard error so output can still be redirected."""
+    prompt = f'Space direction ({"/".join(DIRECTIONS)}): '
+    while True:
+        print(prompt, end='', file=sys.stderr, flush=True)
+        reply = sys.stdin.readline()
+        if not reply:
+            raise ValueError('Input ended while choosing a space direction.')
+        direction = reply.strip()
+        if direction in DIRECTIONS:
+            return direction
+        print('[-] Choose one of the listed directions.', file=sys.stderr)
+
+
 def _encode(args: argparse.Namespace) -> tuple[str, bytes]:
     """Only an explicit request can turn input bytes directly into glyphs."""
     if args.source == 'binary':
         if args.message is not None or args.errors is not None:
             raise ValueError('Use -i or standard input for raw bytes without --errors.')
+        if args.space_mode is not None or args.optional_dots is not None:
+            raise ValueError('--space-mode and --optional-dots require text input.')
         return 'binary', bytes_to_glyphs(_read(args.input))
     if args.source is None:
         inferred = _extension(args.input)
@@ -77,8 +98,11 @@ def _encode(args: argparse.Namespace) -> tuple[str, bytes]:
             raise ValueError('This looks like Y Code. Use convert or specify --from text or binary.')
         if inferred in ('binary', 'png'):
             raise ValueError('For this file, specify --from binary or --from text.')
+    if args.space_mode == 'interactive' and args.message is None and args.input in (None, Path('-')):
+        raise ValueError('Give text as an argument or file in interactive mode so stdin can answer prompts.')
     text = args.message if args.message is not None else _read(args.input).decode('utf-8')
-    return 'text', encode_text(text, args.errors or 'strict')
+    return 'text', encode_text(text, args.errors or 'strict', space_mode=args.space_mode or 'e',
+                               optional_dots=args.optional_dots or 'never', choose_space=_choose_space)
 
 
 def _output(args: argparse.Namespace) -> tuple[bytes, str]:
