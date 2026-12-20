@@ -210,6 +210,31 @@ class CommandTests(unittest.TestCase):
         self.run_cli('decode', '-', data=hidden, error='starting circle')
         self.run_cli('encode', 'aei', '--to', 'yc', '--remove-circle', error='SVG or PNG')
 
+    def test_find_start_in_svg(self) -> None:
+        hidden = self.run_cli('encode', 'a{ne}b', '--remove-circle')
+        result = subprocess.run(
+            [sys.executable, str(SCRIPT), 'decode', '--find-start', '-'],
+            input=hidden, capture_output=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, b'ab')
+        self.assertEqual(result.stderr, b'[+] Found start at (0, 0).\n')
+        self.assertEqual(self.run_cli('convert', '-', '--find-start', '--to', 'glyphs',
+                                      data=hidden), b'8 69 9')
+        marked = self.run_cli('convert', '-', '--find-start', data=hidden)
+        self.assertEqual(self.run_cli('decode', '-', data=marked), b'ab')
+        self.run_cli('decode', '-', '--find-start', data=marked, error='without starting circles')
+
+        ambiguous = self.run_cli('encode', 'aei', '--remove-circle')
+        self.run_cli('convert', '-', '--find-start', data=ambiguous,
+                     error='Multiple valid starts: (0, 0), (0, 1).')
+        disconnected = hidden.replace(b'x="66" y="22"', b'x="110" y="22"')
+        self.run_cli('decode', '-', '--find-start', data=disconnected, error='No valid start')
+        empty = self.run_cli('encode', '', '--remove-circle')
+        self.run_cli('decode', '-', '--find-start', data=empty, error='No valid start')
+        self.run_cli('convert', '-', '--from', 'bits', '--find-start', data=b'0001000',
+                     error='--find-start requires an unmarked Y Code SVG.')
+
     def test_terminal(self) -> None:
         for argv, source, expected in (
             (['index.py', 'decode', '-'], b'0001000', b'a\n'),

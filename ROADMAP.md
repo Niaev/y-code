@@ -94,7 +94,7 @@ only the visible region can give different results.
 
 ## 3. Add extensions as needed
 
-* [ ] Try every occupied cell as the start of an unmarked drawing.
+* [x] Try every occupied cell as the start of an unmarked drawing.
   Keep paths that read every glyph under the ordinary movement rules.
   Report no solution, a unique start or all valid alternatives. Keep
   this search separate from ordinary decoding.

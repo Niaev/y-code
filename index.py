@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 from utils.handle_binary import bytes_to_glyphs, glyphs_to_bytes
-from utils.handle_formats import SOURCES, TARGETS, read_encoded, write_encoded
+from utils.handle_formats import SOURCES, TARGETS, find_svg_start, read_encoded, write_encoded
 from utils.handle_images import CELL
 from utils.handle_text import decode_text, encode_text
 
@@ -33,6 +33,8 @@ def arguments() -> argparse.Namespace:
             source.add_argument('path', nargs='?', type=Path, help='Encoded input file.')
             command.add_argument('--from', dest='source', choices=SOURCES,
                                  help='Defaults to the input extension, then file contents.')
+            command.add_argument('--find-start', action='store_true',
+                                 help='Find the unique start of an unmarked Y Code SVG.')
         source.add_argument('-i', '--input', type=Path, help='Read a file or - for standard input.')
         command.add_argument('-o', '--output', type=Path, help='Write a file or - for standard output.')
         if command is decode:
@@ -102,7 +104,14 @@ def _output(args: argparse.Namespace) -> tuple[bytes, str]:
         source = args.source or _extension(args.input)
         if source and source not in SOURCES:
             raise ValueError('Expected glyphs, bits, YC or SVG. PNG is for export only.')
-        mode, values = read_encoded(_read(args.input), source)
+        if args.find_start:
+            if source not in (None, 'svg'):
+                raise ValueError('--find-start requires an unmarked Y Code SVG.')
+            point, values = find_svg_start(_read(args.input))
+            print(f'[+] Found start at {point}.', file=sys.stderr)
+            mode = None
+        else:
+            mode, values = read_encoded(_read(args.input), source)
 
     if args.command == 'decode':
         if args.target is None and target is not None and mode in MESSAGES and target != mode:

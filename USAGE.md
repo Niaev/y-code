@@ -157,9 +157,29 @@ python3 index.py convert original.yc -o answer.svg
 
 Both `encode` and `convert` accept `--remove-circle` for SVG and PNG.
 Glyphs stay in place. Unmarked SVGs list them by coordinate so the
-source order won't give away the path. Keep a copy with the start.
-The ordinary reader needs one circled glyph to follow a nonempty
-drawing. It cannot decode or convert an unmarked puzzle.
+source order won't give away the path. Keep a copy with the start if
+you want to preserve one specific reading of an ambiguous drawing.
+
+Use `--find-start` on `decode` or `convert` to search an unmarked native
+SVG. The ordinary reader still expects a circle on a nonempty drawing.
+
+~~~sh
+python3 index.py encode 'a{ne}b' --remove-circle -o unique.svg
+python3 index.py decode unique.svg --find-start
+python3 index.py convert unique.svg --find-start --to glyphs
+python3 index.py decode puzzle.svg --find-start
+~~~
+
+For `unique.svg`, the search reports `(0, 0)` on standard error.
+`decode` prints `ab` and `convert` prints `8 69 9`. The earlier `aei`
+puzzle has two valid starts, `(0, 0)` and `(0, 1)`. If there is no
+solution or there are multiple starts, the command reports an error
+without writing output. The error lists every valid coordinate when
+there are several. Coordinates use zero-based columns and rows from
+the top left of the SVG grid, with starts listed by row from left to right.
+Searching tries every occupied cell and can be slow on large drawings.
+For all candidate glyph sequences in Python, pass an unmarked `Sheet`
+to `utils.handle_matrix.find_starts` and iterate over `(point, glyphs)`.
 
 ## How do I keep a copy?
 

@@ -3,7 +3,7 @@
 from utils.alphabet import glyph_values
 from utils.handle_binary import format_bits, pack_file, parse_bits, unpack_file
 from utils.handle_images import CELL, parse_svg, render_png, render_svg
-from utils.handle_matrix import place_glyphs, read_glyphs
+from utils.handle_matrix import Point, find_starts, place_glyphs, read_glyphs
 
 SOURCES = ('glyphs', 'bits', 'yc', 'svg')
 TARGETS = (*SOURCES, 'png')
@@ -68,6 +68,19 @@ def read_encoded(data: bytes, source: str | None = None) -> tuple[str | None, by
     if source == 'glyphs':
         return None, _decimal(text)
     return None, _numbers(text)
+
+
+def find_svg_start(data: bytes) -> tuple[Point, bytes]:
+    """Return the only complete reading, or report all competing starts."""
+    candidates = find_starts(parse_svg(data))
+    first = next(candidates, None)
+    if first is None:
+        raise ValueError('No valid start reads every glyph.')
+    alternatives = [point for point, _ in candidates]
+    if alternatives:
+        positions = ', '.join(map(str, [first[0], *alternatives]))
+        raise ValueError(f'Multiple valid starts: {positions}.')
+    return first
 
 
 def write_encoded(values: bytes, target: str, mode: str | None = None,

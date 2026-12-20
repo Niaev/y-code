@@ -186,6 +186,20 @@ The dashed arrow passes over a cell you've already read. Your actual
 step stays in the same column. See the [coordinates](#test-vectors)
 for all three examples.
 
+### Finding an unmarked start
+
+On a drawing with no start circle, try every occupied cell as the
+start. Apply the same movement rules from each candidate with a fresh
+set of read cells. Keep a candidate if its path reads every glyph.
+A drawing can have zero, one or several valid starts. An empty drawing
+has no candidate cells. This search is a separate operation from
+reading a circled drawing.
+
+Remove the circle from the `aei` example. Starting at the top reads
+`iae`. Starting in the middle reads `aei` by skipping the middle glyph
+on the last move north. Both are complete readings. Starting at the
+bottom leaves the top glyph unread.
+
 ## Accents
 
 Write an accent **before** the letter, much like typing on a keyboard.

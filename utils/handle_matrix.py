@@ -1,6 +1,6 @@
 """Write and follow a path on an unbounded square grid."""
 
-from collections.abc import Collection, Iterable, Mapping
+from collections.abc import Collection, Iterable, Iterator, Mapping
 from typing import NamedTuple
 
 from utils.alphabet import ROTATION, STEPS, check_glyph
@@ -56,6 +56,18 @@ def check_point(point: Point) -> Point:
     return point
 
 
+def _follow(cells: Mapping[Point, int], point: Point) -> tuple[Point, bytearray]:
+    visited = set()
+    jumps = {}
+    result = bytearray()
+    while point in cells:
+        value = check_glyph(cells[point])
+        result.append(value)
+        visited.add(point)
+        point = _next_cell(point, value, visited, jumps)
+    return point, result
+
+
 def read_glyphs(sheet: Sheet) -> bytes:
     """Recover reading order from the start circle and the occupied cells.
 
@@ -75,14 +87,21 @@ def read_glyphs(sheet: Sheet) -> bytes:
     for cell in cells:
         check_point(cell)
 
-    visited = set()
-    jumps = {}
-    result = bytearray()
-    while point in cells:
-        value = check_glyph(cells[point])
-        result.append(value)
-        visited.add(point)
-        point = _next_cell(point, value, visited, jumps)
-    if len(visited) != len(cells):
-        raise ValueError(f'The path ended at {point} with {len(cells) - len(visited)} unread glyphs.')
+    end, result = _follow(cells, point)
+    if len(result) != len(cells):
+        raise ValueError(f'The path ended at {end} with {len(cells) - len(result)} unread glyphs.')
     return bytes(result)
+
+
+def find_starts(sheet: Sheet) -> Iterator[tuple[Point, bytes]]:
+    """Yield every complete reading of an unmarked sheet in row order."""
+    cells, starts = sheet
+    if starts:
+        raise ValueError('Start discovery requires a sheet without starting circles.')
+    for point, value in cells.items():
+        check_point(point)
+        check_glyph(value)
+    for point in sorted(cells, key=lambda point: (point[1], point[0])):
+        _, result = _follow(cells, point)
+        if len(result) == len(cells):
+            yield point, bytes(result)
