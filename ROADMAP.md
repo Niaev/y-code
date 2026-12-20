@@ -97,7 +97,8 @@ only the visible region can give different results.
 * [x] Try every occupied cell as the start of an unmarked drawing.
   Keep paths that read every glyph under the ordinary movement rules.
   Report no solution, a unique start or all valid alternatives. Keep
-  this search separate from ordinary decoding.
+  this search separate from ordinary decoding. See the [study of unmarked starts](studies/unmarked-starts.md)
+  for measurements on dictionary words and longer passages.
 * [x] Offer all eleven space modes and the three optional dot policies.
 * [ ] Add interactive writing, an alphabet explorer and step-by-step reading.
 * [ ] Experiment with compact layouts, circles, squares, hearts, crosses,

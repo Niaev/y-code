@@ -215,6 +215,8 @@ the top left of the SVG grid, with starts listed by row from left to right.
 Searching tries every occupied cell and can be slow on large drawings.
 For all candidate glyph sequences in Python, pass an unmarked `Sheet`
 to `utils.handle_matrix.find_starts` and iterate over `(point, glyphs)`.
+The [unmarked start study](studies/unmarked-starts.md) measures how often
+several complete readings arise on dictionary words and longer passages.
 
 ## How do I keep a copy?
 
