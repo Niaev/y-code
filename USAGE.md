@@ -208,8 +208,9 @@ For `unique.svg`, the search reports `(0, 0)` on standard error.
 `decode` prints `ab` and `convert` prints `8 69 9`. The earlier `aei`
 puzzle has two valid starts, `(0, 0)` and `(0, 1)`. If there is no
 solution or there are multiple starts, the command reports an error
-without writing output. The error lists every valid coordinate when
-there are several. Coordinates use zero-based columns and rows from
+without writing output. When there are several starts, the error lists
+every valid coordinate and warns that the drawing alone cannot identify
+the intended reading. Coordinates use zero-based columns and rows from
 the top left of the SVG grid, with starts listed by row from left to right.
 Searching tries every occupied cell and can be slow on large drawings.
 For all candidate glyph sequences in Python, pass an unmarked `Sheet`

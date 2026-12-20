@@ -79,7 +79,10 @@ def find_svg_start(data: bytes) -> tuple[Point, bytes]:
     alternatives = [point for point, _ in candidates]
     if alternatives:
         positions = ', '.join(map(str, [first[0], *alternatives]))
-        raise ValueError(f'Multiple valid starts: {positions}.')
+        raise ValueError(
+            f'Multiple valid starts: {positions}. '
+            'The drawing alone cannot identify the intended reading.'
+        )
     return first
 
 

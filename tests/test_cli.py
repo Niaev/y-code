@@ -226,8 +226,11 @@ class CommandTests(unittest.TestCase):
         self.run_cli('decode', '-', '--find-start', data=marked, error='without starting circles')
 
         ambiguous = self.run_cli('encode', 'aei', '--remove-circle')
-        self.run_cli('convert', '-', '--find-start', data=ambiguous,
-                     error='Multiple valid starts: (0, 0), (0, 1).')
+        for command in ('decode', 'convert'):
+            with self.subTest(command=command):
+                self.run_cli(command, '-', '--find-start', data=ambiguous,
+                             error='Multiple valid starts: (0, 0), (0, 1). '
+                                   'The drawing alone cannot identify the intended reading.')
         disconnected = hidden.replace(b'x="66" y="22"', b'x="110" y="22"')
         self.run_cli('decode', '-', '--find-start', data=disconnected, error='No valid start')
         empty = self.run_cli('encode', '', '--remove-circle')
