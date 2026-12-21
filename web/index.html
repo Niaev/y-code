@@ -186,18 +186,26 @@
     </div>
     <div class="dialog-content install-options">
       <div data-local-download hidden>
-        <h3>Use Y Code offline</h3>
-        <p>Open the downloaded HTML file directly in your browser. It includes everything it needs to run offline.</p>
+        <h3>Run from a source checkout</h3>
+        <p>Use Python 3.10 or newer. Clone the repo and run setup once while online.</p>
+        <pre><code>git clone --branch dev https://github.com/Niaev/y-code.git
+cd y-code
+python3 index.py web --setup
+python3 index.py web</code></pre>
+        <p class="hint">After setup, <code>python3 index.py web</code> launches Y Code offline.</p>
+      </div>
+      <div data-local-download hidden>
+        <h3>Other offline downloads</h3>
+        <p>The ZIP includes the Python launcher and its runtime. The standalone HTML opens in a regular browser tab.</p>
         <div class="button-row">
-          <a class="button" href="./offline/index.html" download="y-code.html">Download HTML</a>
           <a class="button" href="./y-code-desktop.zip" download>Download ZIP</a>
+          <a class="button" href="./offline/index.html" download="y-code.html">Download HTML</a>
         </div>
-        <p class="hint">The ZIP also includes a terminal launcher for Python 3.10 or newer.</p>
       </div>
       <div>
-        <h3>Browser installation</h3>
+        <h3>Optional browser installation</h3>
         <p>If your browser offers app installation, use its install option to open Y Code in its own window. In Safari on Mac, look for <em>Add to Dock</em>.</p>
-        <button type="button" class="button primary" id="install-app" hidden>Install Y Code</button>
+        <button type="button" class="button" id="install-app" hidden>Install Y Code</button>
         <p class="hint" id="offline-status" role="status"></p>
       </div>
     </div>
@@ -207,7 +215,7 @@
       const status = document.getElementById('startup');
       if (status) {
         status.hidden = false;
-        status.textContent = 'Run python3 index.py web or open the standalone HTML from the web build.';
+        status.textContent = 'Run python3 index.py web --setup once while online, then run python3 index.py web. You can also open the standalone HTML from the web build.';
         document.querySelectorAll('.glyph-loader').forEach(loader => loader.remove());
       }
     }

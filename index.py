@@ -22,6 +22,7 @@ def arguments() -> argparse.Namespace:
     decode = commands.add_parser('decode', help='Recover text or raw bytes from Y Code.')
     convert = commands.add_parser('convert', help='Change format while keeping every glyph.')
     web = commands.add_parser('web', help='Launch the local interactive web app.')
+    web.add_argument('--setup', action='store_true', help='Prepare the offline runtime without launching the app.')
     web.add_argument('--port', type=int, default=0, help='Local port (default: choose an available port).')
     web.add_argument('--no-browser', action='store_true', help='Print the address without opening a browser.')
     web.add_argument('--view', choices=('write', 'alphabet', 'read'), default='write',
@@ -183,9 +184,12 @@ def main() -> int:
     args = arguments()
     try:
         if args.command == 'web':
-            from utils.web_app import launch
+            from utils.web_app import launch, prepare_runtime
 
-            launch(args.port, not args.no_browser, args.view)
+            if args.setup:
+                prepare_runtime()
+            else:
+                launch(args.port, not args.no_browser, args.view)
             return 0
         output, target = _output(args)
         if args.output is None or args.output == Path('-'):

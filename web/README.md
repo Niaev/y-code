@@ -18,28 +18,27 @@ glyph or with the checkboxes. Use the rotation buttons to turn the glyph.
 
 ## How do I launch or install it?
 
-On the hosted site, choose **Install & Download** and then **Download
-HTML**. Open the downloaded file in your browser to use Y Code offline
-without a server or Python. **Download ZIP** also includes a local
-launcher for Python 3.10 or newer. Extract the ZIP and follow
-`START-HERE.txt` to launch it without a first-run download.
-
-Browsers that support installing web apps can open Y Code in its own
-window. Wait for the app to report that it is ready to use offline
-before disconnecting.
-
-To run from a source checkout, use Python 3.10 or newer.
+To run offline from a source checkout, use Python 3.10 or newer. Clone
+the repository and run setup once while connected to the internet.
 
 ~~~sh
-git clone https://github.com/Niaev/y-code.git
+git clone --branch dev https://github.com/Niaev/y-code.git
 cd y-code
+python3 index.py web --setup
 python3 index.py web
 ~~~
 
-The launcher uses the Python standard library. Its first run from a
-source checkout downloads and caches the pinned Pyodide runtime. Keep
-the terminal open while using the app. Pass `--no-browser` to print the
-local address or `--view alphabet` to open directly to the chart.
+Setup downloads and verifies the pinned Pyodide runtime, then exits.
+Once it succeeds, `python3 index.py web` launches offline. Keep the
+terminal open while using the app. Pass `--no-browser` to print the local
+address or `--view alphabet` to open directly to the chart.
+
+The hosted site's **Install & Download** dialog also offers a ZIP with
+the Python launcher and runtime. Extract it and follow `START-HERE.txt`.
+The standalone HTML opens in a regular browser tab without Python.
+
+If you choose the optional browser installation, wait for the app to
+report that it is ready to use offline before disconnecting.
 
 ## How is the app built?
 
