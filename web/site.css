@@ -159,31 +159,173 @@ dd { margin: 0; font-family: var(--mono); }
 .doc-content th, .doc-content td { padding: .4rem .65rem; text-align: left; }
 .doc-content th:first-child { width: auto; }
 
-.holo-corner {
+.holo-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.holo-stage .holo-canvas {
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+}
+.holo-stage .holo-canvas:active { cursor: grabbing }
+
+.holo-skill-tile {
+  grid-column: 1;
+  grid-row: 1 / 3;
+  align-self: center;
   position: relative;
-  width: clamp(86px, 13vw, 136px);
-  aspect-ratio: 1;
-  padding: 6px;
+  touch-action: manipulation;
+  width: 86px;
+  height: 86px;
+  padding: 4px;
   display: grid;
   place-items: center;
-  border-radius: 50%;
-  color: var(--accent);
-  background: radial-gradient(circle, #07131de8 0%, #091722bf 48%, #09172200 76%);
-  transition: transform .18s ease;
+  background:
+    radial-gradient(circle at 50% 56%, #16354c7a 0%, #161f27e8 76%),
+    repeating-linear-gradient(transparent 0 2px, #8bccf40a 2px 3px);
+  border: 1px solid #304757;
+  box-shadow:
+    inset 0 0 0 3px #18222a,
+    inset 0 0 0 4px #3855687a,
+    inset 0 -10px 14px -10px #6ec9ff70;
+  transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
 }
-.holo-corner::after {
+.holo-skill-tile::after {
   content: "";
   position: absolute;
-  inset: 7px;
-  border-radius: 50%;
-  border: 1px dashed #8bccf444;
+  left: 16px;
+  right: 16px;
+  bottom: 8px;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent, #8bccf49e, transparent);
   pointer-events: none;
-  transition: border-color .18s ease, transform .2s ease;
 }
-.holo-corner:hover { transform: scale(1.07); }
-.holo-corner:hover::after { border-color: #a6e0ffaa; transform: scale(1.06); }
-.holo-corner:active { transform: scale(.97); }
-.holo-canvas { display: block; width: 100%; height: 100%; pointer-events: none; }
+.holo-skill-tile:hover {
+  transform: scale(1.05);
+  border-color: var(--accent);
+  box-shadow:
+    0 0 14px #58c2ff30,
+    inset 0 0 0 4px #18222a,
+    inset 0 0 0 5px #6eb5de99,
+    inset 0 -12px 16px -10px #9bd8ffaa;
+}
+.holo-skill-tile:active { transform: scale(.97) }
+.holo-skill-tile:focus-visible { outline: 2px solid #c5ecff; outline-offset: 4px }
+
+/* Hologram Inspect Dialog (shares base dialog look & CRT glass from site.css) */
+#holo-dialog {
+  width: min(92vw, 520px);
+}
+.holo-dialog-context {
+  font: 500 .76rem/1.4 var(--mono);
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  margin: 0 0 4px;
+}
+#holo-dialog h2 {
+  font-size: clamp(1.45rem, 3vw, 1.85rem);
+}
+#holo-dialog-summary {
+  margin: 8px 0 16px;
+  font-size: .96rem;
+}
+.holo-stage {
+  position: relative;
+  aspect-ratio: 1.15;
+  background:
+    radial-gradient(circle at 50% 56%, #13314780 0%, #0d161e 68%),
+    linear-gradient(transparent 95%, #4b7c9c26 95%),
+    linear-gradient(90deg, transparent 95%, #4b7c9c26 95%);
+  background-size: 100% 100%, 24px 24px, 24px 24px;
+  border-bottom: 1px solid var(--line);
+  overflow: hidden;
+}
+.holo-dialog-stage {
+  aspect-ratio: auto;
+  height: min(38vh, 300px);
+  border: 1px solid var(--line);
+  margin-bottom: 16px;
+}
+.holo-stage::before {
+  content: "";
+  position: absolute;
+  inset: 12px;
+  pointer-events: none;
+  background:
+    linear-gradient(to right, #5186a7 14px, transparent 14px) 0 0 / 100% 1.5px no-repeat,
+    linear-gradient(to bottom, #5186a7 14px, transparent 14px) 0 0 / 1.5px 100% no-repeat,
+    linear-gradient(to left, #5186a7 14px, transparent 14px) 100% 0 / 100% 1.5px no-repeat,
+    linear-gradient(to bottom, #5186a7 14px, transparent 14px) 100% 0 / 1.5px 100% no-repeat,
+    linear-gradient(to right, #5186a7 14px, transparent 14px) 0 100% / 100% 1.5px no-repeat,
+    linear-gradient(to top, #5186a7 14px, transparent 14px) 0 100% / 1.5px 100% no-repeat,
+    linear-gradient(to left, #5186a7 14px, transparent 14px) 100% 100% / 100% 1.5px no-repeat,
+    linear-gradient(to top, #5186a7 14px, transparent 14px) 100% 100% / 1.5px 100% no-repeat;
+}
+.stage-tag {
+  position: absolute;
+  top: 18px;
+  left: 20px;
+  font: 500 .72rem/1 var(--mono);
+  color: #8ab7d1;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+.holo-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.holo-dialog-actions .button {
+  min-height: 40px;
+  padding: 0 16px;
+  font-size: .86rem;
+}
+.holo-dialog-hint {
+  margin-left: auto;
+  font: 500 .76rem/1.4 var(--mono);
+  color: #8fa9ba;
+}
+
+/* Skill tile and inspector from the portfolio. The title tile keeps its original footprint. */
+.holo-title-slot { position: relative; width: clamp(86px, 13vw, 136px); aspect-ratio: 1; padding: 6px; }
+#enter-hologram { position: absolute; inset: 0; width: 100%; height: 100%; }
+#holo-dialog {
+  max-height: 90dvh;
+  overflow-y: auto;
+  background: var(--panel);
+  border: 1px solid #7090a5;
+  padding: clamp(20px, 5vw, 36px);
+}
+#holo-dialog form { float: right; }
+#holo-dialog h2 { line-height: 1.2; letter-spacing: -.045em; }
+#holo-dialog h2::before {
+  content: "//";
+  color: var(--accent);
+  margin-right: .45em;
+  font: 500 .85em var(--mono);
+  letter-spacing: -.12em;
+}
+#holo-dialog-summary { color: var(--soft); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .holo-skill-tile:hover { animation: icon-glitch .26s steps(2); }
+  @keyframes icon-glitch {
+    0% { filter: drop-shadow(-3px 0 0 #42dbff) drop-shadow(3px 0 0 #ff4f42); transform: translate(-2px, 0) skewX(-8deg) }
+    40% { filter: drop-shadow(3px -.5px 0 #42dbff) drop-shadow(-3px .5px 0 #ff4f42); transform: translate(2px, 0) skewX(8deg); opacity: .8 }
+    75% { filter: drop-shadow(-1.5px 0 0 #69ddff) drop-shadow(1.5px 0 0 #ff5e4d); transform: none }
+    100% { filter: none; transform: none; opacity: 1 }
+  }
+}
+@media (max-width: 740px) {
+  .holo-dialog-hint { margin-left: 0; width: 100%; }
+}
 
 @media (max-width: 740px) {
   .workspace { grid-template-columns: 1fr; }
@@ -193,7 +335,7 @@ dd { margin: 0; font-family: var(--mono); }
   .page-heading p { font-size: .96rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .holo-corner, .holo-corner::after { transition: none; }
+  .holo-skill-tile { transition: none; }
 }
 
 dialog form button { font-size: 2rem; width: 36px; line-height: 1; }

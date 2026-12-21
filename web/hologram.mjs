@@ -564,25 +564,36 @@ function enterGeometry() {
   return finalizeShape({ vertices, faces, edges, nodes, baseY: -1.28, baseRadius: 1.08 });
 }
 
-export function setupHologram(button) {
-  if (!button) return;
-  const canvas = button.querySelector('canvas');
+function animateHologram(canvas, shape, { interactive = false, scale = DEFAULT_FOV_SCALE } = {}) {
   const ctx = canvas.getContext('2d');
-  if (!ctx) return;
-  const shape = enterGeometry();
+  if (!ctx) return null;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const root = document.documentElement;
+  const dialog = canvas.closest('dialog');
+  const hoverTarget = canvas.closest('button, .holo-stage');
   let frame = 0;
   let previous = 0;
   let elapsed = 0;
-  let clickedAt = -1;
+  let pulse = 0;
+  let spinBoost = 0;
+  let glitchUntil = 0;
+  let nextGlitchAt = 3.5 + Math.random() * 4.5;
   let inView = true;
   let hovered = false;
+  let pointer = null;
+  let rx = .24;
+  let ry = .3;
+  let rz = 0;
+
+  function schedule() {
+    if (!frame) frame = requestAnimationFrame(draw);
+  }
 
   function draw(now) {
     frame = 0;
+    const activeDialog = document.querySelector('dialog[open]');
     const { width, height } = canvas.getBoundingClientRect();
-    if (!width || !height) {
+    if (!width || !height || document.hidden || activeDialog !== dialog) {
       previous = 0;
       return;
     }
@@ -592,37 +603,100 @@ export function setupHologram(button) {
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
-    if (previous && !motion.matches) elapsed += Math.min((now - previous) / 1000, .05);
+    const dt = previous ? Math.min((now - previous) / 1000, .05) : 0;
     previous = now;
     const vhs = root.dataset.vhs === 'on';
-    const pulse = motion.matches ? 0 : Math.max(0, 1 - (elapsed - clickedAt) * 2.4);
-    const burst = !motion.matches && vhs && (elapsed % 5.8 < .11 || pulse > .7);
+    if (!motion.matches) {
+      elapsed += dt;
+      if (!pointer) {
+        ry += dt * (1.3 + spinBoost);
+        rx += (.24 - rx) * Math.min(1, dt * 2.2);
+        rz = Math.sin(elapsed * .9) * .04;
+      }
+      spinBoost = Math.max(0, spinBoost - dt * 3.8);
+      if (vhs && elapsed >= nextGlitchAt) {
+        glitchUntil = elapsed + .11;
+        nextGlitchAt = elapsed + 4.2 + Math.random() * 5.2;
+      }
+    }
+    pulse = Math.max(0, pulse - dt * 1.9);
+    const burst = !motion.matches && vhs && elapsed < glitchUntil;
     renderHologramFrame(ctx, width, height, shape, {
-      rx: .24, ry: motion.matches ? .3 : .3 + elapsed * 1.3,
-      time: elapsed, vhs, reducedMotion: motion.matches, pulse, hovered,
-      glitchOffset: burst ? Math.sign(Math.sin(elapsed * 115)) * 2.5 : 0, fovScale: 2.15,
+      rx: motion.matches ? .24 : rx, ry: motion.matches ? .3 : ry, rz: motion.matches ? 0 : rz,
+      time: elapsed, vhs, reducedMotion: motion.matches, pulse, hovered, showBase: interactive,
+      glitchOffset: burst ? Math.sign(Math.sin(elapsed * 115)) * (width <= 90 ? 1.4 : 2.5) : 0,
+      fovScale: scale,
     });
-    if (inView && !motion.matches && !document.hidden) schedule();
+    if (inView && (!motion.matches || pulse > .01 || pointer)) schedule();
     else previous = 0;
   }
 
-  function schedule() {
-    if (!frame) frame = requestAnimationFrame(draw);
+  if (interactive) {
+    canvas.addEventListener('pointerdown', event => {
+      pointer = event;
+      canvas.setPointerCapture(event.pointerId);
+      schedule();
+    });
+    canvas.addEventListener('pointermove', event => {
+      if (pointer?.pointerId !== event.pointerId) return;
+      ry += (event.clientX - pointer.clientX) * .015;
+      rx = Math.max(-1.25, Math.min(1.25, rx + (event.clientY - pointer.clientY) * .015));
+      pointer = event;
+      schedule();
+    });
+    canvas.addEventListener('lostpointercapture', event => {
+      if (pointer?.pointerId === event.pointerId) pointer = null;
+      schedule();
+    });
+    dialog.addEventListener('close', () => { pointer = null; });
   }
-
-  button.addEventListener('click', () => {
-    clickedAt = elapsed;
-    schedule();
-  });
-  button.addEventListener('pointerenter', () => { hovered = true; schedule(); });
-  button.addEventListener('pointerleave', () => { hovered = false; schedule(); });
+  hoverTarget.addEventListener('pointerenter', () => { hovered = true; schedule(); });
+  hoverTarget.addEventListener('pointerleave', () => { hovered = false; schedule(); });
   new ResizeObserver(schedule).observe(canvas);
   new IntersectionObserver(([entry]) => {
     inView = entry.isIntersecting;
     if (inView) schedule();
-  }).observe(button);
-  new MutationObserver(schedule).observe(root, { attributeFilter: ['data-vhs'] });
+  }).observe(canvas);
+  const stateObserver = new MutationObserver(schedule);
+  for (const modal of document.querySelectorAll('dialog')) {
+    stateObserver.observe(modal, { attributeFilter: ['open'] });
+  }
+  stateObserver.observe(root, { attributeFilter: ['data-vhs'] });
   document.addEventListener('visibilitychange', schedule);
   motion.addEventListener('change', schedule);
   schedule();
+  return {
+    ping() {
+      pulse = 1;
+      spinBoost = 3.4;
+      glitchUntil = elapsed + .16;
+      schedule();
+    },
+    reset() {
+      rx = .24;
+      ry = .3;
+      rz = 0;
+      schedule();
+    },
+  };
+}
+
+export function setupHologram(button) {
+  if (!button) return;
+  const shape = enterGeometry();
+  const dialog = document.getElementById('holo-dialog');
+  const tile = animateHologram(button.querySelector('canvas'), shape, { scale: 2.15 });
+  const inspector = animateHologram(dialog.querySelector('canvas'), shape, { interactive: true });
+
+  button.addEventListener('click', () => {
+    tile?.ping();
+    dialog.showModal();
+    inspector?.reset();
+    inspector?.ping();
+  });
+  dialog.querySelector('#holo-dialog-ping').addEventListener('click', () => inspector?.ping());
+  dialog.querySelector('#holo-dialog-reset').addEventListener('click', () => inspector?.reset());
+  dialog.addEventListener('click', event => {
+    if (event.target === dialog) dialog.close();
+  });
 }

@@ -54,9 +54,11 @@
           <p>A way of writing text in eight directions.</p>
         </div>
         <span class="divider" aria-hidden="true"></span>
-        <button type="button" class="holo-corner" id="enter-hologram" aria-label="Pulse the Enter glyph hologram">
-          <canvas class="holo-canvas" width="136" height="136" aria-hidden="true"></canvas>
-        </button>
+        <div class="holo-title-slot">
+          <button type="button" class="holo-skill-tile" id="enter-hologram" aria-haspopup="dialog" aria-label="Inspect the Enter glyph hologram">
+            <canvas class="holo-canvas" width="136" height="136" aria-hidden="true"></canvas>
+          </button>
+        </div>
       </div>
       <div class="mode-toggle" role="tablist" aria-label="Workshop">
         <button type="button" role="tab" id="tab-write" aria-selected="true" aria-controls="write">Write</button>
@@ -120,12 +122,12 @@
           <p class="error" id="read-error" role="status"></p>
           <div class="step-info" id="reading-controls" hidden>
             <h3 id="step-count"></h3>
-            <p id="step-details" role="status"></p>
             <div class="button-row">
               <button class="button" type="button" id="step-back">Previous</button>
               <button class="button primary" type="button" id="step-forward">Next</button>
               <button class="button" type="button" id="step-reset">Reset</button>
             </div>
+            <p id="step-details" role="status"></p>
             <label for="decoded-text">Text so far</label>
             <output id="decoded-text" aria-live="polite"></output>
           </div>
@@ -136,6 +138,21 @@
         </div>
       </div>
     </section>
+  <dialog id="holo-dialog" aria-labelledby="holo-dialog-title" aria-describedby="holo-dialog-summary">
+    <form method="dialog"><button aria-label="Close">×</button></form>
+    <p id="holo-dialog-context" class="holo-dialog-context">Y Code · Alphabet</p>
+    <h2 id="holo-dialog-title">Enter glyph</h2>
+    <p id="holo-dialog-summary">The fully dotted, south-facing Y Code glyph for a newline.</p>
+    <div class="holo-stage holo-dialog-stage">
+      <span id="holo-dialog-tag" class="stage-tag">INSPECT · ENTER</span>
+      <canvas id="holo-inspect-canvas" class="holo-canvas" data-interactive="drag" width="440" height="300" aria-label="Interactive 3D hologram inspector"></canvas>
+    </div>
+    <div class="holo-dialog-actions">
+      <button type="button" class="button primary" id="holo-dialog-ping">Ping</button>
+      <button type="button" class="button" id="holo-dialog-reset">Reset angle</button>
+      <span class="holo-dialog-hint">Drag to orbit · Esc to close</span>
+    </div>
+  </dialog>
     </div>
     <!-- PAGE END -->
   </main>
