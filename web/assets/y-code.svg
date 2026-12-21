@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     viewBox="-21 -21 42 42" width="168" height="168" role="img" aria-labelledby="title description">
+  <title id="title">Y Code</title>
+  <desc id="description">All 128 glyphs superimposed inside the starting circle.</desc>
+  <!-- At each rotation the fully dotted Y contains all 16 tip and junction patterns. -->
+  <defs>
+    <g id="full">
+      <path d="M-8 -8L0 0L8 -8M0 0V13" fill="none" stroke="black" stroke-width="1.95"
+            stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="-8" cy="-8" r="2.95"/>
+      <circle cx="8" cy="-8" r="2.95"/>
+      <circle cy="13" r="2.95"/>
+      <circle r="3.25"/>
+    </g>
+  </defs>
+  <circle r="20.5" fill="white"/>
+  <circle r="19" fill="none" stroke="black" stroke-width="1.25"/>
+  <use xlink:href="#full" transform="rotate(0)"/>
+  <use xlink:href="#full" transform="rotate(45)"/>
+  <use xlink:href="#full" transform="rotate(90)"/>
+  <use xlink:href="#full" transform="rotate(135)"/>
+  <use xlink:href="#full" transform="rotate(180)"/>
+  <use xlink:href="#full" transform="rotate(225)"/>
+  <use xlink:href="#full" transform="rotate(270)"/>
+  <use xlink:href="#full" transform="rotate(315)"/>
+</svg>

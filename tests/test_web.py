@@ -1,0 +1,44 @@
+"""Known examples shared by the browser and the Python CLI."""
+
+import json
+import unittest
+
+from utils.handle_images import parse_svg, render_svg
+from utils.handle_matrix import Sheet
+from utils.web_bridge import dispatch
+
+
+def request(action, **data):
+    return json.loads(dispatch(json.dumps(dict(action=action, **data))))['result']
+
+
+class WebTests(unittest.TestCase):
+    def test_trace_crosses_the_circled_glyph(self):
+        result = request('write', text='aei', mode='e', dots='never', seed=0)
+        sheet = result['sheet']
+        self.assertEqual(sheet, {'cells': [[0, 0, 8], [0, 1, 12], [0, -1, 16]], 'starts': [[0, 0]]})
+        self.assertEqual(request('trace', sheet=sheet),
+                         {'steps': [[0, 0, 8], [0, 1, 12], [0, -1, 16]], 'end': [0, 2],
+                          'unread': 0})
+
+    def test_text_so_far_leaves_an_accent_pending(self):
+        self.assertEqual(request('text', values=[53], finish=False), '')
+        self.assertEqual(request('text', values=[53], finish=True), '~')
+        self.assertEqual(request('text', values=[53, 69, 8], finish=True), 'ã')
+
+    def test_svg_written_by_browser_is_readable_by_cli(self):
+        sheet = {'cells': [[0, 0, 8], [0, 1, 69], [1, 0, 9]], 'starts': [[0, 0]]}
+        output = request('svg', sheet=sheet)
+        self.assertEqual(parse_svg(output.encode('ascii')),
+                         Sheet({(0, 0): 8, (0, 1): 69, (1, 0): 9}, ((0, 0),)))
+
+    def test_unmarked_svg_keeps_both_valid_starts(self):
+        sheet = Sheet({(0, 0): 16, (0, 1): 8, (0, 2): 12}, ((0, 1),))
+        opened = request('open', svg=render_svg(sheet, remove_circle=True).decode('ascii'))
+        self.assertEqual(opened['sheet']['starts'], [])
+        self.assertEqual(opened['candidates'], [[0, 0], [0, 1]])
+
+    def test_write_controls_use_standard_space_and_dot_values(self):
+        result = request('write', text='0 0', mode='interactive', dots='always', seed=0, spaces=['ne'])
+        self.assertEqual(result['spaces'], 1)
+        self.assertEqual([value for _, _, value in result['sheet']['cells']], [104, 5, 104])

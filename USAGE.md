@@ -62,6 +62,10 @@ Progress and errors go to standard error. At a terminal, text, decimal
 glyphs and written bits get a final newline if needed. Files, pipes and
 raw bytes stay exact.
 
+Use `python3 index.py web` to open the writer, alphabet explorer and
+step-by-step reader in your browser. See the [web app guide](web/README.md)
+for offline use and the local download.
+
 ## Which formats can I use?
 
 | Name | Extension | Contents |

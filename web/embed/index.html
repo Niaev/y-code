@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#212529">
+  <title>Try Y Code</title>
+  <link rel="stylesheet" href="../site.css">
+  <script type="module" src="../app.mjs"></script>
+</head>
+<body class="embed">
+  <main>
+    <p id="startup" role="status">Loading Y Code…</p>
+    <form class="editor" id="writer">
+      <label for="message">Your message</label>
+      <textarea id="message" name="message" rows="2" maxlength="4096" spellcheck="false">aei</textarea>
+      <p class="error" id="write-error" role="status"></p>
+    </form>
+    <div class="drawing" id="write-sheet" tabindex="0" aria-label="Scrollable Y Code sheet"></div>
+    <div class="embed-footer">
+      <span class="hint" id="glyph-count"></span>
+      <a href="../#alphabet" target="_blank" rel="noopener">Explore Y Code →</a>
+    </div>
+    <noscript><p>Enable JavaScript to try the writer.</p></noscript>
+  </main>
+</body>
+</html>

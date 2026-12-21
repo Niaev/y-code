@@ -21,6 +21,11 @@ def arguments() -> argparse.Namespace:
     encode = commands.add_parser('encode', help='Turn text or raw bytes into Y Code.')
     decode = commands.add_parser('decode', help='Recover text or raw bytes from Y Code.')
     convert = commands.add_parser('convert', help='Change format while keeping every glyph.')
+    web = commands.add_parser('web', help='Launch the local interactive web app.')
+    web.add_argument('--port', type=int, default=0, help='Local port (default: choose an available port).')
+    web.add_argument('--no-browser', action='store_true', help='Print the address without opening a browser.')
+    web.add_argument('--view', choices=('write', 'alphabet', 'read'), default='write',
+                     help='First view to open (default write).')
 
     for command in (encode, decode, convert):
         source = command.add_mutually_exclusive_group()
@@ -55,7 +60,7 @@ def arguments() -> argparse.Namespace:
             command.add_argument('--remove-circle', action='store_true',
                                  help='Hide the start in SVG or PNG. Keep a copy for decoding.')
     args = parser.parse_args()
-    if args.command != 'encode' and args.path is not None:
+    if args.command in ('decode', 'convert') and args.path is not None:
         args.input = args.path
     return args
 
@@ -177,6 +182,11 @@ def _output(args: argparse.Namespace) -> tuple[bytes, str]:
 def main() -> int:
     args = arguments()
     try:
+        if args.command == 'web':
+            from utils.web_app import launch
+
+            launch(args.port, not args.no_browser, args.view)
+            return 0
         output, target = _output(args)
         if args.output is None or args.output == Path('-'):
             sys.stdout.buffer.write(output)

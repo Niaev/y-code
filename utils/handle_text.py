@@ -141,8 +141,8 @@ def encode_text(text: str, errors: str = 'strict', *, space_mode: str = 'e',
     return bytes(result)
 
 
-def decode_text(glyphs: Iterable[int]) -> str:
-    """Read any legal spelling, including silent moves and optional dots."""
+def decode_text(glyphs: Iterable[int], *, finish: bool = True) -> str:
+    """Read any legal spelling, leaving a final accent pending when stepping."""
     result = []
     pending = ''
     for value in glyphs:
@@ -159,6 +159,6 @@ def decode_text(glyphs: Iterable[int]) -> str:
             pending = ''
         else:
             result.append(char)
-    if pending:
+    if finish and pending:
         result.append(LITERALS[pending])
     return ''.join(result)

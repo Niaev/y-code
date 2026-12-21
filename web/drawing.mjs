@@ -1,0 +1,116 @@
+const SVG = 'http://www.w3.org/2000/svg';
+export const directions = ['South', 'Southwest', 'West', 'Northwest', 'North', 'Northeast', 'East', 'Southeast'];
+export const arrows = ['↓', '↙', '←', '↖', '↑', '↗', '→', '↘'];
+
+function svgNode(name, attributes = {}) {
+  const node = document.createElementNS(SVG, name);
+  for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
+  return node;
+}
+
+export function installGlyphs(alphabet) {
+  const svg = svgNode('svg', { width: 0, height: 0, 'aria-hidden': 'true', class: 'definitions' });
+  const defs = svgNode('defs');
+  // The symbols come from the bundled Python renderer, never from uploaded SVG.
+  defs.innerHTML = alphabet.symbols.join('');
+  for (const stem of defs.querySelectorAll('g path')) stem.setAttribute('stroke', 'currentColor');
+  for (const dot of defs.querySelectorAll('g circle')) dot.setAttribute('fill', 'currentColor');
+  const marker = svgNode('marker', {
+    id: 'step-arrow', markerWidth: 6, markerHeight: 6, refX: 5, refY: 3, orient: 'auto',
+  });
+  marker.append(svgNode('path', { d: 'M0 0L6 3L0 6Z', fill: '#8bccf4' }));
+  defs.append(marker);
+  svg.append(defs);
+  document.body.prepend(svg);
+}
+
+function glyph(value, x = 0, y = 0) {
+  return svgNode('use', { href: `#g${value}`, x, y });
+}
+
+export function glyphIcon(value) {
+  const svg = svgNode('svg', { viewBox: '-20 -20 40 40', 'aria-hidden': 'true', class: 'glyph-icon' });
+  svg.append(glyph(value));
+  return svg;
+}
+
+export function describe(alphabet, value) {
+  const char = alphabet.characters[value];
+  const prefix = alphabet.prefixes.includes(char);
+  const names = {
+    '': 'Silent move', ' ': 'Space', '\n': 'Newline', '\u0301': 'Acute accent',
+    '\u0300': 'Grave accent', '\u0302': 'Circumflex', '\u0303': 'Tilde',
+    '\u0308': 'Diaeresis', '\u0327': 'Cedilla',
+  };
+  const display = prefix ? '◌' + char : ({ '': '∅', ' ': '␣', '\n': '↵' }[char] ?? char);
+  return { char, display, name: names[char] ?? char, prefix };
+}
+
+export function drawing(element, alphabet) {
+  const cell = alphabet.cell;
+  const patternId = `${element.id}-grid`;
+  const center = coordinate => coordinate * cell + cell / 2;
+
+  function draw(sheet = { cells: [], starts: [] }, progress = null) {
+    const points = progress?.to ? [...sheet.cells, progress.to] : sheet.cells;
+    const xs = points.length ? points.map(point => point[0]) : [0];
+    const ys = points.length ? points.map(point => point[1]) : [0];
+    const spanX = Math.max(...xs) - Math.min(...xs);
+    const spanY = Math.max(...ys) - Math.min(...ys);
+    const columns = Math.max(7, spanX + 3);
+    const rows = Math.max(6, spanY + 3);
+    const left = Math.min(...xs) - Math.floor((columns - spanX) / 2);
+    const top = Math.min(...ys) - Math.floor((rows - spanY) / 2);
+    const unit = element.closest('.embed') ? 36 : 52;
+    const svg = svgNode('svg', {
+      width: columns * unit, height: rows * unit, viewBox: [left * cell, top * cell, columns * cell, rows * cell].join(' '),
+      role: 'img', 'aria-label': `Y Code grid, ${sheet.cells.length} glyphs`,
+    });
+    const rect = (x, y, attrs) => svgNode('rect', { x: x * cell, y: y * cell, width: cell, height: cell, ...attrs });
+    const pattern = svgNode('pattern', { id: patternId, width: cell, height: cell, patternUnits: 'userSpaceOnUse' });
+    pattern.append(svgNode('path', { d: `M${cell} 0H0V${cell}`, class: 'grid-line' }));
+    const defs = svgNode('defs');
+    defs.append(pattern);
+    svg.append(defs, rect(left, top, {
+      width: columns * cell, height: rows * cell, fill: `url(#${patternId})`,
+    }));
+    if (progress) {
+      for (const [x, y] of progress.visited) svg.append(rect(x, y, { class: 'seen-cell' }));
+      if (progress.to) svg.append(rect(...progress.to, { class: 'next-cell' }));
+      if (progress.current) svg.append(rect(...progress.current, { class: 'current-cell' }));
+    }
+    for (const [x, y, value] of sheet.cells) svg.append(glyph(value, center(x), center(y)));
+    for (const [x, y] of sheet.starts) {
+      svg.append(svgNode('circle', { cx: center(x), cy: center(y), r: alphabet.ring, class: 'start-ring' }));
+    }
+    if (progress?.current && progress.to) {
+      const [x, y] = progress.current;
+      const [nx, ny] = progress.to;
+      const dx = Math.sign(nx - x);
+      const dy = Math.sign(ny - y);
+      for (let sx = x + dx, sy = y + dy; sx !== nx || sy !== ny; sx += dx, sy += dy) {
+        svg.append(rect(sx, sy, { class: 'skipped-cell' }));
+      }
+      svg.append(svgNode('line', {
+        x1: center(x) + dx * 17, y1: center(y) + dy * 17,
+        x2: center(nx) - dx * 17, y2: center(ny) - dy * 17,
+        class: 'step-path', 'marker-end': 'url(#step-arrow)',
+      }));
+    }
+    element.replaceChildren(svg);
+    if (progress?.current && element.clientWidth && element.clientHeight) {
+      const [x, y] = progress.current;
+      const grid = svg.getBoundingClientRect();
+      const pane = element.getBoundingClientRect();
+      const px = grid.left + (x - left + 0.5) * unit;
+      const py = grid.top + (y - top + 0.5) * unit;
+      if (px < pane.left + unit || px > pane.right - unit) {
+        element.scrollLeft += px - pane.left - element.clientWidth / 2;
+      }
+      if (py < pane.top + unit || py > pane.bottom - unit) {
+        element.scrollTop += py - pane.top - element.clientHeight / 2;
+      }
+    }
+  }
+  return { draw };
+}
