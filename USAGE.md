@@ -204,8 +204,11 @@ python3 index.py convert unique.svg --find-start --to glyphs
 python3 index.py decode puzzle.svg --find-start
 ~~~
 
-For `unique.svg`, the search reports `(0, 0)` on standard error.
-`decode` prints `ab` and `convert` prints `8 69 9`. The earlier `aei`
+Every completed search reports its outcome and the counts of glyphs,
+starts tested and valid starts on standard error. The search tests one
+start per glyph. For `unique.svg`, it reports `Found` with three glyphs,
+three starts tested and one valid start at `(0, 0)`. `decode` prints `ab`
+and `convert` prints `8 69 9` on standard output. The earlier `aei`
 puzzle has two valid starts, `(0, 0)` and `(0, 1)`. If there is no
 solution or there are multiple starts, the command reports an error
 without writing output. When there are several starts, the error lists

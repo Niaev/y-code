@@ -70,20 +70,17 @@ def read_encoded(data: bytes, source: str | None = None) -> tuple[str | None, by
     return None, _numbers(text)
 
 
-def find_svg_start(data: bytes) -> tuple[Point, bytes]:
-    """Return the only complete reading, or report all competing starts."""
-    candidates = find_starts(parse_svg(data))
+def search_svg_starts(data: bytes) -> tuple[int, list[Point], bytes]:
+    """Return the number of cells tested, every valid start and the first reading."""
+    sheet = parse_svg(data)
+    candidates = find_starts(sheet)
     first = next(candidates, None)
     if first is None:
-        raise ValueError('No valid start reads every glyph.')
-    alternatives = [point for point, _ in candidates]
-    if alternatives:
-        positions = ', '.join(map(str, [first[0], *alternatives]))
-        raise ValueError(
-            f'Multiple valid starts: {positions}. '
-            'The drawing alone cannot identify the intended reading.'
-        )
-    return first
+        return len(sheet.cells), [], b''
+    point, glyphs = first
+    starts = [point]
+    starts.extend(candidate for candidate, _ in candidates)
+    return len(sheet.cells), starts, glyphs
 
 
 def write_encoded(values: bytes, target: str, mode: str | None = None,

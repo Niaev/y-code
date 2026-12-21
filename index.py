@@ -6,7 +6,7 @@ from pathlib import Path
 
 from utils.alphabet import DIRECTIONS
 from utils.handle_binary import bytes_to_glyphs, glyphs_to_bytes
-from utils.handle_formats import SOURCES, TARGETS, find_svg_start, read_encoded, write_encoded
+from utils.handle_formats import SOURCES, TARGETS, read_encoded, search_svg_starts, write_encoded
 from utils.handle_images import CELL
 from utils.handle_text import DOT_POLICIES, SPACE_MODES, decode_text, encode_text
 
@@ -105,6 +105,27 @@ def _encode(args: argparse.Namespace) -> tuple[str, bytes]:
                                optional_dots=args.optional_dots or 'never', choose_space=_choose_space)
 
 
+def _find_start(data: bytes) -> bytes:
+    """Report the search on standard error and return a unique reading."""
+    tested, starts, glyphs = search_svg_starts(data)
+    valid = len(starts)
+    tested_suffix = '' if tested == 1 else 's'
+    valid_suffix = '' if valid == 1 else 's'
+    stats = (f'{tested} glyph{tested_suffix}, {tested} start{tested_suffix} tested, '
+             f'{valid} valid start{valid_suffix}.')
+    if not starts:
+        raise ValueError(f'No valid start — {stats}')
+    if valid > 1:
+        positions = ', '.join(map(str, starts))
+        raise ValueError(
+            f'Ambiguous — {stats}\n'
+            f'    Valid starts: {positions}.\n'
+            '    The drawing alone cannot identify the intended reading.'
+        )
+    print(f'[+] Found — {stats}\n    Start: {starts[0]}.', file=sys.stderr)
+    return glyphs
+
+
 def _output(args: argparse.Namespace) -> tuple[bytes, str]:
     """Resolve formats and keep the glyph sequence intact until decoding."""
     target = args.target or _extension(args.output)
@@ -131,9 +152,7 @@ def _output(args: argparse.Namespace) -> tuple[bytes, str]:
         if args.find_start:
             if source not in (None, 'svg'):
                 raise ValueError('--find-start requires an unmarked Y Code SVG.')
-            point, values = find_svg_start(_read(args.input))
-            print(f'[+] Found start at {point}.', file=sys.stderr)
-            mode = None
+            mode, values = None, _find_start(_read(args.input))
         else:
             mode, values = read_encoded(_read(args.input), source)
 
