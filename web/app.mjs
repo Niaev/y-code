@@ -1,122 +1,125 @@
 import { setupAlphabet } from './alphabet.mjs';
-import { installGlyphs } from './drawing.mjs';
+import { rotateTip, setupChrome } from './chrome.mjs';
+import { showDocument } from './docs.mjs';
+import { directions, installGlyphs } from './drawing.mjs';
+import { setupHologram } from './hologram.mjs';
+import { connectEmbeddedPython } from './python-engine.mjs';
 import { setupReader } from './reader.mjs';
 import { setupWriter } from './writing.mjs';
 
 const get = id => document.getElementById(id);
 const startup = get('startup');
-let runtimeError;
-const worker = new Worker(new URL('./python.mjs', import.meta.url), { type: 'module' });
-const requests = new Map();
-let serial = 0;
+const root = document.documentElement;
 
-worker.addEventListener('message', ({ data: { id, result, error } }) => {
-  const pending = requests.get(id);
-  requests.delete(id);
-  if (!pending) return;
-  if (error) pending.reject(new Error(error));
-  else pending.resolve(result);
-});
-worker.addEventListener('error', () => {
-  runtimeError = new Error('Y Code could not load. Reload the page to try again.');
-  for (const { reject } of requests.values()) reject(runtimeError);
-  requests.clear();
-});
+function connectWorker() {
+  const worker = new Worker(new URL('./python.mjs', import.meta.url), { type: 'module' });
+  const requests = new Map();
+  let runtimeError;
+  let serial = 0;
 
-function request(action, data = {}) {
-  if (runtimeError) return Promise.reject(runtimeError);
-  return new Promise((resolve, reject) => {
-    const id = ++serial;
-    requests.set(id, { resolve, reject });
-    worker.postMessage({ id, request: { action, ...data } });
+  worker.addEventListener('message', ({ data: { id, result, error } }) => {
+    const pending = requests.get(id);
+    requests.delete(id);
+    if (!pending) return;
+    if (error) pending.reject(new Error(error));
+    else pending.resolve(result);
   });
-}
-
-function setupInstall() {
-  const dialog = get('install-dialog');
-  const install = get('install-app');
-  const status = get('offline-status');
-  let prompt;
-  get('install-open').addEventListener('click', () => dialog.showModal());
-  window.addEventListener('beforeinstallprompt', event => {
-    event.preventDefault();
-    prompt = event;
-    install.hidden = false;
-  });
-  install.addEventListener('click', async () => {
-    if (!prompt) return;
-    const current = prompt;
-    prompt = null;
-    install.hidden = true;
-    await current.prompt();
-  });
-  window.addEventListener('appinstalled', () => {
-    prompt = null;
-    install.hidden = true;
+  worker.addEventListener('error', () => {
+    runtimeError = new Error('Y Code could not load. Reload the page to try again.');
+    for (const { reject } of requests.values()) reject(runtimeError);
+    requests.clear();
   });
 
-  if ('serviceWorker' in navigator) {
-    status.textContent = 'Preparing offline access…';
-    window.addEventListener('load', async () => {
-      try {
-        const registration = await navigator.serviceWorker.register('./service-worker.js');
-        const ready = () => { status.textContent = 'Ready to use offline.'; };
-        const failed = () => { status.textContent = 'Offline setup failed. Reload while online to try again.'; };
-        if (registration.active) ready();
-        const track = () => {
-          const installing = registration.installing;
-          if (!installing) return;
-          installing.addEventListener('statechange', () => {
-            if (installing.state === 'activated') ready();
-            if (!registration.active && installing.state === 'redundant') failed();
-          });
-        };
-        registration.addEventListener('updatefound', track);
-        track();
-        const active = await navigator.serviceWorker.ready;
-        if (active.active) ready();
-      } catch {
-        status.textContent = 'Offline access needs HTTPS or a local launch.';
-      }
-    }, { once: true });
-  }
-}
-
-if (get('install-open')) setupInstall();
-
-try {
-  const alphabet = await request('alphabet');
-  installGlyphs(alphabet);
-  startup.hidden = true;
-  if (document.body.classList.contains('embed')) {
-    setupWriter(alphabet, request);
-  } else {
-    setupAlphabet(alphabet);
-    const tabs = ['write', 'alphabet', 'read'];
-    const reader = setupReader(alphabet, request, () => writer.current());
-    const writer = setupWriter(alphabet, request, sheet => {
-      if (location.hash === '#read' && !reader.hasSheet() && sheet.cells.length) reader.fromWriter();
+  return function request(action, data = {}) {
+    if (runtimeError) return Promise.reject(runtimeError);
+    return new Promise((resolve, reject) => {
+      const id = ++serial;
+      requests.set(id, { resolve, reject });
+      worker.postMessage({ id, request: { action, ...data } });
     });
+  };
+}
 
-    function showView() {
-      const selected = tabs.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'write';
-      for (const tab of tabs) {
-        get(tab).hidden = tab !== selected;
-        const link = document.querySelector(`nav a[href="#${tab}"]`);
-        if (tab === selected) link.setAttribute('aria-current', 'page');
-        else link.removeAttribute('aria-current');
-      }
-      if (selected === 'read' && !reader.hasSheet() && writer.current()?.cells.length) reader.fromWriter();
+function setupWorkshop(alphabet, request) {
+  const tabs = ['write', 'read'];
+  const reader = setupReader(alphabet, request, () => writer.current());
+  const writer = setupWriter(alphabet, request, sheet => {
+    if (location.hash === '#read' && !reader.hasSheet() && sheet.cells.length) reader.fromWriter();
+  });
+
+  function showTab() {
+    const selected = location.hash === '#read' ? 'read' : 'write';
+    for (const tab of tabs) {
+      get(tab).hidden = tab !== selected;
+      const button = get(`tab-${tab}`);
+      button.setAttribute('aria-selected', String(tab === selected));
+      button.tabIndex = tab === selected ? 0 : -1;
     }
-
-    get('read-written').addEventListener('click', () => {
-      location.hash = 'read';
-      reader.fromWriter();
-    });
-    window.addEventListener('hashchange', showView);
-    showView();
+    if (selected === 'read' && !reader.hasSheet() && writer.current()?.cells.length) reader.fromWriter();
   }
-} catch (error) {
-  startup.textContent = error.message;
-  startup.classList.add('error');
+
+  function selectTab(tab) {
+    history.pushState(null, '', '#' + tab);
+    showTab();
+    if (root.dataset.page === 'offline') showOfflineView();
+  }
+
+  get('read-written').addEventListener('click', () => {
+    reader.fromWriter();
+    selectTab('read');
+  });
+  for (const tab of tabs) {
+    const button = get(`tab-${tab}`);
+    button.addEventListener('click', () => selectTab(tab));
+    button.addEventListener('keydown', event => {
+      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+      event.preventDefault();
+      const target = { Home: 'write', End: 'read' }[event.key] ?? (tab === 'write' ? 'read' : 'write');
+      selectTab(target);
+      get(`tab-${target}`).focus();
+    });
+  }
+  window.addEventListener('hashchange', showTab);
+  showTab();
+  rotateTip(alphabet.directions, directions);
+}
+
+function showOfflineView() {
+  const [route, anchor] = location.hash.slice(1).split('/');
+  const selected = ['docs', 'usage', 'specification', 'roadmap'].includes(route)
+    ? 'docs' : route === 'alphabet' ? 'alphabet' : 'workshop';
+  for (const page of ['workshop', 'alphabet', 'docs']) get(page).hidden = page !== selected;
+  for (const link of document.querySelectorAll('[data-nav]')) {
+    if (link.dataset.nav === selected) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  }
+  if (selected === 'docs') showDocument(route, anchor);
+}
+
+setupChrome();
+setupHologram(get('enter-hologram'));
+if (root.dataset.page === 'offline') {
+  showOfflineView();
+  window.addEventListener('hashchange', showOfflineView);
+}
+if (root.dataset.page === 'docs') {
+  showDocument(root.dataset.document);
+} else {
+  try {
+    if (location.protocol === 'file:' && !get('offline-python')) {
+      throw new Error('Run python3 index.py web or open the standalone HTML from the web build.');
+    }
+    const standalone = get('offline-python');
+    // Module worker entry points can be blocked for an opaque file origin.
+    const request = standalone ? await connectEmbeddedPython(standalone) : connectWorker();
+    const alphabet = await request('alphabet');
+    installGlyphs(alphabet);
+    startup.hidden = true;
+    if (get('alphabet-chart')) setupAlphabet(alphabet);
+    if (get('tab-write')) setupWorkshop(alphabet, request);
+    if (root.dataset.page === 'embed') setupWriter(alphabet, request);
+  } catch (error) {
+    startup.textContent = error.message;
+    startup.classList.add('error');
+  }
 }

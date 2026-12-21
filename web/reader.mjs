@@ -1,3 +1,4 @@
+import { flash } from './chrome.mjs';
 import { arrows, describe, directions, drawing } from './drawing.mjs';
 
 const point = step => step?.slice(0, 2) ?? null;
@@ -49,6 +50,7 @@ export function setupReader(alphabet, request, written) {
     if (!trace || index < 0 || index > trace.steps.length) return;
     step = index;
     update();
+    flash(get('step-details'));
     const id = ++textRequest;
     const output = get('decoded-text');
     output.textContent = '';

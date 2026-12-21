@@ -1,36 +1,68 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-vhs="off" data-page="workshop">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#212529">
   <meta name="description" content="Write a Y Code sheet, explore its 128 glyphs, and follow a message one step at a time.">
   <title>Y Code</title>
-  <link rel="icon" href="./assets/y-code.svg" type="image/svg+xml">
+  <script>
+    if (location.protocol === 'file:' && document.documentElement.hasAttribute('data-offline-file')) {
+      const { page, document: chapter } = document.documentElement.dataset;
+      const route = chapter || page;
+      const hash = route === 'workshop' ? location.hash : '#' + route +
+        (location.hash ? '/' + location.hash.slice(1) : '');
+      location.replace('./offline/index.html' + hash);
+    }
+  </script>
+  <link rel="icon" href="./assets/enter.svg" type="image/svg+xml">
   <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./portfolio.css">
   <link rel="stylesheet" href="./site.css">
-  <script type="module" src="./app.mjs"></script>
+  <script type="module">if (location.protocol !== 'file:') await import('./app.mjs');</script>
 </head>
 <body>
+  <a class="skip" href="#main">Skip to content</a>
   <header class="site-header">
-    <div class="wrap header-bar">
-      <a class="brand" href="#write"><img src="./assets/y-code.svg" width="30" height="30" alt=""> Y Code</a>
-      <nav aria-label="Main">
-        <a href="#write" aria-current="page">Write</a>
-        <a href="#alphabet">Alphabet</a>
-        <a href="#read">Read</a>
+    <div class="wrap bar">
+      <a class="brand" href="./index.html" aria-label="Y Code"><img src="./assets/enter.svg" width="32" height="32" alt="">Y Code<span class="brand-cursor" aria-hidden="true">_</span></a>
+      <nav id="navigation" aria-label="Main">
+        <a href="./index.html" data-nav="workshop" aria-current="page">Workshop</a>
+        <a href="./alphabet.html" data-nav="alphabet">Alphabet</a>
+        <a href="./docs.html" data-nav="docs">Docs</a>
       </nav>
-      <button type="button" id="install-open">Install &amp; download</button>
+      <div class="bar-controls">
+        <button type="button" id="vhs" aria-pressed="false" aria-label="VHS effects">
+          <svg class="ui-icon" viewBox="0 0 24 18" aria-hidden="true"><path d="M1 2h22v14H1zM5 16l1-4h12l1 4M9 7h6"/><circle cx="7" cy="7" r="2"/><circle cx="17" cy="7" r="2"/></svg>
+          VHS <span class="switch"></span>
+        </button>
+        <button type="button" class="button" id="install-open">Install &amp; Download</button>
+      </div>
+      <button type="button" id="menu" hidden aria-controls="navigation" aria-expanded="false" aria-label="Menu">
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h20M2 12h20M2 19h20"/></svg>
+      </button>
     </div>
   </header>
-  <main class="wrap">
+  <main class="wrap section" id="main">
     <p id="startup" role="status">Loading Y Code…</p>
     <noscript><p>Enable JavaScript to use the interactive app.</p></noscript>
-    <section id="write">
-      <div class="intro">
-        <h1>Write in eight directions.</h1>
-        <p>Each glyph gives you a character and a direction. Follow the stem to see where the next glyph lands.</p>
+    <!-- PAGE START -->
+    <div id="workshop">
+      <div class="page-heading section-head">
+        <div>
+          <h1>Y Code</h1>
+          <p>A way of writing text in eight directions.</p>
+        </div>
+        <span class="divider" aria-hidden="true"></span>
+        <button type="button" class="holo-corner" id="enter-hologram" aria-label="Pulse the Enter glyph hologram">
+          <canvas class="holo-canvas" width="136" height="136" aria-hidden="true"></canvas>
+        </button>
       </div>
+      <div class="mode-toggle" role="tablist" aria-label="Workshop">
+        <button type="button" role="tab" id="tab-write" aria-selected="true" aria-controls="write">Write</button>
+        <button type="button" role="tab" id="tab-read" aria-selected="false" aria-controls="read" tabindex="-1">Read</button>
+      </div>
+    <section id="write" role="tabpanel" aria-labelledby="tab-write">
       <div class="workspace">
         <form class="panel editor" id="writer">
           <label for="message">Your message</label>
@@ -51,7 +83,7 @@
               <option value="random">Random</option>
             </select>
             <div id="space-choices" hidden></div>
-            <p class="hint">Use <code>{ne}</code> for a silent northeast movement.</p>
+            <p class="hint direction-tip">Use <code id="movement-example">{ne}</code> for a silent <span id="movement-direction">northeast</span> movement.</p>
           </details>
           <p class="error" id="write-error" role="status"></p>
         </form>
@@ -62,44 +94,20 @@
           </div>
           <div class="drawing" id="write-sheet" tabindex="0" aria-label="Scrollable Y Code sheet"></div>
           <div class="panel-bar sheet-actions">
-            <button id="read-written" class="primary" type="button" disabled>Read this sheet</button>
+            <button id="read-written" class="button primary" type="button" disabled>Read this sheet</button>
             <button id="download-sheet" type="button" disabled>Save SVG</button>
           </div>
         </div>
       </div>
     </section>
-    <section id="alphabet" hidden>
-      <div class="intro">
-        <h1>Alphabet</h1>
-        <p>Find the marked tips down the rows and follow the stem across the columns. Each pair shows the base form and the form with a junction dot.</p>
-      </div>
-      <div class="panel">
-        <div class="panel-bar alphabet-bar">
-          <label for="glyph-search">Find a glyph
-            <input id="glyph-search" type="search" placeholder="Try a, space, or acute" autocomplete="off" spellcheck="false">
-          </label>
-          <p class="hint" id="match-count" role="status"></p>
-        </div>
-        <div class="chart-scroll" tabindex="0" aria-label="Scrollable chart of all 128 glyphs">
-          <table id="alphabet-chart">
-            <caption class="sr-only">Y Code glyphs by stem direction and dot pattern</caption>
-            <thead></thead>
-            <tbody></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-    <section id="read" hidden>
-      <div class="intro">
-        <h1>Follow the stem.</h1>
-        <p>Start at the circle. Step through the sheet and watch the reader skip glyphs it has already visited.</p>
-      </div>
+
+    <section id="read" role="tabpanel" aria-labelledby="tab-read" hidden>
       <div class="workspace">
         <div class="panel editor">
           <h2>Reading</h2>
           <div class="button-row">
-            <button type="button" id="read-editor">From writer</button>
-            <button type="button" id="open-sheet">Open SVG</button>
+            <button class="button" type="button" id="read-editor">From writer</button>
+            <button class="button" type="button" id="open-sheet">Open SVG</button>
             <input type="file" id="sheet-file" accept=".svg,image/svg+xml" hidden>
           </div>
           <p class="hint" id="read-source"></p>
@@ -111,9 +119,9 @@
             <h3 id="step-count"></h3>
             <p id="step-details" role="status"></p>
             <div class="button-row">
-              <button type="button" id="step-back">Previous</button>
-              <button class="primary" type="button" id="step-forward">Next</button>
-              <button type="button" id="step-reset">Reset</button>
+              <button class="button" type="button" id="step-back">Previous</button>
+              <button class="button primary" type="button" id="step-forward">Next</button>
+              <button class="button" type="button" id="step-reset">Reset</button>
             </div>
             <label for="decoded-text">Text so far</label>
             <output id="decoded-text" aria-live="polite"></output>
@@ -125,57 +133,38 @@
         </div>
       </div>
     </section>
+    </div>
+    <!-- PAGE END -->
   </main>
-  <dialog id="glyph-dialog" class="panel" aria-labelledby="glyph-heading">
-    <div class="panel-bar">
-      <h2 id="glyph-heading">Glyph</h2>
-      <form method="dialog"><button type="submit" aria-label="Close glyph details">Close</button></form>
-    </div>
-    <div class="dialog-content">
-      <div class="glyph-overview">
-        <div id="glyph-preview"></div>
-        <dl id="glyph-properties" aria-live="polite">
-          <dt>Reads as</dt><dd id="glyph-character"></dd>
-          <dt>Stem</dt><dd id="glyph-direction"></dd>
-          <dt>Dots</dt><dd id="glyph-dots"></dd>
-          <dt>Value</dt><dd id="glyph-value"></dd>
-        </dl>
-      </div>
-      <details id="experiment">
-        <summary>Try changing it</summary>
-        <div class="button-row experiment-controls">
-          <button type="button" id="rotate-left" aria-label="Rotate counterclockwise">↺ 45°</button>
-          <button type="button" id="rotate-right" aria-label="Rotate clockwise">↻ 45°</button>
-          <button type="button" id="restore-glyph">Reset glyph</button>
-        </div>
-        <fieldset class="dot-controls">
-          <legend>Toggle dots</legend>
-          <label><input type="checkbox" value="A"> Left tip</label>
-          <label><input type="checkbox" value="B"> Right tip</label>
-          <label><input type="checkbox" value="C"> Stem tip</label>
-          <label><input type="checkbox" value="D"> Junction</label>
-        </fieldset>
-      </details>
-    </div>
-  </dialog>
+  <!-- GLYPH DIALOG -->
   <dialog id="install-dialog" class="panel" aria-labelledby="install-heading">
     <div class="panel-bar">
-      <h2 id="install-heading">Install &amp; download</h2>
-      <form method="dialog"><button type="submit" aria-label="Close install options">Close</button></form>
+      <h2 id="install-heading">Install &amp; Download</h2>
+      <form method="dialog"><button type="submit" aria-label="Close install options">×</button></form>
     </div>
     <div class="dialog-content install-options">
       <div>
         <h3>Install in your browser</h3>
         <p>Open Y Code in its own window. Use your browser’s install option, or choose <em>Add to Dock</em> in Safari on Mac.</p>
-        <button type="button" class="primary" id="install-app" hidden>Install Y Code</button>
+        <button type="button" class="button primary" id="install-app" hidden>Install Y Code</button>
         <p class="hint" id="offline-status" role="status"></p>
       </div>
       <div data-local-download hidden>
         <h3>Download a local copy</h3>
         <p>One ZIP for Windows, macOS, and Linux. With Python 3.10 or newer, extract it and run <code>python3 index.py web</code> or <code>py -3 index.py web</code> on Windows.</p>
-        <a class="button" href="./y-code-desktop.zip" download>Download ZIP</a>
+        <div class="button-row">
+          <a class="button" href="./y-code-desktop.zip" download>Download ZIP</a>
+          <a class="button" href="./offline/index.html" download="y-code.html">Download HTML</a>
+        </div>
+        <p class="hint">Open the HTML file in your browser for a version that runs without a server.</p>
       </div>
     </div>
   </dialog>
+  <script>
+    if (location.protocol === 'file:' && !document.getElementById('offline-python')) {
+      const status = document.getElementById('startup');
+      if (status) status.textContent = 'Run python3 index.py web or open the standalone HTML from the web build.';
+    }
+  </script>
 </body>
 </html>

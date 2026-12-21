@@ -1,11 +1,14 @@
 """Known examples shared by the browser and the Python CLI."""
 
 import json
+import tempfile
 import unittest
+from pathlib import Path
 
 from utils.handle_images import parse_svg, render_svg
 from utils.handle_matrix import Sheet
 from utils.web_bridge import dispatch
+from utils.web_pages import assemble_pages
 
 
 def request(action, **data):
@@ -13,6 +16,23 @@ def request(action, **data):
 
 
 class WebTests(unittest.TestCase):
+    def test_web_build_routes_keep_shared_navigation_and_original_docs(self):
+        root = Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory() as directory:
+            site = Path(directory)
+            assemble_pages(root, site)
+            home = (site / 'index.html').read_text(encoding='utf-8')
+            chart = (site / 'alphabet.html').read_text(encoding='utf-8')
+            specification = (site / 'specification.html').read_text(encoding='utf-8')
+            self.assertIn('role="tablist"', home)
+            self.assertNotIn('id="alphabet-chart"', home)
+            self.assertIn('id="alphabet-chart"', chart)
+            self.assertIn('<section id="alphabet">', chart)
+            self.assertIn('data-nav="alphabet" aria-current="page"', chart)
+            self.assertIn('data-document="specification"', specification)
+            self.assertEqual((site / 'manual/SPECIFICATION.md').read_bytes(),
+                             (root / 'SPECIFICATION.md').read_bytes())
+
     def test_trace_crosses_the_circled_glyph(self):
         result = request('write', text='aei', mode='e', dots='never', seed=0)
         sheet = result['sheet']

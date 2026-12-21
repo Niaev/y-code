@@ -1,8 +1,10 @@
 # Y Code on the web
 
 The app lets you write and save a sheet, inspect all 128 glyphs, or read
-a native Y Code SVG one glyph at a time. The compact writer at
-`/embed/` uses the same editor as the full site.
+a native Y Code SVG one glyph at a time. Write and Read share the workshop.
+The alphabet and [project documentation](../README.md) have their own pages.
+The compact writer at `/embed/` uses the same editor as the workshop.
+VHS starts off and the browser remembers your choice.
 
 ## How do I launch or install it?
 
@@ -12,13 +14,13 @@ while using it. A source checkout downloads the pinned Pyodide runtime
 the first time and caches it for later launches. Use `--no-browser` to print
 the address or `--view alphabet` to open directly to the chart.
 
-On the hosted site, choose **Install & download**. A browser that supports
+On the hosted site, choose **Install & Download**. A browser that supports
 installing web apps can open Y Code in its own window. Wait until the app
-reports that it is ready to use offline before disconnecting. The
-**Download ZIP** option includes the runtime, the static app, and the
-Python launcher. Extract the whole ZIP and follow `START-HERE.txt`.
-Python 3.10 or newer is required for the launcher. The ZIP works on
-Windows, macOS, and Linux without a first-run download.
+reports that it is ready to use offline before disconnecting. Choose
+**Download HTML** to open the whole app directly from a file with no
+server. **Download ZIP** includes that file, the static site, and the
+Python launcher. Extract the ZIP and follow `START-HERE.txt`. The launcher
+uses Python 3.10 or newer and works without a first-run download from the ZIP.
 
 ## How is the app built?
 
@@ -31,15 +33,18 @@ python3 -m scripts.build_web site-output
 The build takes a new or empty output directory and downloads Pyodide
 if it has not been cached. You can pass `--runtime-archive PATH` to build
 without internet access using the pinned npm archive. The build checks
-the archive checksum, prepares the service worker cache version, and
-generates `y-code-desktop.zip`. Serve the output directory over HTTPS
+the archive checksum and prepares the service worker cache. Double-click
+`site-output/index.html` to open the standalone edition bundled at
+`site-output/offline/index.html`. The standalone file also works by itself.
+The build also generates `y-code-desktop.zip`. Serve the output directory over HTTPS
 on your static host. Set `ycode.tiag0nes.com` as that site's custom domain
 and add the host's required DNS record.
 
 The source in this directory includes the pages, styles, JavaScript,
 manifest, icons, and service worker. The generated site includes the
-WebAssembly runtime and a ZIP of the existing Python modules. A Web
-Worker runs those modules to write, place, render, and read glyphs.
+WebAssembly runtime and a ZIP of the existing Python modules. The
+hosted app runs those modules in a worker. The standalone HTML runs
+them in the page so it can open from a file.
 Text and uploaded SVGs stay in the browser. The interactive view
 accepts sheets up to 1,500 glyphs. The Python CLI can handle larger
 sheets within its [documented export limits](../USAGE.md#how-do-i-write-a-message).
@@ -82,3 +87,5 @@ This app uses [Pyodide 314.0.8](https://github.com/pyodide/pyodide/tree/314.0.8)
 [CPython license](assets/cpython-LICENSE.txt) ship with the app.
 [Space Grotesk](assets/space-grotesk-LICENSE.txt) and
 [IBM Plex Mono](assets/ibm-plex-mono-LICENSE.txt) use the SIL Open Font License.
+[Marked 17.0.1](https://github.com/markedjs/marked/tree/v17.0.1) renders
+the local Markdown docs under the [MIT License](assets/marked-LICENSE.md).

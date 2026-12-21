@@ -1,12 +1,12 @@
+import { installPython } from './python-engine.mjs';
 import { loadPyodide } from './runtime/pyodide.mjs';
 
 const engine = (async () => {
-  const pyodide = await loadPyodide({ indexURL: new URL('./runtime/', import.meta.url).href });
-  const response = await fetch(new URL('./runtime/y-code-python.zip', import.meta.url));
+  const runtime = new URL('./runtime/', import.meta.url);
+  const pyodide = await loadPyodide({ indexURL: runtime.href });
+  const response = await fetch(new URL('y-code-python.zip', runtime));
   if (!response.ok) throw new Error('Could not load the Y Code Python modules.');
-  pyodide.FS.writeFile('/y-code-python.zip', new Uint8Array(await response.arrayBuffer()));
-  pyodide.runPython("import sys\nsys.path.insert(0, '/y-code-python.zip')\nfrom utils.web_bridge import dispatch");
-  return pyodide.globals.get('dispatch');
+  return installPython(pyodide, new Uint8Array(await response.arrayBuffer()));
 })();
 
 self.addEventListener('message', async ({ data: { id, request } }) => {

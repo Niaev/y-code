@@ -1,3 +1,4 @@
+import { flash } from './chrome.mjs';
 import { arrows, directions, drawing } from './drawing.mjs';
 
 export function setupWriter(alphabet, request, ready) {
@@ -69,6 +70,8 @@ export function setupWriter(alphabet, request, ready) {
         get('glyph-count').textContent = `${count} ${count === 1 ? 'glyph' : 'glyphs'}`;
         get('write-error').textContent = '';
         grid.draw(sheet);
+        flash(get('write-sheet').firstElementChild);
+        flash(get('glyph-count'));
         manualSpaces(result.spaces);
         setActions(count > 0);
         if (readButton) get('read-editor').disabled = count === 0;

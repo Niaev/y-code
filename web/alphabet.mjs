@@ -1,3 +1,4 @@
+import { flash } from './chrome.mjs';
 import { arrows, describe, directions, glyphIcon } from './drawing.mjs';
 
 const tips = ['None', 'A', 'B', 'A + B', 'C', 'A + C', 'B + C', 'A + B + C'];
@@ -27,6 +28,7 @@ export function setupAlphabet(alphabet) {
     const active = marks.flatMap((bit, index) => value & bit ? [dotNames[index]] : []);
     const icon = glyphIcon(value);
     get('glyph-preview').replaceChildren(icon);
+    flash(get('glyph-properties'));
     get('glyph-character').textContent = reading.prefix ? `${reading.display} ${reading.name} prefix` : reading.name;
     get('glyph-direction').textContent = `${arrows[direction]} ${directions[direction]}`;
     get('glyph-dots').textContent = active.join(', ') || 'None';
@@ -93,6 +95,7 @@ export function setupAlphabet(alphabet) {
       count += Number(match);
     }
     get('match-count').textContent = query ? `${count} of 128 glyphs` : '128 glyphs';
+    if (query) flash(get('match-count'));
   }
 
   function rotate(amount) {

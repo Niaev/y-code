@@ -1,6 +1,7 @@
 """Package and serve the Python-powered static Y Code app."""
 
 import hashlib
+import json
 import shutil
 import sys
 import tarfile
@@ -13,6 +14,8 @@ from pathlib import Path
 from threading import Thread
 from urllib.request import urlopen
 from zipfile import ZIP_DEFLATED, ZipFile
+
+from utils.web_pages import assemble_offline, assemble_pages
 
 ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / 'web'
@@ -64,8 +67,8 @@ def _offline_download(site: Path) -> None:
     with ZipFile(site / DOWNLOAD_NAME, 'w', ZIP_DEFLATED) as bundle:
         instructions = (
             'Y Code for Windows, macOS and Linux\n\n'
-            'Extract this entire archive. With Python 3.10 or newer installed,\n'
-            'open a terminal in this directory and run:\n\n'
+            'Extract this entire archive and open web/offline/index.html in your browser.\n'
+            'To launch with Python 3.10 or newer, open a terminal here and run:\n\n'
             '    python3 index.py web\n\n'
             'On Windows you can also use: py -3 index.py web\n'
             'Keep the terminal open while using the app. Press Ctrl+C to stop it.\n'
@@ -88,26 +91,37 @@ def build_site(destination: Path, archive: Path | None = None, *, download: bool
         raise ValueError('Choose a build directory outside the web source directory.')
     archive = archive or _runtime_archive()
     _check_archive(archive)
-    shutil.copytree(WEB, destination, dirs_exist_ok=True)
+    shutil.copytree(WEB, destination, dirs_exist_ok=True, ignore=shutil.ignore_patterns('templates'))
     if not (destination / 'runtime').exists():
         _add_runtime(destination / 'runtime', archive)
+    assemble_pages(ROOT, destination)
+    if download:
+        for page in destination.glob('*.html'):
+            source = page.read_text(encoding='utf-8').replace('<html lang="en"', '<html lang="en" data-offline-file')
+            page.write_text(source, encoding='utf-8')
 
     # The cached files must all come from one build, including the Python modules.
     digest = hashlib.sha256()
+    paths = ['./', './embed/']
     for asset in sorted(destination.rglob('*')):
-        if asset.is_file():
-            digest.update(asset.relative_to(destination).as_posix().encode('utf-8'))
+        if asset.is_file() and asset.name != 'service-worker.js':
+            path = asset.relative_to(destination).as_posix()
+            paths.append('./' + path)
+            digest.update(path.encode('utf-8'))
             digest.update(asset.read_bytes())
     worker = destination / 'service-worker.js'
-    worker.write_text(worker.read_text(encoding='utf-8').replace('__BUILD_ID__', digest.hexdigest()[:16]),
-                      encoding='utf-8')
+    source = worker.read_text(encoding='utf-8')
+    digest.update(source.encode('utf-8'))
+    digest.update(bytes([download]))
+    source = source.replace('__BUILD_ID__', digest.hexdigest()[:16]).replace('__ASSETS__', json.dumps(paths))
+    worker.write_text(source, encoding='utf-8')
 
     if download:
+        assemble_offline(ROOT, destination)
         _offline_download(destination)
-        index = destination / 'index.html'
-        index.write_text(index.read_text(encoding='utf-8').replace('data-local-download hidden',
-                                                                  'data-local-download'),
-                         encoding='utf-8')
+        for page in destination.glob('*.html'):
+            source = page.read_text(encoding='utf-8').replace('data-local-download hidden', 'data-local-download')
+            page.write_text(source, encoding='utf-8')
 
 
 class _LocalHandler(SimpleHTTPRequestHandler):
@@ -132,7 +146,8 @@ def _open_browser(url: str) -> None:
 def _serve(site: Path, port: int, open_browser: bool, view: str) -> None:
     handler = partial(_LocalHandler, directory=site)
     with ThreadingHTTPServer(('127.0.0.1', port), handler) as server:
-        url = f'http://127.0.0.1:{server.server_port}/#{view}'
+        path = 'alphabet.html' if view == 'alphabet' else f'#{view}'
+        url = f'http://127.0.0.1:{server.server_port}/{path}'
         print(f'[+] Y Code is running at {url} (Ctrl+C to stop).', file=sys.stderr)
         if open_browser:
             Thread(target=_open_browser, args=(url,), daemon=True).start()

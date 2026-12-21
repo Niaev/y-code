@@ -48,8 +48,13 @@ export function describe(alphabet, value) {
 
 export function drawing(element, alphabet) {
   const cell = alphabet.cell;
+  const embedded = Boolean(element.closest('.embed'));
   const patternId = `${element.id}-grid`;
   const center = coordinate => coordinate * cell + cell / 2;
+  let resize = () => {};
+
+  new ResizeObserver(() => resize()).observe(element);
+  window.addEventListener('resize', () => resize());
 
   function draw(sheet = { cells: [], starts: [] }, progress = null) {
     const points = progress?.to ? [...sheet.cells, progress.to] : sheet.cells;
@@ -58,12 +63,11 @@ export function drawing(element, alphabet) {
     const spanX = Math.max(...xs) - Math.min(...xs);
     const spanY = Math.max(...ys) - Math.min(...ys);
     const columns = Math.max(7, spanX + 3);
-    const rows = Math.max(6, spanY + 3);
+    const rows = Math.max(5, spanY + 3);
     const left = Math.min(...xs) - Math.floor((columns - spanX) / 2);
     const top = Math.min(...ys) - Math.floor((rows - spanY) / 2);
-    const unit = element.closest('.embed') ? 36 : 52;
     const svg = svgNode('svg', {
-      width: columns * unit, height: rows * unit, viewBox: [left * cell, top * cell, columns * cell, rows * cell].join(' '),
+      viewBox: [left * cell, top * cell, columns * cell, rows * cell].join(' '),
       role: 'img', 'aria-label': `Y Code grid, ${sheet.cells.length} glyphs`,
     });
     const rect = (x, y, attrs) => svgNode('rect', { x: x * cell, y: y * cell, width: cell, height: cell, ...attrs });
@@ -98,7 +102,24 @@ export function drawing(element, alphabet) {
       }));
     }
     element.replaceChildren(svg);
-    if (progress?.current && element.clientWidth && element.clientHeight) {
+    let unit;
+    resize = () => {
+      const available = element.clientWidth;
+      if (!available) return;
+      const floor = embedded ? 18 : 22;
+      const minHeight = embedded ? 144 : 244;
+      const maxHeight = Math.max(minHeight, Math.min(embedded ? 340 : 780, innerHeight * (embedded ? .62 : .85)));
+      const nextUnit = Math.max(floor, Math.floor(Math.min(embedded ? 36 : 52, available / columns, (maxHeight - 2) / rows)));
+      if (nextUnit !== unit) {
+        unit = nextUnit;
+        svg.setAttribute('width', columns * unit);
+        svg.setAttribute('height', rows * unit);
+      }
+      const height = Math.max(minHeight, Math.min(Math.floor(maxHeight), rows * unit + 2));
+      element.style.setProperty('--sheet-height', `${height}px`);
+    };
+    resize();
+    if (progress?.current && unit) {
       const [x, y] = progress.current;
       const grid = svg.getBoundingClientRect();
       const pane = element.getBoundingClientRect();
