@@ -197,3 +197,112 @@ dd { margin: 0; font-family: var(--mono); }
 }
 
 dialog form button { font-size: 2rem; width: 36px; line-height: 1; }
+
+/* The first drawing and the alphabet replace this status in place. */
+.glyph-loader {
+  display: grid;
+  place-items: center;
+  min-height: 9rem;
+}
+.glyph-loader::before {
+  content: "";
+  width: 3rem;
+  aspect-ratio: 1;
+  background: var(--accent);
+  mask: url("./assets/loading.svg") center / contain no-repeat;
+}
+.alphabet-content { margin-top: .75rem; }
+.alphabet-content .glyph-loader { min-height: 15rem; }
+.glyph { display: flex; align-items: center; justify-content: center; }
+#glyph-dialog { width: min(43rem, 100% - 2rem); }
+#glyph-preview { position: relative; flex: none; }
+#glyph-shape { display: grid; place-items: center; }
+#dot-targets { position: absolute; inset: 0; }
+.dot-target {
+  position: absolute;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: 50%;
+}
+.dot-target::after {
+  content: "";
+  width: var(--dot-diameter);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0;
+}
+.dot-target:is(:hover, :focus-visible)::after { opacity: .55; }
+.dot-target[aria-pressed=true]:is(:hover, :focus-visible)::after {
+  background: none;
+  outline: 1px dashed var(--accent);
+  outline-offset: 1px;
+  opacity: .8;
+}
+.edit-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  margin-top: 1rem;
+  padding-top: .85rem;
+  border-top: 1px solid var(--line);
+  font-weight: 600;
+}
+.dot-controls label { display: flex; align-items: center; gap: .4rem; cursor: pointer; }
+.dot-controls input {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+.dot-controls input:checked { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.dot-controls input:checked::after {
+  content: "";
+  width: .48rem;
+  height: .27rem;
+  border-left: 2px solid;
+  border-bottom: 2px solid;
+  transform: translateY(-1px) rotate(-45deg);
+}
+.editor .read-complete { margin-top: 1rem; }
+#read-complete { display: block; margin-top: .45rem; resize: none; opacity: 1; cursor: default; }
+.doc-content .alphabet-doc-link { display: inline-flex; text-decoration: none; }
+
+.site-footer {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px 20px;
+  border-top: 1px solid var(--line);
+  padding: 28px 0;
+}
+.site-footer > a {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: fit-content;
+  color: var(--accent);
+  font: 500 .9rem/1.5 var(--mono);
+}
+.site-footer > a:last-child { justify-self: end; }
+.site-footer .up-arrow { transform: rotate(-90deg); }
+.site-footer .carrier {
+  color: #8c9ea9;
+  font: 500 .8rem/1.5 var(--mono);
+  letter-spacing: .04em;
+}
+.site-footer .carrier a { color: var(--soft); display: inline-block; }
+.site-footer a:hover { color: white; }
+@media (max-width: 740px) {
+  .site-footer { grid-template-columns: 1fr 1fr; }
+  .site-footer .carrier { grid-column: 1 / -1; grid-row: 2; text-align: center; }
+}

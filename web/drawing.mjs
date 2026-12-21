@@ -34,6 +34,15 @@ export function glyphIcon(value) {
   return svg;
 }
 
+export function downloadDrawing(data, filename) {
+  const url = URL.createObjectURL(new Blob([data], { type: 'image/svg+xml' }));
+  const link = document.createElement('a');
+  link.download = filename;
+  link.href = url;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 export function describe(alphabet, value) {
   const char = alphabet.characters[value];
   const prefix = alphabet.prefixes.includes(char);
@@ -56,7 +65,7 @@ export function drawing(element, alphabet) {
   new ResizeObserver(() => resize()).observe(element);
   window.addEventListener('resize', () => resize());
 
-  function draw(sheet = { cells: [], starts: [] }, progress = null) {
+  function draw(sheet = { cells: [], starts: [] }, progress = null, landing = -1) {
     const points = progress?.to ? [...sheet.cells, progress.to] : sheet.cells;
     const xs = points.length ? points.map(point => point[0]) : [0];
     const ys = points.length ? points.map(point => point[1]) : [0];
@@ -83,7 +92,11 @@ export function drawing(element, alphabet) {
       if (progress.to) svg.append(rect(...progress.to, { class: 'next-cell' }));
       if (progress.current) svg.append(rect(...progress.current, { class: 'current-cell' }));
     }
-    for (const [x, y, value] of sheet.cells) svg.append(glyph(value, center(x), center(y)));
+    for (const [index, [x, y, value]] of sheet.cells.entries()) {
+      const mark = glyph(value, center(x), center(y));
+      if (index === landing) mark.classList.add('glyph-landing');
+      svg.append(mark);
+    }
     for (const [x, y] of sheet.starts) {
       svg.append(svgNode('circle', { cx: center(x), cy: center(y), r: alphabet.ring, class: 'start-ring' }));
     }
@@ -102,6 +115,7 @@ export function drawing(element, alphabet) {
       }));
     }
     element.replaceChildren(svg);
+    element.removeAttribute('aria-busy');
     let unit;
     resize = () => {
       const available = element.clientWidth;
@@ -133,5 +147,29 @@ export function drawing(element, alphabet) {
       }
     }
   }
-  return { draw };
+  function exportStep(title) {
+    const svg = element.querySelector('svg');
+    const copy = svg.cloneNode(true);
+    const defs = copy.querySelector('defs');
+    const references = new Set(Array.from(svg.querySelectorAll('use'), node => node.getAttribute('href')));
+    for (const id of [...references, '#step-arrow']) defs.append(document.querySelector(id).cloneNode(true));
+    copy.setAttribute('color', getComputedStyle(element).color);
+    const [x, y, width, height] = svg.getAttribute('viewBox').split(' ');
+    defs.after(svgNode('rect', { x, y, width, height, fill: getComputedStyle(element).backgroundColor }));
+    const label = svgNode('title');
+    label.textContent = title;
+    copy.prepend(label);
+
+    // Copy the visible overlay paint so the step is portable outside the page.
+    const overlays = copy.querySelectorAll('[class]');
+    svg.querySelectorAll('[class]').forEach((original, index) => {
+      const paint = getComputedStyle(original);
+      for (const property of ['fill', 'stroke', 'stroke-width', 'stroke-dasharray']) {
+        overlays[index].setAttribute(property, paint.getPropertyValue(property));
+      }
+      overlays[index].removeAttribute('class');
+    });
+    return new XMLSerializer().serializeToString(copy);
+  }
+  return { draw, exportStep };
 }

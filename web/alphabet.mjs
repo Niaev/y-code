@@ -17,7 +17,19 @@ export function setupAlphabet(alphabet) {
   const body = document.querySelector('#alphabet-chart tbody');
   const dialog = get('glyph-dialog');
   const marks = [...alphabet.tip_bits, alphabet.junction];
+  const preview = get('glyph-preview');
+  const targets = get('dot-targets');
+  const edit = get('experiment-toggle');
   const toggles = [...dialog.querySelectorAll('input[type="checkbox"]')];
+  const dotButtons = alphabet.dots.map(([bit], index) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'dot-target';
+    button.setAttribute('aria-label', `Toggle ${dotNames[index]} on glyph`);
+    button.addEventListener('click', () => changeDot(bit));
+    targets.append(button);
+    return button;
+  });
   const entries = [];
   let selected = 0;
   let value = 0;
@@ -27,18 +39,39 @@ export function setupAlphabet(alphabet) {
     const direction = value & alphabet.rotation;
     const active = marks.flatMap((bit, index) => value & bit ? [dotNames[index]] : []);
     const icon = glyphIcon(value);
-    get('glyph-preview').replaceChildren(icon);
+    get('glyph-shape').replaceChildren(icon);
+    flash(get('glyph-shape'));
     flash(get('glyph-properties'));
     get('glyph-character').textContent = reading.prefix ? `${reading.display} ${reading.name} prefix` : reading.name;
     get('glyph-direction').textContent = `${arrows[direction]} ${directions[direction]}`;
     get('glyph-dots').textContent = active.join(', ') || 'None';
     get('glyph-value').textContent = `${value} · ${value.toString(2).padStart(7, '0')}`;
     toggles.forEach((toggle, index) => { toggle.checked = Boolean(value & marks[index]); });
+    const angle = direction * Math.PI / 4;
+    alphabet.dots.forEach(([bit, x, y, radius], index) => {
+      const button = dotButtons[index];
+      button.style.left = `${50 + (x * Math.cos(angle) - y * Math.sin(angle)) * 2.5}%`;
+      button.style.top = `${50 + (x * Math.sin(angle) + y * Math.cos(angle)) * 2.5}%`;
+      button.style.setProperty('--dot-diameter', `${radius * .3}rem`);
+      button.setAttribute('aria-pressed', String(Boolean(value & bit)));
+    });
+  }
+
+  function changeDot(bit) {
+    value ^= bit;
+    update();
+  }
+
+  function allowEditing(enabled) {
+    edit.setAttribute('aria-checked', String(enabled));
+    get('experiment').hidden = !enabled;
+    targets.hidden = !enabled;
+    preview.classList.toggle('editing', enabled);
   }
 
   function open(target) {
     selected = value = target;
-    get('experiment').open = false;
+    allowEditing(false);
     update();
     dialog.showModal();
   }
@@ -105,15 +138,17 @@ export function setupAlphabet(alphabet) {
   }
 
   get('glyph-search').addEventListener('input', search);
+  edit.addEventListener('click', () => allowEditing(edit.getAttribute('aria-checked') !== 'true'));
   get('rotate-left').addEventListener('click', () => rotate(-1));
   get('rotate-right').addEventListener('click', () => rotate(1));
   get('restore-glyph').addEventListener('click', () => {
     value = selected;
     update();
   });
-  toggles.forEach((toggle, index) => toggle.addEventListener('change', () => {
-    value ^= marks[index];
-    update();
-  }));
+  toggles.forEach((toggle, index) => toggle.addEventListener('change', () => changeDot(marks[index])));
   search();
+  const table = get('alphabet-chart');
+  const scroller = table.closest('.chart-scroll');
+  scroller.parentElement.querySelector('.glyph-loader').remove();
+  scroller.hidden = false;
 }

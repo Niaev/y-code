@@ -4,7 +4,7 @@ import json
 from random import Random
 
 from utils.alphabet import ALPHABET, A, B, C, D, DIRECTIONS, OPTIONAL_DOT_VALUES, PREFIXES, ROTATION
-from utils.handle_images import CELL, RING, _symbol, parse_svg, render_svg
+from utils.handle_images import CELL, DOTS, RING, _symbol, parse_svg, render_svg
 from utils.handle_matrix import Sheet, find_starts, place_glyphs, trace_glyphs
 from utils.handle_text import decode_text, encode_text
 
@@ -27,7 +27,7 @@ def _alphabet() -> dict:
     return {
         'characters': ALPHABET, 'directions': DIRECTIONS, 'prefixes': PREFIXES,
         'optional': sorted(OPTIONAL_DOT_VALUES), 'junction': D, 'rotation': ROTATION,
-        'tip_bits': (A, B, C), 'cell': CELL, 'ring': RING,
+        'tip_bits': (A, B, C), 'dots': DOTS, 'cell': CELL, 'ring': RING,
         'symbols': [_symbol(value) for value in range(len(ALPHABET))],
     }
 
@@ -42,8 +42,15 @@ def _write(data: dict) -> dict:
 
     glyphs = encode_text(data['text'], space_mode=data['mode'], optional_dots=data['dots'],
                          choose_space=choose_space, rng=Random(data['seed']))
-    return {'sheet': _sheet_data(place_glyphs(glyphs)),
-            'spaces': sum(value < len(DIRECTIONS) for value in glyphs)}
+    result = {'sheet': _sheet_data(place_glyphs(glyphs)),
+              'spaces': sum(value < len(DIRECTIONS) for value in glyphs)}
+    if (prefix := data.get('prefix')) is not None:
+        try:
+            result['landing'] = len(encode_text(prefix)) - 1
+        except ValueError:
+            # The cursor can sit inside a silent movement escape.
+            pass
+    return result
 
 
 def _read_svg(svg: str) -> dict:
@@ -64,6 +71,7 @@ def _trace(data: dict) -> dict:
     sheet = _sheet(data)
     visits, end = trace_glyphs(sheet)
     return {'steps': [[*point, value] for point, value in visits], 'end': end,
+            'text': decode_text(value for _, value in visits),
             'unread': len(sheet.cells) - len(visits)}
 
 

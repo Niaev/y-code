@@ -39,7 +39,12 @@ class WebTests(unittest.TestCase):
         self.assertEqual(sheet, {'cells': [[0, 0, 8], [0, 1, 12], [0, -1, 16]], 'starts': [[0, 0]]})
         self.assertEqual(request('trace', sheet=sheet),
                          {'steps': [[0, 0, 8], [0, 1, 12], [0, -1, 16]], 'end': [0, 2],
-                          'unread': 0})
+                          'text': 'aei', 'unread': 0})
+
+    def test_inserted_character_maps_to_its_glyph_after_a_silent_move(self):
+        result = request('write', text='a{ne}ção', prefix='a{ne}ç', mode='e', dots='never', seed=0)
+        self.assertEqual(result['landing'], 3)
+        self.assertEqual(result['sheet']['cells'][3][2], 10)
 
     def test_text_so_far_leaves_an_accent_pending(self):
         self.assertEqual(request('text', values=[53], finish=False), '')

@@ -75,7 +75,6 @@ def assemble_pages(root: Path, site: Path) -> None:
         shutil.copyfile(root / source, manual / source)
     for key in ('docs', *DOCUMENTS):
         page = _route(_without_page_content(home, docs), 'docs', key if key != 'docs' else '')
-        page = page.replace('<p id="startup" role="status">Loading Y Code…</p>', '')
         page = page.replace(MODULE_TAG, f'{MARKED_TAG}\n  {MODULE_TAG}')
         (site / f'{key}.html').write_text(page, encoding='utf-8')
 

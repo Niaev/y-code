@@ -40,12 +40,15 @@ function connectWorker() {
   };
 }
 
-function setupWorkshop(alphabet, request) {
+function setupWorkshop() {
   const tabs = ['write', 'read'];
-  const reader = setupReader(alphabet, request, () => writer.current());
-  const writer = setupWriter(alphabet, request, sheet => {
-    if (location.hash === '#read' && !reader.hasSheet() && sheet.cells.length) reader.fromWriter();
-  });
+  let reader;
+  let writer;
+  let settled = false;
+
+  function showReading() {
+    if (settled && location.hash === '#read' && !reader.hasSheet()) reader.fromWriter();
+  }
 
   function showTab() {
     const selected = location.hash === '#read' ? 'read' : 'write';
@@ -55,7 +58,7 @@ function setupWorkshop(alphabet, request) {
       button.setAttribute('aria-selected', String(tab === selected));
       button.tabIndex = tab === selected ? 0 : -1;
     }
-    if (selected === 'read' && !reader.hasSheet() && writer.current()?.cells.length) reader.fromWriter();
+    showReading();
   }
 
   function selectTab(tab) {
@@ -81,7 +84,14 @@ function setupWorkshop(alphabet, request) {
   }
   window.addEventListener('hashchange', showTab);
   showTab();
-  rotateTip(alphabet.directions, directions);
+  return (alphabet, request) => {
+    reader = setupReader(alphabet, request, () => writer.current());
+    writer = setupWriter(alphabet, request, () => {
+      settled = true;
+      showReading();
+    });
+    rotateTip(alphabet.directions, directions);
+  };
 }
 
 function showOfflineView() {
@@ -98,6 +108,7 @@ function showOfflineView() {
 
 setupChrome();
 setupHologram(get('enter-hologram'));
+const initializeWorkshop = get('tab-write') ? setupWorkshop() : null;
 if (root.dataset.page === 'offline') {
   showOfflineView();
   window.addEventListener('hashchange', showOfflineView);
@@ -116,10 +127,14 @@ if (root.dataset.page === 'docs') {
     installGlyphs(alphabet);
     startup.hidden = true;
     if (get('alphabet-chart')) setupAlphabet(alphabet);
-    if (get('tab-write')) setupWorkshop(alphabet, request);
+    initializeWorkshop?.(alphabet, request);
     if (root.dataset.page === 'embed') setupWriter(alphabet, request);
   } catch (error) {
     startup.textContent = error.message;
-    startup.classList.add('error');
+    startup.hidden = false;
+    for (const loader of document.querySelectorAll('.glyph-loader')) {
+      loader.parentElement.removeAttribute('aria-busy');
+      loader.remove();
+    }
   }
 }

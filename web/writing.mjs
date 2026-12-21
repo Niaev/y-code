@@ -1,5 +1,5 @@
 import { flash } from './chrome.mjs';
-import { arrows, directions, drawing } from './drawing.mjs';
+import { arrows, directions, downloadDrawing, drawing } from './drawing.mjs';
 
 export function setupWriter(alphabet, request, ready) {
   const get = id => document.getElementById(id);
@@ -53,7 +53,7 @@ export function setupWriter(alphabet, request, ready) {
     if (readButton) readButton.disabled = !enabled;
   }
 
-  function render(delay = 0) {
+  function render(delay = 0, inserted = false) {
     const version = ++sequence;
     setActions(false);
     sheet = null;
@@ -63,14 +63,17 @@ export function setupWriter(alphabet, request, ready) {
       try {
         const result = await request('write', {
           text: input.value, mode: mode?.value ?? 'e', dots: dots?.value ?? 'never', seed, spaces,
+          prefix: inserted && input.selectionStart < input.value.length
+            ? input.value.slice(0, input.selectionStart) : null,
         });
         if (version !== sequence) return;
         sheet = result.sheet;
         const count = sheet.cells.length;
         get('glyph-count').textContent = `${count} ${count === 1 ? 'glyph' : 'glyphs'}`;
         get('write-error').textContent = '';
-        grid.draw(sheet);
-        flash(get('write-sheet').firstElementChild);
+        const landing = inserted ? result.landing ?? count - 1 : -1;
+        grid.draw(sheet, null, landing);
+        flash(get('write-sheet').closest('.sheet-panel') ?? get('write-sheet'));
         flash(get('glyph-count'));
         manualSpaces(result.spaces);
         setActions(count > 0);
@@ -81,13 +84,13 @@ export function setupWriter(alphabet, request, ready) {
         get('write-error').textContent = error.message;
         get('glyph-count').textContent = '';
         grid.draw();
+        ready?.(null);
       }
     }, delay);
   }
 
-  grid.draw();
   form.addEventListener('submit', event => event.preventDefault());
-  input.addEventListener('input', () => render(100));
+  input.addEventListener('input', event => render(100, !event.inputType?.startsWith('delete')));
   mode?.addEventListener('change', () => render());
   dots?.addEventListener('change', () => {
     seed = Math.floor(Math.random() * 2 ** 32);
@@ -101,12 +104,7 @@ export function setupWriter(alphabet, request, ready) {
     if (!sheet) return;
     try {
       const svg = await request('svg', { sheet });
-      const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
-      const link = document.createElement('a');
-      link.download = 'y-code.svg';
-      link.href = url;
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      downloadDrawing(svg, 'y-code.svg');
     } catch (error) {
       get('write-error').textContent = error.message;
     }

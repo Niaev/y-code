@@ -1,5 +1,5 @@
 import { flash } from './chrome.mjs';
-import { arrows, describe, directions, drawing } from './drawing.mjs';
+import { arrows, describe, directions, downloadDrawing, drawing } from './drawing.mjs';
 
 const point = step => step?.slice(0, 2) ?? null;
 
@@ -10,6 +10,8 @@ export function setupReader(alphabet, request, written) {
   const fileInput = get('sheet-file');
   const startChoice = get('start-choice');
   const errorLine = get('read-error');
+  const fullText = get('read-complete');
+  const save = get('download-step');
   let sheet = null;
   let trace = null;
   let step = 0;
@@ -44,6 +46,7 @@ export function setupReader(alphabet, request, written) {
       }
     }
     grid.draw(sheet ?? undefined, progress);
+    save.disabled = !trace?.steps.length;
   }
 
   async function showStep(index) {
@@ -59,7 +62,10 @@ export function setupReader(alphabet, request, written) {
       const text = await request('text', {
         values: trace.steps.slice(0, step).map(entry => entry[2]), finish: step === trace.steps.length,
       });
-      if (id === textRequest) output.textContent = text;
+      if (id === textRequest) {
+        output.textContent = text;
+        flash(output);
+      }
     } catch (error) {
       if (id === textRequest) errorLine.textContent = error.message;
     }
@@ -70,6 +76,7 @@ export function setupReader(alphabet, request, written) {
     ++textRequest;
     trace = null;
     step = 0;
+    fullText.value = '';
     get('decoded-text').textContent = '';
     errorLine.textContent = '';
     controls.hidden = true;
@@ -80,6 +87,7 @@ export function setupReader(alphabet, request, written) {
       const result = await request('trace', { sheet });
       if (version !== reading) return;
       trace = result;
+      fullText.value = result.text;
       controls.hidden = !trace.steps.length;
       if (trace.unread) {
         errorLine.textContent = `The path stops with ${trace.unread} unread ${trace.unread === 1 ? 'glyph' : 'glyphs'}.`;
@@ -106,7 +114,10 @@ export function setupReader(alphabet, request, written) {
   function fromWriter() {
     const current = written();
     if (current?.cells.length) setSheet(current, 'Sheet from the writer');
-    else errorLine.textContent = 'Write a message first, or open a Y Code SVG.';
+    else {
+      if (!sheet) update();
+      errorLine.textContent = 'Write a message first, or open a Y Code SVG.';
+    }
   }
 
   fileInput.addEventListener('change', async () => {
@@ -129,11 +140,14 @@ export function setupReader(alphabet, request, written) {
     startChoice.value === '' ? [] : [candidates[Number(startChoice.value)]],
   ));
   get('open-sheet').addEventListener('click', () => fileInput.click());
+  get('open-sheet').disabled = false;
   get('read-editor').addEventListener('click', fromWriter);
   get('step-back').addEventListener('click', () => showStep(step - 1));
   get('step-forward').addEventListener('click', () => showStep(step + 1));
   get('step-reset').addEventListener('click', () => showStep(0));
-  update();
+  save.addEventListener('click', () => {
+    downloadDrawing(grid.exportStep(`Y Code reading step ${step}`), `y-code-step-${step}.svg`);
+  });
 
   return { fromWriter, hasSheet: () => Boolean(sheet) };
 }

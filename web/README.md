@@ -6,6 +6,13 @@ The alphabet and [project documentation](../README.md) have their own pages.
 The compact writer at `/embed/` uses the same editor as the workshop.
 VHS starts off and the browser remembers your choice.
 
+The reader shows the full decoded text alongside the interactive steps.
+Its **Save SVG** button exports the current visualization, including
+the highlighted cells and movement arrow. Use **Save SVG** in the
+writer for a native Y Code sheet you can open in the reader or CLI.
+In the alphabet, turn on **Try changing it** to edit dots directly on the
+glyph or with the checkboxes. Use the rotation buttons to turn the glyph.
+
 ## How do I launch or install it?
 
 Run `python3 index.py web` from the repository directory. It serves the app

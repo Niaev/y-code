@@ -12,13 +12,13 @@
 </head>
 <body class="embed">
   <main>
-    <p id="startup" role="status">Loading Y Code…</p>
+    <p id="startup" class="error" role="alert" hidden></p>
     <form class="editor" id="writer">
       <label for="message">Your message</label>
       <textarea id="message" name="message" rows="2" maxlength="4096" spellcheck="false">aei</textarea>
       <p class="error" id="write-error" role="status"></p>
     </form>
-    <div class="drawing" id="write-sheet" tabindex="0" aria-label="Scrollable Y Code sheet"></div>
+    <div class="drawing" id="write-sheet" tabindex="0" aria-label="Scrollable Y Code sheet" aria-busy="true"><div class="glyph-loader" role="status"><span class="sr-only">Loading Y Code…</span></div></div>
     <div class="embed-footer">
       <span class="hint" id="glyph-count"></span>
       <a href="../alphabet.html" target="_blank" rel="noopener">Explore Y Code →</a>

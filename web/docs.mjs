@@ -9,6 +9,7 @@ export async function showDocument(name, anchor = '') {
   const article = document.getElementById('doc-article');
   if (!article) return;
   const offline = document.getElementById('offline-docs');
+  if (!name || name === 'docs') name = 'specification';
   const file = documents[name];
   const revision = (article.dataset.revision ?? '') + '!';
   article.dataset.revision = revision;
@@ -65,6 +66,14 @@ export async function showDocument(name, anchor = '') {
       scroller.className = 'doc-table';
       table.before(scroller);
       scroller.append(table);
+    }
+    const alphabetImage = content.querySelector('img[alt^="All 128 glyphs"]');
+    if (name === 'specification' && alphabetImage) {
+      const link = document.createElement('a');
+      link.className = 'button alphabet-doc-link';
+      link.href = offline ? '#alphabet' : './alphabet.html';
+      link.textContent = 'Interact with the alphabet →';
+      alphabetImage.closest('p').before(link);
     }
     article.replaceChildren(content);
     const destination = anchor || (!offline ? location.hash.slice(1) : '');
