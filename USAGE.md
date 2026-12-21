@@ -2,6 +2,7 @@
 
 * [What do I need?](#what-do-i-need)
 * [Which command do I need?](#which-command-do-i-need)
+* [How does the workshop compare to the CLI?](#how-does-the-workshop-compare-to-the-cli)
 * [Which formats can I use?](#which-formats-can-i-use)
 * [How do I write a message?](#how-do-i-write-a-message)
 * [How do I choose spaces and dots?](#how-do-i-choose-spaces-and-dots)
@@ -61,6 +62,41 @@ printf 'a{ne}b' | python3 index.py encode | python3 index.py decode -
 Progress and errors go to standard error. At a terminal, text, decimal
 glyphs and written bits get a final newline if needed. Files, pipes and
 raw bytes stay exact.
+
+From a source checkout, run `python3 index.py web --setup` once while
+online. Then use `python3 index.py web` to open the writer, alphabet
+explorer and step-by-step reader offline. See the [web app guide](web/README.md)
+for the ZIP and standalone HTML downloads.
+
+## How does the workshop compare to the CLI?
+
+The workshop is for interactive text and native SVG sheets. The CLI
+offers the full set of encoding, decoding, and conversion options.
+
+| Task | Workshop | Additional CLI options |
+| --- | --- | --- |
+| Write | Type or paste text with strict validation. Choose any space mode or optional-dot policy. Save Standard SVG with an optional starting circle, or save a website preview. | Read text from files or standard input, encode raw bytes with `--from binary`, skip unsupported characters with `--errors ignore`, and export `glyphs`, `bits`, `yc`, or `png`. Use `--cell-size` to set SVG or PNG size and `--remove-circle` to export unmarked SVG or PNG. |
+| Read | Open a native SVG or read the writer's sheet. View the decoded text and follow the path one glyph at a time. | Read `glyphs`, `bits`, and `yc` as well as SVG. Choose text or binary output and send it to a file or standard output. |
+| Convert | Save a sheet from the writer or save an illustrated reading step. | Use `convert` to change between encoded formats while preserving every glyph. |
+
+The writer's default **Standard SVG** can be reopened in the workshop
+or CLI. It includes the starting circle by default. Select **Hide
+starting circle** to save an unmarked sheet. **Website preview** saves
+the blue glyphs and grid as artwork.
+The reader's **Save SVG** also saves artwork, with the highlights and
+arrow for the current step. Use Standard SVG when you need a readable
+sheet.
+
+When you open an unmarked native SVG, the workshop checks every
+occupied cell as a possible start. It uses a unique start automatically,
+asks you to choose among multiple valid starts, and reports when no
+start works. Try the [unmarked `aei` example](#can-i-hide-the-circle).
+It has two complete readings. The CLI's `--find-start` reports both
+coordinates and requires a unique start before writing decoded output.
+
+The writer accepts up to 4,096 UTF-16 code units. The workshop displays
+up to 1,500 glyphs. Native SVG uploads can be up to 1 MiB, with a span
+of up to 1,500 cells in each direction.
 
 ## Which formats can I use?
 

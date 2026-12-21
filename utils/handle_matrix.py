@@ -56,29 +56,25 @@ def check_point(point: Point) -> Point:
     return point
 
 
-def _follow(cells: Mapping[Point, int], point: Point) -> tuple[Point, bytearray]:
+def _follow(cells: Mapping[Point, int], point: Point,
+            positions: list[Point] | None = None) -> tuple[Point, bytearray]:
     visited = set()
     jumps = {}
     result = bytearray()
     while point in cells:
         value = check_glyph(cells[point])
         result.append(value)
+        if positions is not None:
+            positions.append(point)
         visited.add(point)
         point = _next_cell(point, value, visited, jumps)
     return point, result
 
 
-def read_glyphs(sheet: Sheet) -> bytes:
-    """Recover reading order from the start circle and the occupied cells.
-
-    Arguments:
-        sheet: A possibly translated or unordered drawing.
-    Returns:
-        Exact glyphs, including spaces, optional dots and silent moves.
-    """
+def _start(sheet: Sheet) -> Point | None:
     cells, starts = sheet
     if not cells and not starts:
-        return b''
+        return None
     if len(starts) != 1:
         raise ValueError('Expected exactly one starting circle.')
     point = check_point(starts[0])
@@ -86,11 +82,28 @@ def read_glyphs(sheet: Sheet) -> bytes:
         raise ValueError('The starting circle is on a blank cell.')
     for cell in cells:
         check_point(cell)
+    return point
 
-    end, result = _follow(cells, point)
-    if len(result) != len(cells):
-        raise ValueError(f'The path ended at {end} with {len(cells) - len(result)} unread glyphs.')
+
+def read_glyphs(sheet: Sheet) -> bytes:
+    """Recover exact glyphs in reading order from the circle and occupied cells."""
+    point = _start(sheet)
+    if point is None:
+        return b''
+    end, result = _follow(sheet.cells, point)
+    if len(result) != len(sheet.cells):
+        raise ValueError(f'The path ended at {end} with {len(sheet.cells) - len(result)} unread glyphs.')
     return bytes(result)
+
+
+def trace_glyphs(sheet: Sheet) -> tuple[list[tuple[Point, int]], Point | None]:
+    """Return each visited glyph and the blank cell where reading stops."""
+    point = _start(sheet)
+    if point is None:
+        return [], None
+    positions: list[Point] = []
+    end, glyphs = _follow(sheet.cells, point, positions)
+    return list(zip(positions, glyphs)), end
 
 
 def find_starts(sheet: Sheet) -> Iterator[tuple[Point, bytes]]:
