@@ -4,9 +4,11 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from utils.handle_images import parse_svg, render_svg
 from utils.handle_matrix import Sheet
+from utils.web_app import launch
 from utils.web_bridge import dispatch
 from utils.web_pages import assemble_pages
 
@@ -16,6 +18,17 @@ def request(action, **data):
 
 
 class WebTests(unittest.TestCase):
+    def test_source_launch_requires_explicit_runtime_setup(self):
+        with (
+            tempfile.TemporaryDirectory() as directory,
+            patch.dict('os.environ', {'XDG_CACHE_HOME': directory}),
+            patch('utils.web_app.WEB', Path(directory) / 'web'),
+            patch('utils.web_app.urlopen') as download,
+        ):
+            with self.assertRaisesRegex(ValueError, r'python3 index\.py web --setup'):
+                launch(0, False, 'write')
+            download.assert_not_called()
+
     def test_web_build_routes_keep_shared_navigation_and_original_docs(self):
         root = Path(__file__).resolve().parents[1]
         with tempfile.TemporaryDirectory() as directory:

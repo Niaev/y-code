@@ -34,13 +34,15 @@ def _check_archive(path: Path) -> None:
         raise ValueError(f'Pyodide {VERSION} archive checksum does not match.')
 
 
-def _runtime_archive() -> Path:
+def _runtime_archive(*, allow_download: bool = False) -> Path:
     cache_root = environ.get('XDG_CACHE_HOME') or environ.get('LOCALAPPDATA') or Path.home() / '.cache'
     cache = Path(cache_root) / 'y-code'
-    cache.mkdir(parents=True, exist_ok=True)
     archive = cache / ARCHIVE_NAME
     if not archive.is_file():
-        print(f'[+] Downloading Pyodide {VERSION} for the first launch.', file=sys.stderr)
+        if not allow_download:
+            raise ValueError('Run python3 index.py web --setup while online to prepare the offline runtime.')
+        cache.mkdir(parents=True, exist_ok=True)
+        print(f'[+] Downloading Pyodide {VERSION}.', file=sys.stderr)
         # A cancelled or concurrent download must not leave an incomplete cache entry.
         with tempfile.TemporaryDirectory(dir=cache) as scratch:
             pending = Path(scratch) / ARCHIVE_NAME
@@ -49,6 +51,17 @@ def _runtime_archive() -> Path:
             _check_archive(pending)
             pending.replace(archive)
     return archive
+
+
+def _has_bundled_runtime() -> bool:
+    return (WEB / 'runtime' / 'y-code-python.zip').is_file()
+
+
+def prepare_runtime() -> None:
+    """Make the browser runtime available for future offline launches."""
+    if not _has_bundled_runtime():
+        _check_archive(_runtime_archive(allow_download=True))
+    print('[+] Offline runtime ready. Run python3 index.py web to launch Y Code.', file=sys.stderr)
 
 
 def _add_runtime(destination: Path, archive: Path) -> None:
@@ -67,12 +80,13 @@ def _offline_download(site: Path) -> None:
     with ZipFile(site / DOWNLOAD_NAME, 'w', ZIP_DEFLATED) as bundle:
         instructions = (
             'Y Code for Windows, macOS and Linux\n\n'
-            'Extract this entire archive and open web/offline/index.html in your browser.\n'
-            'To launch with Python 3.10 or newer, open a terminal here and run:\n\n'
+            'Extract this entire archive. With Python 3.10 or newer, open a terminal '
+            'in the extracted y-code folder and run:\n\n'
             '    python3 index.py web\n\n'
             'On Windows you can also use: py -3 index.py web\n'
             'Keep the terminal open while using the app. Press Ctrl+C to stop it.\n'
             'The archive includes the browser runtime and works without internet access.\n'
+            'You can also open web/offline/index.html directly in your browser.\n'
         )
         bundle.writestr('y-code/START-HERE.txt', instructions)
         bundle.write(ROOT / 'index.py', 'y-code/index.py')
@@ -89,7 +103,7 @@ def build_site(destination: Path, archive: Path | None = None, *, download: bool
         raise ValueError('Choose a new or empty directory for the web build.')
     if destination.resolve().is_relative_to(WEB.resolve()):
         raise ValueError('Choose a build directory outside the web source directory.')
-    archive = archive or _runtime_archive()
+    archive = archive or _runtime_archive(allow_download=True)
     _check_archive(archive)
     shutil.copytree(WEB, destination, dirs_exist_ok=True, ignore=shutil.ignore_patterns('templates'))
     if not (destination / 'runtime').exists():
@@ -158,13 +172,14 @@ def _serve(site: Path, port: int, open_browser: bool, view: str) -> None:
 
 
 def launch(port: int, open_browser: bool, view: str) -> None:
-    """Open the packaged website locally, preparing the runtime if needed."""
+    """Open the website locally with the bundled or previously prepared runtime."""
     if not 0 <= port <= 65535:
         raise ValueError('Choose a port between 0 and 65535.')
-    if (WEB / 'runtime' / 'y-code-python.zip').is_file():
+    if _has_bundled_runtime():
         _serve(WEB, port, open_browser, view)
     else:
+        archive = _runtime_archive()
         with tempfile.TemporaryDirectory(prefix='y-code-web-') as scratch:
             site = Path(scratch)
-            build_site(site, download=False)
+            build_site(site, archive, download=False)
             _serve(site, port, open_browser, view)
