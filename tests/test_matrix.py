@@ -1,8 +1,11 @@
 import unittest
+from itertools import product
 from random import Random
 
 from utils.handle_matrix import Sheet, find_starts, place_glyphs, read_glyphs
 from utils.handle_text import encode_text
+
+STEPS = ((0, 1), (-1, 1), (-1, 0), (-1, -1), (0, -1), (1, -1), (1, 0), (1, 1))
 
 
 class MatrixTests(unittest.TestCase):
@@ -29,6 +32,27 @@ class MatrixTests(unittest.TestCase):
             with self.subTest(sheet=sheet), self.assertRaises(ValueError):
                 list(find_starts(sheet))
 
+    def test_find_starts_on_every_two_by_two_layout(self) -> None:
+        points = ((-1, -1), (0, -1), (-1, 0), (0, 0))
+        for values in product((None, *range(8)), repeat=4):
+            cells = {point: value for point, value in zip(points, values) if value is not None}
+            expected = []
+            for start in cells:
+                remaining = cells.copy()
+                result = []
+                point = start
+                # A straight line through the grid contains at most two cells.
+                # On reaching a read cell, the next step would leave the grid.
+                while point in remaining:
+                    value = remaining.pop(point)
+                    result.append(value)
+                    dx, dy = STEPS[value]
+                    point = (point[0] + dx, point[1] + dy)
+                if not remaining:
+                    expected.append((start, bytes(result)))
+            actual = list(find_starts(Sheet(dict(reversed(cells.items())), ())))
+            self.assertEqual(actual, expected, f'Cells {cells}')
+
     def test_vectors(self) -> None:
         for text, values, points in (
             ('abc', [8, 9, 10], [(0, 0), (0, 1), (-1, 2)]),
@@ -48,7 +72,10 @@ class MatrixTests(unittest.TestCase):
         self.assertEqual(place_glyphs([]), Sheet({}, ()))
         self.assertEqual(read_glyphs(Sheet({}, ())), b'')
         for value in (0, 64):
-            self.assertEqual(place_glyphs([value]), Sheet({(0, 0): value}, ((0, 0),)))
+            with self.subTest(value=value):
+                expected = Sheet({(0, 0): value}, ((0, 0),))
+                self.assertEqual(place_glyphs([value]), expected)
+                self.assertEqual(read_glyphs(expected), bytes([value]))
 
     def test_malformed(self) -> None:
         start = ((0, 0),)
@@ -73,13 +100,12 @@ class MatrixTests(unittest.TestCase):
         self.assertEqual(read_glyphs(diagonal), bytes([15] * 1000))
 
     def test_dense_path_against_single_steps(self) -> None:
-        steps = [(0, 1), (-1, 1), (-1, 0), (-1, -1), (0, -1), (1, -1), (1, 0), (1, 1)]
         values = bytes(Random(7).choices(range(128), k=5000))
         cells = {}
         x = y = 0
         for value in values:
             cells[x, y] = value
-            dx, dy = steps[value % 8]
+            dx, dy = STEPS[value % 8]
             while (x, y) in cells:
                 x, y = x + dx, y + dy
         self.assertEqual(place_glyphs(values).cells, cells)

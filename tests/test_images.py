@@ -1,7 +1,9 @@
+import sys
 import unittest
 from importlib.util import find_spec
 from io import BytesIO
 from pathlib import Path
+from unittest.mock import patch
 from xml.etree import ElementTree as ET
 
 from utils.handle_images import parse_svg, render_png, render_svg
@@ -64,16 +66,28 @@ class ImageTests(unittest.TestCase):
 
     def test_bad_svg(self) -> None:
         data = render_svg(place_glyphs([8, 8]))
-        for bad in (
-            b'', b'<svg/>', data[:-12], data.replace(b'rotate(0)', b'rotate(45)'),
-            data.replace(b'#g8', b'#g0'), data.replace(b'y="66"', b'y="22"'),
-            data.replace(b'x="22"', b'x="21"'), data.replace(b'cy="22"', b'cy="110"'),
-            data.replace(b'<use ', b'<use transform="translate(44 0)" '),
-            data.replace(b'r="19"', b'r="0"'),
-            b'<!DOCTYPE svg>' + data,
+        for problem, bad, error in (
+            ('empty', b'', 'Invalid SVG'),
+            ('foreign', b'<svg/>', 'Expected a Y Code SVG'),
+            ('malformed XML', data[:-12], 'Invalid SVG'),
+            ('wrong rotation', data.replace(b'rotate(0)', b'rotate(45)'), 'Invalid SVG glyph definition'),
+            ('wrong dot', data.replace(b'cx="-8"', b'cx="8"'), 'Invalid SVG glyph definition'),
+            ('undefined glyph', data.replace(b'#g8', b'#g0'), 'Undefined or overlapping'),
+            ('shared cell', data.replace(b'y="66"', b'y="22"'), 'Undefined or overlapping'),
+            ('off grid', data.replace(b'x="22"', b'x="21"'), 'Misaligned cell'),
+            ('transformed placement', data.replace(b'<use ', b'<use transform="translate(44 0)" '),
+             'Expected a plain Y Code placement'),
+            ('wrong ring size', data.replace(b'r="19"', b'r="0"'), 'Invalid starting circle'),
+            ('doctype', b'<!DOCTYPE svg>' + data, 'Expected an unmodified Y Code SVG'),
         ):
-            with self.subTest(data=bad), self.assertRaises(ValueError):
-                read_glyphs(parse_svg(bad))
+            with self.subTest(problem=problem), self.assertRaisesRegex(ValueError, error):
+                parse_svg(bad)
+        blank_start = parse_svg(data.replace(b'cy="22"', b'cy="110"'))
+        self.assertEqual(blank_start.starts, ((0, 2),))
+        with self.assertRaisesRegex(ValueError, 'on a blank cell'):
+            read_glyphs(blank_start)
+
+    def test_render_rejects_invalid_sheet(self) -> None:
         with self.assertRaises(ValueError):
             render_svg(Sheet({(0, 0): 0}, ()))
         with self.assertRaises(ValueError):
@@ -92,10 +106,18 @@ class ImageTests(unittest.TestCase):
                         self.assertRaisesRegex(ValueError, 'Invalid cell coordinates'):
                     render(bad_sheet)
 
-    def test_png_limits_before_allocation(self) -> None:
-        for value, length, size in ((15, 1000, 44), (8, 2000, 44), (8, 1, 513), (8, 1, 0)):
-            with self.assertRaisesRegex(ValueError, 'PNG|Cell size'):
-                render_png(place_glyphs([value] * length), size)
+    def test_png_limits_before_loading_pillow(self) -> None:
+        # Suppressing Pillow keeps these cases safe even if a limit stops working.
+        with patch.dict(sys.modules, {'PIL': None}):
+            for cells, size, error in (
+                ({(0, 0): 8}, 7, 'between 8 and 512'),
+                ({(0, 0): 8}, 513, 'between 8 and 512'),
+                ({(0, 0): 8, (0, 1489): 8}, 44, 'canvas too large'),
+                ({(0, 0): 8, (1489, 0): 8}, 44, 'canvas too large'),
+                ({(0, 0): 8, (999, 999): 8}, 44, 'canvas too large'),
+            ):
+                with self.subTest(cells=cells, size=size), self.assertRaisesRegex(ValueError, error):
+                    render_png(Sheet(cells, ((0, 0),)), size)
 
     @unittest.skipUnless(find_spec('PIL'), 'PNG export needs Pillow')
     def test_png(self) -> None:
@@ -113,6 +135,27 @@ class ImageTests(unittest.TestCase):
             tiles.add(tile.tobytes())
             self.assertEqual(tile.getpixel((16, 2)) < 128, (x, y) == (0, 0))
         self.assertEqual(len(tiles), 128)
+
+    @unittest.skipUnless(find_spec('PIL'), 'PNG export needs Pillow')
+    def test_png_placement_rotation_and_branch_dot(self) -> None:
+        from PIL import Image
+
+        sheet = Sheet({(2, -2): 7, (0, -1): 8, (1, -1): 0}, ((0, -1),))
+        image = Image.open(BytesIO(render_png(sheet, 88, remove_circle=True)))
+        self.assertEqual(image.size, (264, 176))
+        self.assertEqual(image.crop((0, 0, 176, 88)).getextrema(), (255, 255))
+
+        rotated = image.crop((176, 0, 264, 88))
+        # A southeast stem reaches down and right. The reflected tip stays white.
+        self.assertLess(rotated.getpixel((61, 61)), 64)
+        self.assertGreater(rotated.getpixel((26, 61)), 240)
+
+        dotted = image.crop((0, 88, 88, 176))
+        plain = image.crop((88, 88, 176, 176))
+        self.assertLess(dotted.getpixel((23, 28)), 64)
+        self.assertGreater(plain.getpixel((23, 28)), 240)
+        self.assertGreater(dotted.getpixel((20, 28)), 240)
+        self.assertGreater(dotted.getpixel((65, 28)), 240)
 
     def test_hide_only_start(self) -> None:
         sheet = place_glyphs([8, 12, 16])
