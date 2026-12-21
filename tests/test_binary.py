@@ -11,9 +11,10 @@ class BinaryTests(unittest.TestCase):
             ([], ''), ([0, 0], '00'), ([127, 64], 'ff'), ([82, 64, 0], 'a500'),
             ([0, 64, 64, 48, 32, 20, 12, 7], '01020304050607'), ([40, 64], '51'),
         ):
-            data = bytes.fromhex(hex_data)
-            self.assertEqual(bytes_to_glyphs(data), bytes(values))
-            self.assertEqual(glyphs_to_bytes(values), data)
+            with self.subTest(values=values, hex_data=hex_data):
+                data = bytes.fromhex(hex_data)
+                self.assertEqual(bytes_to_glyphs(data), bytes(values))
+                self.assertEqual(glyphs_to_bytes(values), data)
         for bad in ([0], [127, 65], [0] * 9, [128, 0]):
             with self.assertRaises(ValueError):
                 glyphs_to_bytes(bad)
@@ -21,6 +22,8 @@ class BinaryTests(unittest.TestCase):
     def test_file_vectors(self) -> None:
         for mode, data, hex_frame in (
             ('text', [], '59430200 0000000000000000'),
+            ('glyphs', [], '59430201 0000000000000000'),
+            ('binary', [], '59430202 0000000000000000'),
             ('text', [8, 9, 10], '59430200 0000000000000003 102450'),
             ('glyphs', [0, 0], '59430201 0000000000000002 0000'),
             ('glyphs', [40, 104], '59430201 0000000000000002 51a0'),
@@ -30,9 +33,10 @@ class BinaryTests(unittest.TestCase):
             ('glyphs', [40, 64], '59430201 0000000000000002 5100'),
             ('binary', [40, 64], '59430202 0000000000000002 5100'),
         ):
-            frame = bytes.fromhex(hex_frame)
-            self.assertEqual(pack_file(bytes(data), mode), frame)
-            self.assertEqual(unpack_file(frame), (mode, bytes(data)))
+            with self.subTest(mode=mode, data=data):
+                frame = bytes.fromhex(hex_frame)
+                self.assertEqual(pack_file(bytes(data), mode), frame)
+                self.assertEqual(unpack_file(frame), (mode, bytes(data)))
 
     def test_bad_frames(self) -> None:
         frame = bytes.fromhex('59430200 0000000000000003 102450')
@@ -56,6 +60,28 @@ class BinaryTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 pack_file(bad, 'binary')
 
+    def test_each_payload_padding_bit_is_rejected(self) -> None:
+        # One to seven zero glyphs leave the same number of padding bits.
+        for count in range(1, 8):
+            header = bytes.fromhex(f'59430201 00000000000000{count:02x}')
+            for bit in range(count):
+                frame = header + bytes(count - 1) + bytes([1 << bit])
+                with self.subTest(count=count, bit=bit), \
+                        self.assertRaisesRegex(ValueError, 'Nonzero padding bits'):
+                    unpack_file(frame)
+
+    def test_each_binary_glyph_padding_bit_is_rejected(self) -> None:
+        # For the byte 0x51, six bits finish the final glyph and two finish the payload.
+        header = bytes.fromhex('59430202 0000000000000002 51')
+        for bit in range(6):
+            final_glyph = 64 | (1 << bit)
+            frame = header + bytes([1 << (bit + 2)])
+            with self.subTest(bit=bit):
+                for read, data in ((glyphs_to_bytes, [40, final_glyph]), (unpack_file, frame)):
+                    with self.subTest(reader=read.__name__), \
+                            self.assertRaisesRegex(ValueError, 'padding in the final binary glyph'):
+                        read(data)
+
     def test_all_values_and_tail_lengths(self) -> None:
         for size in range(257):
             data = bytes(range(size)) + bytes(size)
@@ -73,11 +99,13 @@ class BinaryTests(unittest.TestCase):
                 self.assertEqual(unpack_file(frame), (mode, values))
 
     def test_bit_groups(self) -> None:
+        self.assertEqual(format_bits([0, 8, 69, 127]), '0000000 0001000 1000101 1111111')
+        self.assertEqual(parse_bits('0000000000100010001011111111'), bytes([0, 8, 69, 127]))
         values = bytes(range(128))
         written = format_bits(values)
         self.assertEqual(parse_bits(written), values)
         self.assertEqual(parse_bits(written.replace(' ', '')), values)
         self.assertEqual(parse_bits('111\n110 0'), bytes([7, 6, 0]))
         for invalid in ('1010201', '11111111', '11_0', '0b1', '-1', '11111111 0'):
-            with self.assertRaises(ValueError):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
                 parse_bits(invalid)

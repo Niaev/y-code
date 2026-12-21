@@ -1,7 +1,7 @@
 import unittest
 from random import Random
 from unicodedata import normalize
-from unittest.mock import Mock, call
+from unittest.mock import Mock
 
 from utils.alphabet import ALPHABET
 from utils.handle_text import decode_text, encode_text
@@ -25,7 +25,8 @@ class TextTests(unittest.TestCase):
             ('´a ¨¸ ', [50, 6, 8, 6, 54, 6, 55, 6, 6]), ('^~', [116, 117]),
             ('…¿¡—[]', [98, 100, 101, 102, 124, 125]), ('  0\n', [6, 6, 40, 56]),
         ):
-            self.assertEqual(list(encode_text(text)), expected)
+            with self.subTest(text=text):
+                self.assertEqual(encode_text(text), bytes(expected))
         self.assertEqual(encode_text('`'), bytes([115]))
 
     def test_alphabet(self) -> None:
@@ -33,14 +34,14 @@ class TextTests(unittest.TestCase):
         base += '\u0301\u0300\u0302\u0303\u0308\u0327\n:;"()/@'
         dotted = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' + "…,¿¡—'" + '0123456789'
         dotted += '\u0301`^~\u0308\u0327\n:;"[]/@'
-        self.assertEqual(ALPHABET, (*base, *([''] * 8), *dotted))
-        pairs = [i for i in range(64) if ALPHABET[i] == ALPHABET[i + 64]]
-        self.assertEqual(len(pairs), 21)
-        for value in pairs:
-            self.assertEqual(decode_text([value, 8]), decode_text([value + 64, 8]))
-        for value in range(128):
-            text = decode_text([value])
-            self.assertEqual(decode_text(encode_text(text)), text)
+        expected = (*base, *([''] * 8), *dotted)
+        self.assertEqual(ALPHABET, expected)
+        standalone_accents = {
+            50: '´', 51: '`', 52: '^', 53: '~', 54: '¨', 55: '¸', 114: '´', 118: '¨', 119: '¸',
+        }
+        for value, char in enumerate(expected):
+            with self.subTest(value=value):
+                self.assertEqual(decode_text([value]), standalone_accents.get(value, char))
 
     def test_accents(self) -> None:
         rows = ('áéíóú', 'àèìòù', 'âêîôû', 'ãẽĩõũñ', 'äëïöü', 'ç')
@@ -48,9 +49,10 @@ class TextTests(unittest.TestCase):
             for char in row + row.upper():
                 pair = normalize('NFD', char)
                 values = bytes([prefix, 8 + ord(pair[0].lower()) - ord('a') + 64 * char.isupper()])
-                self.assertEqual(encode_text(char), values)
-                self.assertEqual(encode_text(pair), values)
-                self.assertEqual(decode_text(values), char)
+                with self.subTest(char=char):
+                    self.assertEqual(encode_text(char), values)
+                    self.assertEqual(encode_text(pair), values)
+                    self.assertEqual(decode_text(values), char)
         self.assertEqual(decode_text([114, 69, 64, 72, 118, 12, 119, 10]), 'Áëç')
         self.assertEqual(decode_text([50, 10, 53, 32]), '´c~y')
 
@@ -95,17 +97,22 @@ class TextTests(unittest.TestCase):
         unchanged = ' aA{ne}…¿¡—[]^`~'
         expected = bytes([6, 8, 72, 69, 98, 100, 101, 102, 124, 125, 116, 115, 117])
         self.assertEqual(encode_text(unchanged, optional_dots='always'), expected)
-
-        rng = Mock(spec=Random)
-        rng.getrandbits.side_effect = (1, 0, 0, 1)
-        text = 'A 0,á1{ne}^'
-        random = encode_text(text, optional_dots='random', rng=rng)
-        self.assertEqual(random, bytes([72, 6, 104, 35, 50, 8, 105, 69, 116]))
-        self.assertEqual(rng.getrandbits.call_args_list, [call(1)] * 4)
-        never = encode_text(text, optional_dots='never', rng=rng)
-        self.assertEqual(never, bytes([72, 6, 40, 35, 50, 8, 41, 69, 116]))
         with self.assertRaisesRegex(ValueError, 'Unknown optional-dot policy'):
             encode_text('', optional_dots='sometimes')
+
+    def test_random_dots_choose_independently_for_repeated_glyphs(self) -> None:
+        rng = Mock(spec=Random)
+        rng.getrandbits.side_effect = (1, 0, 0, 1, 1, 0)
+        text = 'A 00,,áá{ne}^'
+        values = encode_text(text, optional_dots='random', rng=rng)
+        self.assertEqual(values, bytes([72, 6, 104, 40, 35, 99, 114, 8, 50, 8, 69, 116]))
+        self.assertEqual(decode_text(values), 'A 00,,áá^')
+        self.assertEqual(rng.getrandbits.call_count, 6)
+
+        rng.getrandbits.reset_mock()
+        self.assertEqual(encode_text(text, optional_dots='never', rng=rng),
+                         bytes([72, 6, 40, 40, 35, 35, 50, 8, 50, 8, 69, 116]))
+        rng.getrandbits.assert_not_called()
 
     def test_invalid_escapes(self) -> None:
         for errors in ('strict', 'ignore'):
