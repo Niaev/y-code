@@ -68,6 +68,14 @@ class WebTests(unittest.TestCase):
         self.assertEqual(opened['sheet']['starts'], [])
         self.assertEqual(opened['candidates'], [[0, 0], [0, 1]])
 
+    def test_web_export_can_hide_the_start_without_moving_glyphs(self):
+        sheet = {'cells': [[0, 1, 8], [0, 2, 12], [0, 0, 16]], 'starts': [[0, 1]]}
+        output = request('svg', sheet=sheet, remove_circle=True)
+        parsed = parse_svg(output.encode('ascii'))
+        self.assertEqual(parsed, Sheet({(0, 1): 8, (0, 2): 12, (0, 0): 16}, ()))
+        self.assertEqual(list(parsed.cells), [(0, 0), (0, 1), (0, 2)])
+        self.assertEqual(request('open', svg=output)['candidates'], [[0, 0], [0, 1]])
+
     def test_write_controls_use_standard_space_and_dot_values(self):
         result = request('write', text='0 0', mode='interactive', dots='always', seed=0, spaces=['ne'])
         self.assertEqual(result['spaces'], 1)

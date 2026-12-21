@@ -65,6 +65,8 @@ label { display: block; font-weight: 600; }
 .svg-style legend { padding-inline: .3rem; font: 500 .85rem var(--mono); }
 .svg-style label { display: inline-flex; align-items: center; gap: .45rem; cursor: pointer; }
 .svg-style input { margin: 0; accent-color: var(--accent); }
+.svg-style .svg-start-option { flex-basis: 100%; }
+.svg-start-option:has(:disabled) { opacity: .55; cursor: default; }
 .svg-style p { flex-basis: 100%; }
 .cli-usage { margin-block: 1rem 0; }
 .cli-usage a { color: var(--accent); text-decoration: underline; }

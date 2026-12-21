@@ -74,12 +74,14 @@ offers the full set of encoding, decoding, and conversion options.
 
 | Task | Workshop | Additional CLI options |
 | --- | --- | --- |
-| Write | Type or paste text with strict validation. Choose any space mode or optional-dot policy. Save SVG with the starting circle. | Read text from files or standard input, encode raw bytes with `--from binary`, skip unsupported characters with `--errors ignore`, and export `glyphs`, `bits`, `yc`, or `png`. Use `--cell-size` to set SVG or PNG size and `--remove-circle` to hide the starting circle. |
+| Write | Type or paste text with strict validation. Choose any space mode or optional-dot policy. Save Standard SVG with an optional starting circle, or save a website preview. | Read text from files or standard input, encode raw bytes with `--from binary`, skip unsupported characters with `--errors ignore`, and export `glyphs`, `bits`, `yc`, or `png`. Use `--cell-size` to set SVG or PNG size and `--remove-circle` to export unmarked SVG or PNG. |
 | Read | Open a native SVG or read the writer's sheet. View the decoded text and follow the path one glyph at a time. | Read `glyphs`, `bits`, and `yc` as well as SVG. Choose text or binary output and send it to a file or standard output. |
 | Convert | Save a sheet from the writer or save an illustrated reading step. | Use `convert` to change between encoded formats while preserving every glyph. |
 
 The writer's default **Standard SVG** can be reopened in the workshop
-or CLI. **Website preview** saves the blue glyphs and grid as artwork.
+or CLI. It includes the starting circle by default. Select **Hide
+starting circle** to save an unmarked sheet. **Website preview** saves
+the blue glyphs and grid as artwork.
 The reader's **Save SVG** also saves artwork, with the highlights and
 arrow for the current step. Use Standard SVG when you need a readable
 sheet.

@@ -10,6 +10,8 @@ export function setupWriter(alphabet, request, ready) {
   const choices = get('space-choices');
   const readButton = get('read-written');
   const saveButton = get('download-sheet');
+  const preview = get('svg-preview');
+  const hideStart = get('svg-hide-start');
   const grid = drawing(get('write-sheet'), alphabet);
   let sheet = null;
   let sequence = 0;
@@ -100,13 +102,20 @@ export function setupWriter(alphabet, request, ready) {
     input.value = button.dataset.example;
     render();
   }));
+  if (preview) {
+    const updateExportOptions = () => { hideStart.disabled = preview.checked; };
+    preview.closest('fieldset').addEventListener('change', updateExportOptions);
+    updateExportOptions();
+  }
   saveButton?.addEventListener('click', async () => {
     if (!sheet) return;
     try {
-      if (get('svg-preview').checked) {
+      if (preview.checked) {
         downloadDrawing(grid.exportSvg('Y Code website preview'), 'y-code-preview.svg');
       } else {
-        downloadDrawing(await request('svg', { sheet }), 'y-code.svg');
+        const remove_circle = hideStart.checked;
+        const svg = await request('svg', { sheet, remove_circle });
+        downloadDrawing(svg, remove_circle ? 'y-code-unmarked.svg' : 'y-code.svg');
       }
     } catch (error) {
       get('write-error').textContent = error.message;

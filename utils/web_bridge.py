@@ -91,7 +91,8 @@ def dispatch(request: str) -> str:
             case 'text':
                 result = decode_text(data['values'], finish=data['finish'])
             case 'svg':
-                result = render_svg(_sheet(data['sheet'])).decode('ascii')
+                result = render_svg(_sheet(data['sheet']),
+                                    remove_circle=data.get('remove_circle', False)).decode('ascii')
             case _:
                 raise ValueError('Unknown web action.')
     except ValueError as error:
