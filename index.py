@@ -4,10 +4,11 @@ import argparse
 import sys
 from pathlib import Path
 
+from utils.alphabet import DIRECTIONS
 from utils.handle_binary import bytes_to_glyphs, glyphs_to_bytes
-from utils.handle_formats import SOURCES, TARGETS, read_encoded, write_encoded
+from utils.handle_formats import SOURCES, TARGETS, read_encoded, search_svg_starts, write_encoded
 from utils.handle_images import CELL
-from utils.handle_text import decode_text, encode_text
+from utils.handle_text import DOT_POLICIES, SPACE_MODES, decode_text, encode_text
 
 MESSAGES = ('text', 'binary')
 EXTENSIONS = {'.txt': 'text', '.bin': 'binary', **{'.' + name: name for name in TARGETS}}
@@ -29,15 +30,23 @@ def arguments() -> argparse.Namespace:
                                  help='Defaults to text. Raw bytes require --from binary.')
             command.add_argument('--errors', choices=('strict', 'ignore'),
                                  help='Unsupported text policy (default strict).')
+            command.add_argument('--space-mode', choices=SPACE_MODES,
+                                 help='Direction of space glyphs (default e).')
+            command.add_argument('--optional-dots', choices=DOT_POLICIES,
+                                 help='Junction dots on interchangeable glyphs (default never).')
         else:
             source.add_argument('path', nargs='?', type=Path, help='Encoded input file.')
             command.add_argument('--from', dest='source', choices=SOURCES,
                                  help='Defaults to the input extension, then file contents.')
+            command.add_argument('--find-start', action='store_true',
+                                 help='Find the unique start of an unmarked Y Code SVG.')
         source.add_argument('-i', '--input', type=Path, help='Read a file or - for standard input.')
         command.add_argument('-o', '--output', type=Path, help='Write a file or - for standard output.')
         if command is decode:
-            command.add_argument('--to', dest='target', choices=MESSAGES,
-                                 help='Defaults to the output extension, .yc reading or text.')
+            command.add_argument(
+                '--to', dest='target', choices=MESSAGES,
+                help='Defaults to the .yc reading, output extension or text; required on mismatch.',
+            )
         else:
             command.add_argument('--to', dest='target', choices=TARGETS,
                                  help='Defaults to the output extension or SVG.')
@@ -61,11 +70,27 @@ def _read(path: Path | None) -> bytes:
     return path.read_bytes()
 
 
+def _choose_space() -> str:
+    """Prompt on standard error so output can still be redirected."""
+    prompt = f'Space direction ({"/".join(DIRECTIONS)}): '
+    while True:
+        print(prompt, end='', file=sys.stderr, flush=True)
+        reply = sys.stdin.readline()
+        if not reply:
+            raise ValueError('Input ended while choosing a space direction.')
+        direction = reply.strip()
+        if direction in DIRECTIONS:
+            return direction
+        print('[-] Choose one of the listed directions.', file=sys.stderr)
+
+
 def _encode(args: argparse.Namespace) -> tuple[str, bytes]:
     """Only an explicit request can turn input bytes directly into glyphs."""
     if args.source == 'binary':
         if args.message is not None or args.errors is not None:
             raise ValueError('Use -i or standard input for raw bytes without --errors.')
+        if args.space_mode is not None or args.optional_dots is not None:
+            raise ValueError('--space-mode and --optional-dots require text input.')
         return 'binary', bytes_to_glyphs(_read(args.input))
     if args.source is None:
         inferred = _extension(args.input)
@@ -73,8 +98,32 @@ def _encode(args: argparse.Namespace) -> tuple[str, bytes]:
             raise ValueError('This looks like Y Code. Use convert or specify --from text or binary.')
         if inferred in ('binary', 'png'):
             raise ValueError('For this file, specify --from binary or --from text.')
+    if args.space_mode == 'interactive' and args.message is None and args.input in (None, Path('-')):
+        raise ValueError('Give text as an argument or file in interactive mode so stdin can answer prompts.')
     text = args.message if args.message is not None else _read(args.input).decode('utf-8')
-    return 'text', encode_text(text, args.errors or 'strict')
+    return 'text', encode_text(text, args.errors or 'strict', space_mode=args.space_mode or 'e',
+                               optional_dots=args.optional_dots or 'never', choose_space=_choose_space)
+
+
+def _find_start(data: bytes) -> bytes:
+    """Report the search on standard error and return a unique reading."""
+    tested, starts, glyphs = search_svg_starts(data)
+    valid = len(starts)
+    tested_suffix = '' if tested == 1 else 's'
+    valid_suffix = '' if valid == 1 else 's'
+    stats = (f'{tested} glyph{tested_suffix}, {tested} start{tested_suffix} tested, '
+             f'{valid} valid start{valid_suffix}.')
+    if not starts:
+        raise ValueError(f'No valid start — {stats}')
+    if valid > 1:
+        positions = ', '.join(map(str, starts))
+        raise ValueError(
+            f'Ambiguous — {stats}\n'
+            f'    Valid starts: {positions}.\n'
+            '    The drawing alone cannot identify the intended reading.'
+        )
+    print(f'[+] Found — {stats}\n    Start: {starts[0]}.', file=sys.stderr)
+    return glyphs
 
 
 def _output(args: argparse.Namespace) -> tuple[bytes, str]:
@@ -82,7 +131,11 @@ def _output(args: argparse.Namespace) -> tuple[bytes, str]:
     target = args.target or _extension(args.output)
     if args.command == 'decode':
         if target and target not in MESSAGES:
-            raise ValueError('Use convert to write an encoded format.')
+            extension = args.output.suffix
+            raise ValueError(
+                f'The {extension} extension selects an encoded format. '
+                'Use convert, or choose --to binary or --to text.'
+            )
     else:
         target = target or 'svg'
         if target not in TARGETS:
@@ -96,9 +149,20 @@ def _output(args: argparse.Namespace) -> tuple[bytes, str]:
         source = args.source or _extension(args.input)
         if source and source not in SOURCES:
             raise ValueError('Expected glyphs, bits, YC or SVG. PNG is for export only.')
-        mode, values = read_encoded(_read(args.input), source)
+        if args.find_start:
+            if source not in (None, 'svg'):
+                raise ValueError('--find-start requires an unmarked Y Code SVG.')
+            mode, values = None, _find_start(_read(args.input))
+        else:
+            mode, values = read_encoded(_read(args.input), source)
 
     if args.command == 'decode':
+        if args.target is None and target is not None and mode in MESSAGES and target != mode:
+            extension = args.output.suffix
+            raise ValueError(
+                f'This .yc file records a {mode} reading, while {extension} selects {target}. '
+                f'Choose --to {mode} or --to {target}.'
+            )
         if target is None and mode == 'glyphs':
             raise ValueError('This .yc file stores exact glyphs. Choose --to text or --to binary.')
         target = target or mode or 'text'
@@ -117,7 +181,7 @@ def main() -> int:
         if args.output is None or args.output == Path('-'):
             sys.stdout.buffer.write(output)
             printable = target in ('text', 'bits', 'glyphs')
-            if printable and sys.stdout.isatty() and not output.endswith(b'\n'):
+            if printable and output and sys.stdout.isatty() and not output.endswith(b'\n'):
                 sys.stdout.buffer.write(b'\n')
         else:
             if (args.input and args.input != Path('-') and args.output.exists()

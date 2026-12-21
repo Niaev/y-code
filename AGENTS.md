@@ -1,13 +1,14 @@
 # Working on Y Code
 
 Start with [README.md](README.md). The [specification](SPECIFICATION.md)
-defines Y Code. The [roadmap](ROADMAP.md) says what we have and what we
+defines Y Code. The [usage guide](USAGE.md) covers the CLI and Python
+functions. The [roadmap](ROADMAP.md) says what we have and what we
 still want to do. A planned feature is not an instruction to implement it.
 
 ## How to work here
 
 * Work on `dev` unless the user asks for another branch. Keep `master` for
-  the initial commit and changes ready to be merged.
+  merged releases, and place release tags on the merge commit on `master`.
 * Use Conventional Commits in English. Keep the subject short and describe
   one change, e.g. `docs: explain silent movements` or
   `test: cover consecutive accent modifiers`.
@@ -34,26 +35,32 @@ Use the name **Y Code** in prose and `y-code` for the repository.
   a space and a silent movement are three different things.
 * Document real requirements and commands when they exist. Don't invent
   installation steps, screenshots or test results.
+* Don't document unpublished draft history or migration notes for
+  unreleased CLI or format changes.
 
-## How to organize the Python when we get there
+## How to organize the Python
 
-Use [T Code's entry point](https://github.com/Niaev/t-code/blob/master/index.py)
-and its `utils/` modules as the reference for file separation. Create files
-as they become useful.
+The layout follows [T Code's entry point](https://github.com/Niaev/t-code/blob/master/index.py)
+and its `utils/` modules, split by responsibility:
 
-* `index.py` handles CLI arguments, user input, progress and output. Keep
-  executable code under the main guard. T Code uses `[+]` for progress and
+* [index.py](index.py) handles CLI arguments (`encode`, `decode` and
+  `convert` with `--from` and `--to`), user input, progress and output.
+  Keep executable code under the main guard. Use `[+]` for progress and
   `[-]` for errors.
-* [`utils/handle_text.py`](https://github.com/Niaev/t-code/blob/master/utils/handle_text.py)
-  handles input cleanup, accent composition and text tokens.
-* [`utils/handle_matrix.py`](https://github.com/Niaev/t-code/blob/master/utils/handle_matrix.py)
-  handles positions, occupied cells and reading order.
-* [`utils/handle_images.py`](https://github.com/Niaev/t-code/blob/master/utils/handle_images.py)
-  turns a completed layout into an image. It must preserve every placement.
-* Keep one shared definition of the alphabet, bit assignments and directions.
-  Put new responsibilities such as binary handling in focused modules following
-  the same naming pattern. Keep tests in `tests/`. Use `reqs.txt` for actual
-  dependencies if any are needed.
+* [utils/alphabet.py](utils/alphabet.py) is the single shared definition
+  of the 128-glyph alphabet, bit assignments and eight directions.
+* [utils/handle_text.py](utils/handle_text.py) handles input cleanup,
+  accent composition, silent movement escapes and text tokens.
+* [utils/handle_matrix.py](utils/handle_matrix.py) handles positions,
+  occupied cells and reading order.
+* [utils/handle_binary.py](utils/handle_binary.py) handles seven-bit
+  regrouping, written bit strings and `.yc` file framing.
+* [utils/handle_formats.py](utils/handle_formats.py) connects a glyph
+  sequence to `glyphs`, `bits`, `yc`, `svg` and `png`.
+* [utils/handle_images.py](utils/handle_images.py) renders SVG and PNG
+  and parses native SVG. It must preserve every placement.
+* Keep tests in `tests/`. Keep optional dependencies in [reqs.txt](reqs.txt)
+  (`Pillow` is used only for PNG export).
 
 ## How to write and check the code
 
@@ -67,10 +74,20 @@ as they become useful.
 * Keep the spatial algorithm independent of language, styling and file
   formats. It gets a sequence of glyphs whose directions are already known.
   The decoder reads those directions without knowing the writer's choices.
+* Treat the glyph sequence as the common unit shared by every Y Code
+  representation (`glyphs`, `bits`, `yc`, `svg`, `png`). `encode` turns
+  message content (`text` or explicit `--from binary`) into Y Code,
+  `decode` recovers message content, and `convert` changes Y Code
+  representations while preserving every glyph. Keep writer options (such
+  as space modes, optional dots or shapes) on `encode`, start-point
+  discovery on `decode` and `convert`, and image options on SVG/PNG output.
 * Reuse T Code's style carefully. Y Code has its own rules. Preserve case,
   digits and punctuation. Value zero is a valid glyph. Use a separate
   representation for an empty cell.
 * Check documentation changes against the alphabet and walk the examples.
-  Once code exists, run the relevant tests and report what you checked.
-  Test fixed examples independently of round trips. Two functions can
-  agree with each other and still disagree with the specification.
+  Run `python3 -m unittest discover -s tests -v` and report what you
+  checked, including any skipped tests. The PNG tests are skipped without
+  Pillow; verify with Pillow installed when touching image output, CLI
+  behavior or a release. Test fixed examples independently of round trips.
+  Two functions can agree with each other and still disagree with the
+  specification.

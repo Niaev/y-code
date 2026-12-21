@@ -3,10 +3,11 @@
 from utils.alphabet import glyph_values
 from utils.handle_binary import format_bits, pack_file, parse_bits, unpack_file
 from utils.handle_images import CELL, parse_svg, render_png, render_svg
-from utils.handle_matrix import place_glyphs, read_glyphs
+from utils.handle_matrix import Point, find_starts, place_glyphs, read_glyphs
 
 SOURCES = ('glyphs', 'bits', 'yc', 'svg')
 TARGETS = (*SOURCES, 'png')
+UNRECOGNIZED = 'Not a recognized Y Code format. Choose --from glyphs, bits, yc or svg.'
 
 
 def _decimal(text: str) -> bytes:
@@ -21,6 +22,8 @@ def _numbers(text: str) -> bytes:
     """Detect numeric input only when one spelling is possible."""
     if not text.strip():
         return b''
+    if not any(char.isdigit() for char in text):
+        raise ValueError(UNRECOGNIZED)
     if any(char in '23456789' for char in text):
         return _decimal(text)
     # Decimal glyphs never carry leading zeros, so 0000110 can only be bits.
@@ -39,6 +42,8 @@ def _numbers(text: str) -> bytes:
 
 def read_encoded(data: bytes, source: str | None = None) -> tuple[str | None, bytes]:
     """Return the recorded reading, if any, and the exact glyphs."""
+    if source is not None and source not in SOURCES:
+        raise ValueError(f'Unknown input format {source!r}.')
     if source is None:
         if data.startswith(b'YC'):
             source = 'yc'
@@ -50,14 +55,32 @@ def read_encoded(data: bytes, source: str | None = None) -> tuple[str | None, by
         return unpack_file(data)
     if source == 'svg':
         return None, read_glyphs(parse_svg(data))
-    text = data.decode('ascii')
+    try:
+        text = data.decode('ascii')
+    except UnicodeDecodeError as error:
+        if source == 'bits':
+            raise ValueError('Expected binary digits and whitespace.') from error
+        if source == 'glyphs':
+            raise ValueError('Expected decimal glyphs between 0 and 127.') from error
+        raise ValueError(UNRECOGNIZED) from error
     if source == 'bits':
         return None, parse_bits(text)
     if source == 'glyphs':
         return None, _decimal(text)
-    if source is None:
-        return None, _numbers(text)
-    raise ValueError(f'Unknown input format {source!r}.')
+    return None, _numbers(text)
+
+
+def search_svg_starts(data: bytes) -> tuple[int, list[Point], bytes]:
+    """Return the number of cells tested, every valid start and the first reading."""
+    sheet = parse_svg(data)
+    candidates = find_starts(sheet)
+    first = next(candidates, None)
+    if first is None:
+        return len(sheet.cells), [], b''
+    point, glyphs = first
+    starts = [point]
+    starts.extend(candidate for candidate, _ in candidates)
+    return len(sheet.cells), starts, glyphs
 
 
 def write_encoded(values: bytes, target: str, mode: str | None = None,

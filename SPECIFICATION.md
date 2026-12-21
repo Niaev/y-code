@@ -186,6 +186,20 @@ The dashed arrow passes over a cell you've already read. Your actual
 step stays in the same column. See the [coordinates](#test-vectors)
 for all three examples.
 
+### Finding an unmarked start
+
+On a drawing with no start circle, try every occupied cell as the
+start. Apply the same movement rules from each candidate with a fresh
+set of read cells. Keep a candidate if its path reads every glyph.
+A drawing can have zero, one or several valid starts. An empty drawing
+has no candidate cells. This search is a separate operation from
+reading a circled drawing.
+
+Remove the circle from the `aei` example. Starting at the top reads
+`iae`. Starting in the middle reads `aei` by skipping the middle glyph
+on the last move north. Both are complete readings. Starting at the
+bottom leaves the top glyph unread.
+
 ## Accents
 
 Write an accent **before** the letter, much like typing on a keyboard.
@@ -224,10 +238,10 @@ that literal accent, write a second space.
 ## Preparing text
 
 Preserve case, repeated spaces, line breaks, digits and supported
-punctuation. Treat a supported precomposed letter and its equivalent
-letter plus combining mark alike. For example, both forms of `ã` produce
-a tilde prefix and `a`, in that order. A literal spacing accent in the
-input must survive the trip back to text.
+punctuation. Treat a precomposed letter and its equivalent letter plus
+combining marks alike. For example, both forms of `ã` produce a tilde
+prefix and `a`, in that order. A literal spacing accent in the input
+must survive the trip back to text.
 
 * `strict` reports unsupported input.
 * `ignore` drops unsupported input.
@@ -244,6 +258,13 @@ unsupported characters. Each inserts one silent move. For example,
 * Use `strict` by default. Report the first unsupported character and
   its location. Under `ignore`, drop unsupported characters while
   keeping supported punctuation and whitespace.
+* Treat a non-control, non-whitespace character and any immediately
+  following Unicode combining marks as one character before applying
+  the text policy. Both spellings of an unsupported accented letter,
+  such as precomposed `ć` and `c` plus U+0301, fail in `strict` and
+  drop the whole letter in `ignore` without falling back to the base
+  letter. Stray combining marks after whitespace, line breaks or
+  movement escapes are unsupported on their own.
 * Read CRLF as one LF, then turn each remaining CR into LF. Preserve
   leading, trailing and repeated line breaks. A tab is unsupported.
 * Use straight double and single quotes (U+0022 and U+0027). The double
@@ -265,6 +286,7 @@ unsupported characters. Each inserts one silent move. For example,
 | `"a"` | Values 59, 8, 59 |
 | `a` then CRLF then CR then `b` | Values 8, 56, 56, 9 |
 | `a#b` | Error in `strict`, values 8, 9 in `ignore` |
+| `ć` or `c` then U+0301 | Error in `strict`, zero glyphs in `ignore` |
 | `{NE}`, `{north}`, `{}`, `{s` or `a}` | Syntax error under either policy |
 | Empty input | Zero glyphs |
 | `{s}` | One glyph, value 64, and empty decoded text |
@@ -281,17 +303,24 @@ meaning.
 silent moves and pick either form of an interchangeable pair. These
 choices happen before placement. No extra instructions go to the reader.
 
-The planned controls belong to the extensions.
+When choosing directions for spaces, use one of these eleven modes.
 
 * Fixed spaces use `n`, `ne`, `e`, `se`, `s`, `sw`, `w` or `nw`.
 * `clockwise` starts at east and cycles through e, se, s, sw, w, nw, n, ne.
 * `counterclockwise` starts at east and cycles through e, ne, n, nw, w, sw, s, se.
 * `interactive` asks the writer for each space.
 
-Advance the rotation once per space glyph, including consecutive spaces.
-Silent moves and newlines leave it alone. Start over with each document.
-The optional dot policies `never`, `always` and `random` apply only to the
-21 interchangeable pairs.
+Advance the rotation once per space glyph, including consecutive spaces
+and a space consumed by a literal accent. Silent moves and newlines
+leave it alone. Start over with each document. For `a  b`, `clockwise`
+writes values `8 6 7 9`, and `counterclockwise` writes `8 6 5 9`.
+
+The optional dot policies `never`, `always` and `random` apply only to
+the [21 interchangeable pairs](#reading-the-tables). `never` selects the
+form without D, `always` selects the form with D, and `random` chooses
+independently between the two with equal probability for each eligible
+glyph. For example, `A 0,á` with eastward spaces gives `72 6 40 35 50 8`
+under `never` and `72 6 104 99 114 8` under `always`. Both read `A 0,á`.
 
 ## Binary representation
 
