@@ -36,7 +36,7 @@
           <svg class="ui-icon" viewBox="0 0 24 18" aria-hidden="true"><path d="M1 2h22v14H1zM5 16l1-4h12l1 4M9 7h6"/><circle cx="7" cy="7" r="2"/><circle cx="17" cy="7" r="2"/></svg>
           VHS <span class="switch"></span>
         </button>
-        <button type="button" class="button" id="install-open">Install &amp; Download</button>
+        <button type="button" class="button" id="install-open">Download</button>
       </div>
       <button type="button" id="menu" hidden aria-controls="navigation" aria-expanded="false" aria-label="Menu">
         <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h20M2 12h20M2 19h20"/></svg>
@@ -181,11 +181,11 @@
   <!-- GLYPH DIALOG -->
   <dialog id="install-dialog" class="panel" aria-labelledby="install-heading">
     <div class="panel-bar">
-      <h2 id="install-heading">Install &amp; Download</h2>
-      <form method="dialog"><button type="submit" aria-label="Close install options">×</button></form>
+      <h2 id="install-heading">Download</h2>
+      <form method="dialog"><button type="submit" aria-label="Close download options">×</button></form>
     </div>
     <div class="dialog-content install-options">
-      <div data-local-download hidden>
+      <div>
         <h3>Run from a source checkout</h3>
         <p>Use Python 3.10 or newer. Clone the repo and run setup once while online.</p>
         <pre><code>git clone --branch dev https://github.com/Niaev/y-code.git

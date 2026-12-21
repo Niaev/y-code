@@ -33,7 +33,7 @@ Once it succeeds, `python3 index.py web` launches offline. Keep the
 terminal open while using the app. Pass `--no-browser` to print the local
 address or `--view alphabet` to open directly to the chart.
 
-The hosted site's **Install & Download** dialog also offers a ZIP with
+The hosted site's **Download** dialog also offers a ZIP with
 the Python launcher and runtime. Extract it and follow `START-HERE.txt`.
 The standalone HTML opens in a regular browser tab without Python.
 
