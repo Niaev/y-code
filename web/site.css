@@ -20,10 +20,12 @@ button.button, a.button { font: 500 .94rem/1.35 var(--mono); }
 label { display: block; font-weight: 600; }
 #startup { color: var(--soft); padding-block: 1rem; }
 .page-heading { min-height: 112px; margin-top: -15px; }
-.page-heading p, .intro p { color: var(--soft); }
-.intro { margin-bottom: 22px; }
-.intro h1 { font-size: clamp(1.8rem, 3.5vw, 3rem); letter-spacing: -.045em; line-height: 1.2; }
-.intro h1::before { content: "//"; color: var(--accent); margin-right: .45em; font: 500 .85em var(--mono); }
+.page-heading p { color: var(--soft); }
+.page-heading [data-heading] { display: none; }
+.page-heading [data-heading="alphabet"] { max-width: min(42rem, 70%); }
+:is([data-page="workshop"], [data-page="offline"]:not([data-view]), [data-view="workshop"]) [data-heading="workshop"],
+:is([data-page="alphabet"], [data-view="alphabet"]) [data-heading="alphabet"],
+:is([data-page="docs"], [data-view="docs"]) [data-heading="docs"] { display: block; }
 .mode-toggle button { min-width: 112px; padding: 0 16px; }
 .panel { min-width: 0; border: 1px solid var(--line); background: var(--panel); }
 .panel-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem; min-height: 3.2rem; padding: .75rem 1rem; }

@@ -685,7 +685,8 @@ export function setupHologram(button) {
   if (!button) return;
   const shape = enterGeometry();
   const dialog = document.getElementById('holo-dialog');
-  const tile = animateHologram(button.querySelector('canvas'), shape, { scale: 2.15 });
+  // The Enter glyph is taller than the skill models. Frame it with the same breathing room.
+  const tile = animateHologram(button.querySelector('canvas'), shape, { scale: 1.45 });
   const inspector = animateHologram(dialog.querySelector('canvas'), shape, { interactive: true });
 
   button.addEventListener('click', () => {

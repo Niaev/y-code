@@ -98,6 +98,7 @@ function showOfflineView() {
   const [route, anchor] = location.hash.slice(1).split('/');
   const selected = ['docs', 'usage', 'specification', 'roadmap'].includes(route)
     ? 'docs' : route === 'alphabet' ? 'alphabet' : 'workshop';
+  root.dataset.view = selected;
   for (const page of ['workshop', 'alphabet', 'docs']) get(page).hidden = page !== selected;
   for (const link of document.querySelectorAll('[data-nav]')) {
     if (link.dataset.nav === selected) link.setAttribute('aria-current', 'page');

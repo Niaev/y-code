@@ -126,7 +126,7 @@ export function setupChrome() {
   setupMenu();
   setupInstall();
   setupFooter();
-  flickerOccasionally(document.querySelector('#workshop h1'));
+  flickerOccasionally(document.querySelector('[data-heading="workshop"] h1'));
   const fullText = document.getElementById('read-complete');
   flickerOccasionally(fullText, () => Boolean(fullText.value));
 }

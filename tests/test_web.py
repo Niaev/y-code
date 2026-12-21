@@ -30,6 +30,11 @@ class WebTests(unittest.TestCase):
             self.assertIn('<section id="alphabet">', chart)
             self.assertIn('data-nav="alphabet" aria-current="page"', chart)
             self.assertIn('data-document="specification"', specification)
+            for page in site.glob('*.html'):
+                with self.subTest(page=page.name):
+                    shell = page.read_text(encoding='utf-8')
+                    self.assertEqual(shell.count('id="enter-hologram"'), 1)
+                    self.assertEqual(shell.count('id="holo-dialog"'), 1)
             self.assertEqual((site / 'manual/SPECIFICATION.md').read_bytes(),
                              (root / 'SPECIFICATION.md').read_bytes())
 
