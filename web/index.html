@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en" data-vhs="off" data-page="workshop">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#212529">
+  <meta name="description" content="Write a Y Code sheet, explore its 128 glyphs, and follow a message one step at a time.">
+  <title>Y Code</title>
+  <script>
+    if (location.protocol === 'file:' && document.documentElement.hasAttribute('data-offline-file')) {
+      const { page, document: chapter } = document.documentElement.dataset;
+      const route = chapter || page;
+      const hash = route === 'workshop' ? location.hash : '#' + route +
+        (location.hash ? '/' + location.hash.slice(1) : '');
+      location.replace('./offline/index.html' + hash);
+    }
+  </script>
+  <link rel="icon" href="./assets/enter.svg" type="image/svg+xml">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./portfolio.css">
+  <link rel="stylesheet" href="./site.css">
+  <script type="module">if (location.protocol !== 'file:') await import('./app.mjs');</script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header" id="home" tabindex="-1">
+    <div class="wrap bar">
+      <a class="brand" href="./index.html" aria-label="Y Code"><img src="./assets/enter.svg" width="32" height="32" alt="">Y Code<span class="brand-cursor" aria-hidden="true">_</span></a>
+      <nav id="navigation" aria-label="Main">
+        <a href="./index.html" data-nav="workshop" aria-current="page">Workshop</a>
+        <a href="./alphabet.html" data-nav="alphabet">Alphabet</a>
+        <a href="./docs.html" data-nav="docs">Docs</a>
+      </nav>
+      <div class="bar-controls">
+        <button type="button" id="vhs" aria-pressed="false" aria-label="VHS effects">
+          <svg class="ui-icon" viewBox="0 0 24 18" aria-hidden="true"><path d="M1 2h22v14H1zM5 16l1-4h12l1 4M9 7h6"/><circle cx="7" cy="7" r="2"/><circle cx="17" cy="7" r="2"/></svg>
+          VHS <span class="switch"></span>
+        </button>
+        <button type="button" class="button" id="install-open">Install &amp; Download</button>
+      </div>
+      <button type="button" id="menu" hidden aria-controls="navigation" aria-expanded="false" aria-label="Menu">
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h20M2 12h20M2 19h20"/></svg>
+      </button>
+    </div>
+  </header>
+  <main class="wrap section" id="main">
+    <p id="startup" class="error" role="alert" hidden></p>
+    <noscript><p>Enable JavaScript to use the interactive app.</p></noscript>
+    <div class="page-heading section-head">
+      <div data-heading="workshop">
+        <h1>Y Code</h1>
+        <p>A way of writing text in eight directions.</p>
+      </div>
+      <div data-heading="alphabet">
+        <h1>Alphabet</h1>
+        <p>Find the marked tips down the rows and follow the stem across the columns. Each pair shows the base form and the form with a junction dot.</p>
+      </div>
+      <div data-heading="docs"><h1>Docs</h1></div>
+      <span class="divider" aria-hidden="true"></span>
+      <div class="holo-title-slot">
+        <button type="button" class="holo-skill-tile" id="enter-hologram" aria-haspopup="dialog" aria-label="Inspect the Enter glyph hologram">
+          <canvas class="holo-canvas" width="136" height="136" aria-hidden="true"></canvas>
+        </button>
+      </div>
+    </div>
+    <!-- PAGE START -->
+    <div id="workshop">
+      <div class="mode-toggle" role="tablist" aria-label="Workshop">
+        <button type="button" role="tab" id="tab-write" aria-selected="true" aria-controls="write">Write</button>
+        <button type="button" role="tab" id="tab-read" aria-selected="false" aria-controls="read" tabindex="-1">Read</button>
+      </div>
+    <section id="write" role="tabpanel" aria-labelledby="tab-write">
+      <div class="workspace">
+        <form class="panel editor" id="writer">
+          <label for="message">Your message</label>
+          <textarea id="message" name="message" rows="5" maxlength="4096" spellcheck="false">aei</textarea>
+          <div class="example-row">
+            <button type="button" class="text-button" data-example="aei">aei</button>
+            <button type="button" class="text-button" data-example="ação">ação</button>
+            <button type="button" class="text-button" data-example="a{ne}b">a{ne}b</button>
+          </div>
+          <details class="writer-options">
+            <summary><span>Writing options</span></summary>
+            <label for="space-mode">Space direction</label>
+            <select id="space-mode" name="mode"></select>
+            <label for="dot-policy">Optional junction dots</label>
+            <select id="dot-policy" name="dots">
+              <option value="never">Never</option>
+              <option value="always">Always</option>
+              <option value="random">Random</option>
+            </select>
+            <div id="space-choices" hidden></div>
+            <p class="hint direction-tip">Use <code id="movement-example">{ne}</code> for a silent <span id="movement-direction">northeast</span> movement.</p>
+          </details>
+          <p class="error" id="write-error" role="status"></p>
+        </form>
+        <div class="panel sheet-panel">
+          <div class="panel-bar">
+            <h2>Sheet</h2>
+            <p class="hint" id="glyph-count"></p>
+          </div>
+          <div class="drawing" id="write-sheet" tabindex="0" aria-label="Scrollable Y Code sheet" aria-busy="true"><div class="glyph-loader" role="status"><span class="sr-only">Loading Y Code…</span></div></div>
+          <div class="panel-bar sheet-actions">
+            <button id="read-written" class="button primary" type="button" disabled>Read this sheet</button>
+            <button class="button" id="download-sheet" type="button" disabled>Save SVG</button>
+            <fieldset class="svg-style" aria-describedby="svg-reopen">
+              <legend>SVG style</legend>
+              <label><input type="radio" name="svg-style" value="standard" checked> Standard SVG</label>
+              <label><input type="radio" name="svg-style" value="preview" id="svg-preview"> Website preview</label>
+              <label class="svg-start-option"><input type="checkbox" id="svg-hide-start"> Hide starting circle</label>
+              <p class="hint" id="svg-reopen">Choose Standard SVG to reopen the sheet in Y Code.</p>
+            </fieldset>
+          </div>
+        </div>
+      </div>
+      <p class="hint cli-usage">The CLI offers the full set of writing and export options. <a href="./usage.html#how-does-the-workshop-compare-to-the-cli">See the Usage guide</a>.</p>
+    </section>
+
+    <section id="read" role="tabpanel" aria-labelledby="tab-read" hidden>
+      <div class="workspace">
+        <div class="panel editor">
+          <h2>Reading</h2>
+          <div class="button-row">
+            <button class="button" type="button" id="read-editor" disabled>From writer</button>
+            <button class="button" type="button" id="open-sheet" disabled>Open SVG</button>
+            <input type="file" id="sheet-file" accept=".svg,image/svg+xml" hidden>
+          </div>
+          <label class="read-complete" for="read-complete">Decoded text
+            <textarea id="read-complete" rows="4" disabled></textarea>
+          </label>
+          <p class="hint" id="read-source"></p>
+          <label id="starts-label" for="start-choice" hidden>Starting cell
+            <select id="start-choice"></select>
+          </label>
+          <p class="error" id="read-error" role="status"></p>
+          <div class="step-info" id="reading-controls" hidden>
+            <h3 id="step-count"></h3>
+            <div class="button-row">
+              <button class="button" type="button" id="step-back">Previous</button>
+              <button class="button primary" type="button" id="step-forward">Next</button>
+              <button class="button" type="button" id="step-reset">Reset</button>
+            </div>
+            <p id="step-details" role="status"></p>
+            <label for="decoded-text">Text so far</label>
+            <output id="decoded-text" aria-live="polite"></output>
+          </div>
+        </div>
+        <div class="panel sheet-panel">
+          <div class="panel-bar"><h2>Sheet</h2><button class="button" type="button" id="download-step" disabled>Save SVG</button></div>
+          <div class="drawing" id="read-sheet" tabindex="0" aria-label="Scrollable reading path" aria-busy="true"><div class="glyph-loader" role="status"><span class="sr-only">Loading Y Code…</span></div></div>
+        </div>
+      </div>
+      <p class="hint cli-usage">The CLI accepts more input formats and can save the decoded text or bytes. <a href="./usage.html#how-does-the-workshop-compare-to-the-cli">See the Usage guide</a>.</p>
+    </section>
+    </div>
+    <!-- PAGE END -->
+  </main>
+  <footer class="site-footer wrap">
+    <svg class="definitions" width="0" height="0" aria-hidden="true"><symbol id="footer-github" viewBox="0 0 24 24">
+      <path fill="currentColor" stroke="none" d="M12 .8A11.5 11.5 0 0 0 8.36 23.2c.58.1.79-.25.79-.56v-2.15c-3.21.7-3.89-1.37-3.89-1.37-.53-1.34-1.29-1.69-1.29-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.04 1.77 2.71 1.26 3.37.96.11-.75.41-1.26.74-1.55-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a10.94 10.94 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.7 5.4-5.27 5.68.42.36.79 1.06.79 2.15v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .8Z"/>
+    </symbol><symbol id="footer-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol></svg>
+    <a href="https://github.com/Niaev/y-code"><svg class="ui-icon" aria-hidden="true"><use href="#footer-github"/></svg> GitHub</a>
+    <span class="carrier" id="footer-credit"><span class="sr-only">Developed by </span><span id="credit-prefix" aria-hidden="true">developed by </span><a href="https://tiag0nes.com" aria-label="tiag0nes.com"><span id="credit-site" aria-hidden="true">tiag0nes.com</span></a></span>
+    <a href="#home" id="back-to-top">Back to top <svg class="ui-icon up-arrow" aria-hidden="true"><use href="#footer-arrow"/></svg></a>
+  </footer>
+  <dialog id="holo-dialog" aria-labelledby="holo-dialog-title" aria-describedby="holo-dialog-summary">
+    <form method="dialog"><button aria-label="Close">×</button></form>
+    <p id="holo-dialog-context" class="holo-dialog-context">Y Code · Alphabet</p>
+    <h2 id="holo-dialog-title">Enter glyph</h2>
+    <p id="holo-dialog-summary">The fully dotted, south-facing Y Code glyph for a newline.</p>
+    <div class="holo-stage holo-dialog-stage">
+      <span id="holo-dialog-tag" class="stage-tag">INSPECT · ENTER</span>
+      <canvas id="holo-inspect-canvas" class="holo-canvas" data-interactive="drag" width="440" height="300" aria-label="Interactive 3D hologram inspector"></canvas>
+    </div>
+    <div class="holo-dialog-actions">
+      <button type="button" class="button primary" id="holo-dialog-ping">Ping</button>
+      <button type="button" class="button" id="holo-dialog-reset">Reset angle</button>
+      <span class="holo-dialog-hint">Drag to orbit · Esc to close</span>
+    </div>
+  </dialog>
+  <!-- GLYPH DIALOG -->
+  <dialog id="install-dialog" class="panel" aria-labelledby="install-heading">
+    <div class="panel-bar">
+      <h2 id="install-heading">Install &amp; Download</h2>
+      <form method="dialog"><button type="submit" aria-label="Close install options">×</button></form>
+    </div>
+    <div class="dialog-content install-options">
+      <div data-local-download hidden>
+        <h3>Use Y Code offline</h3>
+        <p>Open the downloaded HTML file directly in your browser. It includes everything it needs to run offline.</p>
+        <div class="button-row">
+          <a class="button" href="./offline/index.html" download="y-code.html">Download HTML</a>
+          <a class="button" href="./y-code-desktop.zip" download>Download ZIP</a>
+        </div>
+        <p class="hint">The ZIP also includes a terminal launcher for Python 3.10 or newer.</p>
+      </div>
+      <div>
+        <h3>Browser installation</h3>
+        <p>If your browser offers app installation, use its install option to open Y Code in its own window. In Safari on Mac, look for <em>Add to Dock</em>.</p>
+        <button type="button" class="button primary" id="install-app" hidden>Install Y Code</button>
+        <p class="hint" id="offline-status" role="status"></p>
+      </div>
+    </div>
+  </dialog>
+  <script>
+    if (location.protocol === 'file:' && !document.getElementById('offline-python')) {
+      const status = document.getElementById('startup');
+      if (status) {
+        status.hidden = false;
+        status.textContent = 'Run python3 index.py web or open the standalone HTML from the web build.';
+        document.querySelectorAll('.glyph-loader').forEach(loader => loader.remove());
+      }
+    }
+  </script>
+</body>
+</html>

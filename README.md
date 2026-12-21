@@ -17,6 +17,7 @@ A way of writing text in eight directions
 * [Can I write a file on paper?](#can-i-write-a-file-on-paper)
 * [Why Y?](#why-y)
 * [How can I try it?](#how-can-i-try-it)
+  * [In a browser](#in-a-browser)
   * [From the command line](#from-the-command-line)
   * [From Python](#from-python)
 
@@ -101,6 +102,13 @@ other and circle the result. Just like T Code, the whole alphabet is
 right there at the top of the page.
 
 ## How can I try it?
+
+### In a browser
+
+Run `python3 index.py web` to open the interactive writer, alphabet
+explorer and step-by-step reader. Start with `aei` and watch the reader
+skip the circled glyph on its way back up. See the [web app guide](web/README.md)
+for browser installation, the offline download and hosting.
 
 ### From the command line
 

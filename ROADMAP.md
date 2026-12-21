@@ -100,7 +100,7 @@ only the visible region can give different results.
   this search separate from ordinary decoding. See the [study of unmarked starts](studies/unmarked-starts.md)
   for measurements on dictionary words and longer passages.
 * [x] Offer all eleven space modes and the three optional dot policies.
-* [ ] Add interactive writing, an alphabet explorer and step-by-step reading.
+* [x] Add [interactive writing, an alphabet explorer and step-by-step reading](web/README.md).
 * [ ] Experiment with compact layouts, circles, squares, hearts, crosses,
   spirals and custom shapes. Choose directions and silent moves before
   placement. Check the result with the ordinary decoder.
