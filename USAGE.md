@@ -4,6 +4,7 @@
 * [Which command do I need?](#which-command-do-i-need)
 * [Which formats can I use?](#which-formats-can-i-use)
 * [How do I write a message?](#how-do-i-write-a-message)
+* [How do I choose spaces and dots?](#how-do-i-choose-spaces-and-dots)
 * [How do I write the bits?](#how-do-i-write-the-bits)
 * [Can I hide the circle?](#can-i-hide-the-circle)
 * [How do I keep a copy?](#how-do-i-keep-a-copy)
@@ -118,6 +119,39 @@ side and 256 MiB for the canvas. Tiles and compression use additional
 memory. For a long, sparse path, see the
 [measurements](ROADMAP.md#how-big-can-a-message-get).
 
+## How do I choose spaces and dots?
+
+Use `--space-mode` and `--optional-dots` when encoding text. The
+defaults are eastward spaces (`e`) and the `never` dot policy.
+
+~~~sh
+python3 index.py encode 'a  b' --space-mode n --to glyphs
+python3 index.py encode 'a  b' --space-mode clockwise --to glyphs
+python3 index.py encode 'a  b' --space-mode counterclockwise --to glyphs
+python3 index.py encode 'A 0,á' --optional-dots always --to glyphs
+~~~
+
+The three space examples give `8 4 4 9`, `8 6 7 9` and `8 6 5 9`.
+The optional dots example gives `72 6 104 99 114 8`. Capital `A` keeps
+its junction dot under all three policies. Use `--optional-dots random`
+to vary the 21 interchangeable pairs. These choices preserve the
+decoded text. See [the layout rules](SPECIFICATION.md#choosing-a-layout)
+for the full cycles and which glyphs count as spaces.
+
+Use `interactive` to choose one of the eight directions at each space
+glyph. Give the message as an argument or with `-i FILE` so standard
+input can supply the replies. Prompts go to standard error.
+
+~~~sh
+printf 'n\nsw\n' | python3 index.py encode 'a  b' --space-mode interactive --to glyphs
+~~~
+
+The result is `8 4 1 9`. From Python, pass `space_mode` and
+`optional_dots` as keyword arguments to `encode_text`. For interactive
+mode supply `choose_space`, a function that returns a direction each
+time it's called. For repeatable random dots pass `rng=Random(seed)`
+using `Random` from the standard library's `random` module.
+
 ## How do I write the bits?
 
 ~~~sh
@@ -157,9 +191,35 @@ python3 index.py convert original.yc -o answer.svg
 
 Both `encode` and `convert` accept `--remove-circle` for SVG and PNG.
 Glyphs stay in place. Unmarked SVGs list them by coordinate so the
-source order won't give away the path. Keep a copy with the start.
-The ordinary reader needs one circled glyph to follow a nonempty
-drawing. It cannot decode or convert an unmarked puzzle.
+source order won't give away the path. Keep a copy with the start if
+you want to preserve one specific reading of an ambiguous drawing.
+
+Use `--find-start` on `decode` or `convert` to search an unmarked native
+SVG. The ordinary reader still expects a circle on a nonempty drawing.
+
+~~~sh
+python3 index.py encode 'a{ne}b' --remove-circle -o unique.svg
+python3 index.py decode unique.svg --find-start
+python3 index.py convert unique.svg --find-start --to glyphs
+python3 index.py decode puzzle.svg --find-start
+~~~
+
+Every completed search reports its outcome and the counts of glyphs,
+starts tested and valid starts on standard error. The search tests one
+start per glyph. For `unique.svg`, it reports `Found` with three glyphs,
+three starts tested and one valid start at `(0, 0)`. `decode` prints `ab`
+and `convert` prints `8 69 9` on standard output. The earlier `aei`
+puzzle has two valid starts, `(0, 0)` and `(0, 1)`. If there is no
+solution or there are multiple starts, the command reports an error
+without writing output. When there are several starts, the error lists
+every valid coordinate and warns that the drawing alone cannot identify
+the intended reading. Coordinates use zero-based columns and rows from
+the top left of the SVG grid, with starts listed by row from left to right.
+Searching tries every occupied cell and can be slow on large drawings.
+For all candidate glyph sequences in Python, pass an unmarked `Sheet`
+to `utils.handle_matrix.find_starts` and iterate over `(point, glyphs)`.
+The [unmarked start study](studies/unmarked-starts.md) measures how often
+several complete readings arise on dictionary words and longer passages.
 
 ## How do I keep a copy?
 

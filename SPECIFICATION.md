@@ -186,6 +186,20 @@ The dashed arrow passes over a cell you've already read. Your actual
 step stays in the same column. See the [coordinates](#test-vectors)
 for all three examples.
 
+### Finding an unmarked start
+
+On a drawing with no start circle, try every occupied cell as the
+start. Apply the same movement rules from each candidate with a fresh
+set of read cells. Keep a candidate if its path reads every glyph.
+A drawing can have zero, one or several valid starts. An empty drawing
+has no candidate cells. This search is a separate operation from
+reading a circled drawing.
+
+Remove the circle from the `aei` example. Starting at the top reads
+`iae`. Starting in the middle reads `aei` by skipping the middle glyph
+on the last move north. Both are complete readings. Starting at the
+bottom leaves the top glyph unread.
+
 ## Accents
 
 Write an accent **before** the letter, much like typing on a keyboard.
@@ -289,17 +303,24 @@ meaning.
 silent moves and pick either form of an interchangeable pair. These
 choices happen before placement. No extra instructions go to the reader.
 
-The planned controls belong to the extensions.
+When choosing directions for spaces, use one of these eleven modes.
 
 * Fixed spaces use `n`, `ne`, `e`, `se`, `s`, `sw`, `w` or `nw`.
 * `clockwise` starts at east and cycles through e, se, s, sw, w, nw, n, ne.
 * `counterclockwise` starts at east and cycles through e, ne, n, nw, w, sw, s, se.
 * `interactive` asks the writer for each space.
 
-Advance the rotation once per space glyph, including consecutive spaces.
-Silent moves and newlines leave it alone. Start over with each document.
-The optional dot policies `never`, `always` and `random` apply only to the
-21 interchangeable pairs.
+Advance the rotation once per space glyph, including consecutive spaces
+and a space consumed by a literal accent. Silent moves and newlines
+leave it alone. Start over with each document. For `a  b`, `clockwise`
+writes values `8 6 7 9`, and `counterclockwise` writes `8 6 5 9`.
+
+The optional dot policies `never`, `always` and `random` apply only to
+the [21 interchangeable pairs](#reading-the-tables). `never` selects the
+form without D, `always` selects the form with D, and `random` chooses
+independently between the two with equal probability for each eligible
+glyph. For example, `A 0,á` with eastward spaces gives `72 6 40 35 50 8`
+under `never` and `72 6 104 99 114 8` under `always`. Both read `A 0,á`.
 
 ## Binary representation
 

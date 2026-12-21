@@ -1,11 +1,34 @@
 import unittest
 from random import Random
 
-from utils.handle_matrix import Sheet, place_glyphs, read_glyphs
+from utils.handle_matrix import Sheet, find_starts, place_glyphs, read_glyphs
 from utils.handle_text import encode_text
 
 
 class MatrixTests(unittest.TestCase):
+    def test_find_starts(self) -> None:
+        for cells, expected in (
+            ({}, []),
+            ({(3, -2): 0}, [((3, -2), b'\x00')]),
+            ({(0, 0): 14, (2, 0): 10}, []),  # A blank cell stops either reading.
+            ({(2, -2): 9, (1, -2): 8, (1, -1): 69}, [((1, -2), bytes([8, 69, 9]))]),
+            ({(0, 1): 12, (0, 0): 8, (0, -1): 16}, [
+                ((0, -1), bytes([16, 8, 12])), ((0, 0), bytes([8, 12, 16])),
+            ]),
+            ({(1, 0): 10, (0, 0): 14}, [((0, 0), bytes([14, 10])), ((1, 0), bytes([10, 14]))]),
+        ):
+            with self.subTest(cells=cells):
+                self.assertEqual(list(find_starts(Sheet(cells, ()))), expected)
+
+    def test_find_starts_rejects_malformed_sheets(self) -> None:
+        for sheet in (
+            Sheet({(0, 0): 8}, ((0, 0),)),
+            Sheet({(0, 0): 8, (True, 2): 12}, ()),
+            Sheet({(0, 0): 8, (1, 0): 128}, ()),
+        ):
+            with self.subTest(sheet=sheet), self.assertRaises(ValueError):
+                list(find_starts(sheet))
+
     def test_vectors(self) -> None:
         for text, values, points in (
             ('abc', [8, 9, 10], [(0, 0), (0, 1), (-1, 2)]),
