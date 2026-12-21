@@ -101,6 +101,8 @@
           </div>
           <div class="drawing" id="write-sheet" tabindex="0" aria-label="Scrollable Y Code sheet" aria-busy="true"><div class="glyph-loader" role="status"><span class="sr-only">Loading Y Code…</span></div></div>
           <div class="panel-bar sheet-actions">
+            <button id="read-written" class="button primary" type="button" disabled>Read this sheet</button>
+            <button class="button" id="download-sheet" type="button" disabled>Save SVG</button>
             <fieldset class="svg-style" aria-describedby="svg-reopen">
               <legend>SVG style</legend>
               <label><input type="radio" name="svg-style" value="standard" checked> Standard SVG</label>
@@ -108,8 +110,6 @@
               <label class="svg-start-option"><input type="checkbox" id="svg-hide-start"> Hide starting circle</label>
               <p class="hint" id="svg-reopen">Choose Standard SVG to reopen the sheet in Y Code.</p>
             </fieldset>
-            <button id="read-written" class="button primary" type="button" disabled>Read this sheet</button>
-            <button class="button" id="download-sheet" type="button" disabled>Save SVG</button>
           </div>
         </div>
       </div>
@@ -185,20 +185,20 @@
       <form method="dialog"><button type="submit" aria-label="Close install options">×</button></form>
     </div>
     <div class="dialog-content install-options">
+      <div data-local-download hidden>
+        <h3>Use Y Code offline</h3>
+        <p>Open the downloaded HTML file directly in your browser. It includes everything it needs to run offline.</p>
+        <div class="button-row">
+          <a class="button" href="./offline/index.html" download="y-code.html">Download HTML</a>
+          <a class="button" href="./y-code-desktop.zip" download>Download ZIP</a>
+        </div>
+        <p class="hint">The ZIP also includes a terminal launcher for Python 3.10 or newer.</p>
+      </div>
       <div>
-        <h3>Install in your browser</h3>
-        <p>Open Y Code in its own window. Use your browser’s install option, or choose <em>Add to Dock</em> in Safari on Mac.</p>
+        <h3>Browser installation</h3>
+        <p>If your browser offers app installation, use its install option to open Y Code in its own window. In Safari on Mac, look for <em>Add to Dock</em>.</p>
         <button type="button" class="button primary" id="install-app" hidden>Install Y Code</button>
         <p class="hint" id="offline-status" role="status"></p>
-      </div>
-      <div data-local-download hidden>
-        <h3>Download a local copy</h3>
-        <p>One ZIP for Windows, macOS, and Linux. With Python 3.10 or newer, extract it and run <code>python3 index.py web</code> or <code>py -3 index.py web</code> on Windows.</p>
-        <div class="button-row">
-          <a class="button" href="./y-code-desktop.zip" download>Download ZIP</a>
-          <a class="button" href="./offline/index.html" download="y-code.html">Download HTML</a>
-        </div>
-        <p class="hint">Open the HTML file in your browser for a version that runs without a server.</p>
       </div>
     </div>
   </dialog>

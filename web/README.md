@@ -18,19 +18,28 @@ glyph or with the checkboxes. Use the rotation buttons to turn the glyph.
 
 ## How do I launch or install it?
 
-Run `python3 index.py web` from the repository directory. It serves the app
-on a loopback address and opens your browser. Keep the terminal open
-while using it. A source checkout downloads the pinned Pyodide runtime
-the first time and caches it for later launches. Use `--no-browser` to print
-the address or `--view alphabet` to open directly to the chart.
+On the hosted site, choose **Install & Download** and then **Download
+HTML**. Open the downloaded file in your browser to use Y Code offline
+without a server or Python. **Download ZIP** also includes a local
+launcher for Python 3.10 or newer. Extract the ZIP and follow
+`START-HERE.txt` to launch it without a first-run download.
 
-On the hosted site, choose **Install & Download**. A browser that supports
-installing web apps can open Y Code in its own window. Wait until the app
-reports that it is ready to use offline before disconnecting. Choose
-**Download HTML** to open the whole app directly from a file with no
-server. **Download ZIP** includes that file, the static site, and the
-Python launcher. Extract the ZIP and follow `START-HERE.txt`. The launcher
-uses Python 3.10 or newer and works without a first-run download from the ZIP.
+Browsers that support installing web apps can open Y Code in its own
+window. Wait for the app to report that it is ready to use offline
+before disconnecting.
+
+To run from a source checkout, use Python 3.10 or newer.
+
+~~~sh
+git clone https://github.com/Niaev/y-code.git
+cd y-code
+python3 index.py web
+~~~
+
+The launcher uses the Python standard library. Its first run from a
+source checkout downloads and caches the pinned Pyodide runtime. Keep
+the terminal open while using the app. Pass `--no-browser` to print the
+local address or `--view alphabet` to open directly to the chart.
 
 ## How is the app built?
 
@@ -58,6 +67,22 @@ them in the page so it can open from a file.
 Text and uploaded SVGs stay in the browser. The interactive view
 accepts sheets up to 1,500 glyphs. The Python CLI can handle larger
 sheets within its [documented export limits](../USAGE.md#how-do-i-write-a-message).
+
+## How do I deploy it on Vercel?
+
+Import the repository as a Vercel project with the repository root as
+the Root Directory. [`vercel.json`](../vercel.json) selects the **Other**
+preset, skips dependency installation, runs
+`python3 -m scripts.build_web site-output`, and publishes `site-output`.
+The build downloads the pinned Pyodide archive from npm when it is
+absent from the cache. The deployed app runs Python in the browser and
+uses static assets for the widget, offline app, and downloads.
+
+Keep the `.html` URLs and `/embed/` route so the service worker can
+cache the same URLs the app uses. Select the branch you want for
+production in Vercel. In **Settings → Domains**, add
+`ycode.tiag0nes.com` and use the CNAME target Vercel gives you at your
+DNS provider.
 
 ## How do I embed it in the portfolio?
 
