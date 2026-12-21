@@ -8,8 +8,10 @@ VHS starts off and the browser remembers your choice.
 
 The reader shows the full decoded text alongside the interactive steps.
 Its **Save SVG** button exports the current visualization, including
-the highlighted cells and movement arrow. Use **Save SVG** in the
-writer for a native Y Code sheet you can open in the reader or CLI.
+the highlighted cells and movement arrow. The writer's **Standard SVG**
+can be reopened in the reader or CLI. **Website preview** saves the
+writer's grid as artwork. See [how the workshop compares to the CLI](../USAGE.md#how-does-the-workshop-compare-to-the-cli)
+for supported formats and starting-circle options.
 In the alphabet, turn on **Try changing it** to edit dots directly on the
 glyph or with the checkboxes. Use the rotation buttons to turn the glyph.
 

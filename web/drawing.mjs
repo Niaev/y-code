@@ -147,12 +147,13 @@ export function drawing(element, alphabet) {
       }
     }
   }
-  function exportStep(title) {
+  function exportSvg(title) {
     const svg = element.querySelector('svg');
     const copy = svg.cloneNode(true);
     const defs = copy.querySelector('defs');
     const references = new Set(Array.from(svg.querySelectorAll('use'), node => node.getAttribute('href')));
-    for (const id of [...references, '#step-arrow']) defs.append(document.querySelector(id).cloneNode(true));
+    if (svg.querySelector('[marker-end]')) references.add('#step-arrow');
+    for (const id of references) defs.append(document.querySelector(id).cloneNode(true));
     copy.setAttribute('color', getComputedStyle(element).color);
     const [x, y, width, height] = svg.getAttribute('viewBox').split(' ');
     defs.after(svgNode('rect', { x, y, width, height, fill: getComputedStyle(element).backgroundColor }));
@@ -160,16 +161,18 @@ export function drawing(element, alphabet) {
     label.textContent = title;
     copy.prepend(label);
 
-    // Copy the visible overlay paint so the step is portable outside the page.
+    // Keep the sheet paint portable and omit the transient landing animation.
     const overlays = copy.querySelectorAll('[class]');
     svg.querySelectorAll('[class]').forEach((original, index) => {
-      const paint = getComputedStyle(original);
-      for (const property of ['fill', 'stroke', 'stroke-width', 'stroke-dasharray']) {
-        overlays[index].setAttribute(property, paint.getPropertyValue(property));
+      if (!original.classList.contains('glyph-landing')) {
+        const paint = getComputedStyle(original);
+        for (const property of ['fill', 'stroke', 'stroke-width', 'stroke-dasharray']) {
+          overlays[index].setAttribute(property, paint.getPropertyValue(property));
+        }
       }
       overlays[index].removeAttribute('class');
     });
     return new XMLSerializer().serializeToString(copy);
   }
-  return { draw, exportStep };
+  return { draw, exportSvg };
 }

@@ -146,7 +146,7 @@ export function setupReader(alphabet, request, written) {
   get('step-forward').addEventListener('click', () => showStep(step + 1));
   get('step-reset').addEventListener('click', () => showStep(0));
   save.addEventListener('click', () => {
-    downloadDrawing(grid.exportStep(`Y Code reading step ${step}`), `y-code-step-${step}.svg`);
+    downloadDrawing(grid.exportSvg(`Y Code reading step ${step}`), `y-code-step-${step}.svg`);
   });
 
   return { fromWriter, hasSheet: () => Boolean(sheet) };

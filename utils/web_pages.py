@@ -91,7 +91,12 @@ def assemble_offline(root: Path, site: Path) -> None:
     page = page.replace('<link rel="manifest" href="./manifest.webmanifest">', '')
 
     for name in ('index', 'alphabet', 'docs', *DOCUMENTS):
-        page = page.replace(f'href="./{name}.html"', f'href="#{"write" if name == "index" else name}"')
+        if name == 'index':
+            page = page.replace('href="./index.html"', 'href="#write"')
+            continue
+        # Standalone document routes put heading anchors after a slash.
+        page = page.replace(f'href="./{name}.html#', f'href="#{name}/')
+        page = page.replace(f'href="./{name}.html"', f'href="#{name}"')
 
     for stylesheet in ('portfolio.css', 'site.css'):
         css = _read(site / stylesheet)

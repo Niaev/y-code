@@ -101,11 +101,18 @@
           </div>
           <div class="drawing" id="write-sheet" tabindex="0" aria-label="Scrollable Y Code sheet" aria-busy="true"><div class="glyph-loader" role="status"><span class="sr-only">Loading Y Code…</span></div></div>
           <div class="panel-bar sheet-actions">
+            <fieldset class="svg-style" aria-describedby="svg-reopen">
+              <legend>SVG style</legend>
+              <label><input type="radio" name="svg-style" value="standard" checked> Standard SVG</label>
+              <label><input type="radio" name="svg-style" value="preview" id="svg-preview"> Website preview</label>
+              <p class="hint" id="svg-reopen">Choose Standard SVG to reopen the sheet in Y Code.</p>
+            </fieldset>
             <button id="read-written" class="button primary" type="button" disabled>Read this sheet</button>
             <button class="button" id="download-sheet" type="button" disabled>Save SVG</button>
           </div>
         </div>
       </div>
+      <p class="hint cli-usage">The CLI offers the full set of writing and export options. <a href="./usage.html#how-does-the-workshop-compare-to-the-cli">See the Usage guide</a>.</p>
     </section>
 
     <section id="read" role="tabpanel" aria-labelledby="tab-read" hidden>
@@ -142,6 +149,7 @@
           <div class="drawing" id="read-sheet" tabindex="0" aria-label="Scrollable reading path" aria-busy="true"><div class="glyph-loader" role="status"><span class="sr-only">Loading Y Code…</span></div></div>
         </div>
       </div>
+      <p class="hint cli-usage">The CLI accepts more input formats and can save the decoded text or bytes. <a href="./usage.html#how-does-the-workshop-compare-to-the-cli">See the Usage guide</a>.</p>
     </section>
     </div>
     <!-- PAGE END -->

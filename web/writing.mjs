@@ -103,8 +103,11 @@ export function setupWriter(alphabet, request, ready) {
   saveButton?.addEventListener('click', async () => {
     if (!sheet) return;
     try {
-      const svg = await request('svg', { sheet });
-      downloadDrawing(svg, 'y-code.svg');
+      if (get('svg-preview').checked) {
+        downloadDrawing(grid.exportSvg('Y Code website preview'), 'y-code-preview.svg');
+      } else {
+        downloadDrawing(await request('svg', { sheet }), 'y-code.svg');
+      }
     } catch (error) {
       get('write-error').textContent = error.message;
     }
