@@ -13,7 +13,7 @@ class TextTests(unittest.TestCase):
             ([], ''), ([0], ' '), ([64], ''), ([8, 55, 10, 53, 8, 22], 'ação'),
             ([100, 88, 28, 50, 12, 36], '¿Qué?'), ([50, 69, 8], 'á'), ([50, 41], '´1'),
             ([50, 50, 8], '´á'), ([50, 6, 8], '´a'), ([50], '´'), ([117, 8], '~a'),
-            ([40, 104], '00'), ([50, 116, 8], '´^a'), ([55, 56, 10], '¸\nc'),
+            ([54, 2, 8], '¨a'), ([40, 104], '00'), ([50, 116, 8], '´^a'), ([55, 56, 10], '¸\nc'),
         ):
             with self.subTest(values=values):
                 self.assertEqual(decode_text(values), expected)
@@ -22,8 +22,8 @@ class TextTests(unittest.TestCase):
         for text, expected in (
             ('', []), ('{s}', [64]), ('"a"', [59, 8, 59]), ('a\r\n\rb', [8, 56, 56, 9]),
             ('ação', [8, 55, 10, 53, 8, 22]), ('¿Qué?', [100, 88, 28, 50, 12, 36]),
-            ('´a ¨¸ ', [50, 6, 8, 6, 54, 6, 55, 6, 6]), ('^~', [116, 117]),
-            ('…¿¡—[]', [98, 100, 101, 102, 124, 125]), ('  0\n', [6, 6, 40, 56]),
+            ('´a ¨¸ ', [50, 6, 8, 3, 54, 0, 55, 3, 7]), ('^~', [116, 117]),
+            ('…¿¡—[]', [98, 100, 101, 102, 124, 125]), ('  0\n', [6, 2, 40, 56]),
         ):
             with self.subTest(text=text):
                 self.assertEqual(encode_text(text), bytes(expected))
@@ -105,13 +105,13 @@ class TextTests(unittest.TestCase):
         rng.getrandbits.side_effect = (1, 0, 0, 1, 1, 0)
         text = 'A 00,,áá{ne}^'
         values = encode_text(text, optional_dots='random', rng=rng)
-        self.assertEqual(values, bytes([72, 6, 104, 40, 35, 99, 114, 8, 50, 8, 69, 116]))
+        self.assertEqual(values, bytes([72, 4, 104, 40, 35, 99, 114, 8, 50, 8, 69, 116]))
         self.assertEqual(decode_text(values), 'A 00,,áá^')
         self.assertEqual(rng.getrandbits.call_count, 6)
 
         rng.getrandbits.reset_mock()
         self.assertEqual(encode_text(text, optional_dots='never', rng=rng),
-                         bytes([72, 6, 40, 40, 35, 35, 50, 8, 50, 8, 69, 116]))
+                         bytes([72, 4, 40, 40, 35, 35, 50, 8, 50, 8, 69, 116]))
         rng.getrandbits.assert_not_called()
 
     def test_invalid_escapes(self) -> None:
@@ -131,7 +131,7 @@ class TextTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'U\\+0063 U\\+0301.*position 1'):
             encode_text('ac\u0301b')
         self.assertEqual(encode_text('a#b', 'ignore'), bytes([8, 9]))
-        self.assertEqual(encode_text('“a”\t# {s}\r', 'ignore'), bytes([8, 6, 64, 56]))
+        self.assertEqual(encode_text('“a”\t# {s}\r', 'ignore'), bytes([8, 4, 64, 56]))
         for sample in (
             'ć', 'c\u0301', 'ý', 'y\u0301', 'č', 'c\u030c', 'q\u0301',
             'ệ', 'ê\u0323', 'e\u0302\u0323', 'e\u0323\u0302',
@@ -146,7 +146,7 @@ class TextTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'U\\+0301.*position 0'):
             encode_text('\u0301\u0308')
         self.assertEqual(encode_text('\u0301\u0308', 'ignore'), b'')
-        self.assertEqual(encode_text('a \u0301b', 'ignore'), bytes([8, 6, 9]))
+        self.assertEqual(encode_text('a \u0301b', 'ignore'), bytes([8, 4, 9]))
         self.assertEqual(encode_text('a\n\u0301b', 'ignore'), bytes([8, 56, 9]))
         self.assertEqual(encode_text('a\r\n\u0301b', 'ignore'), bytes([8, 56, 9]))
         self.assertEqual(encode_text('{s}\u0301a', 'ignore'), bytes([64, 8]))

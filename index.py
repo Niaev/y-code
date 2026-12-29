@@ -8,7 +8,7 @@ from utils.alphabet import DIRECTIONS
 from utils.handle_binary import bytes_to_glyphs, glyphs_to_bytes
 from utils.handle_formats import SOURCES, TARGETS, read_encoded, search_svg_starts, write_encoded
 from utils.handle_images import CELL
-from utils.handle_text import DOT_POLICIES, SPACE_MODES, decode_text, encode_text
+from utils.handle_text import DEFAULT_SPACE_MODE, DOT_POLICIES, SPACE_MODES, decode_text, encode_text
 
 MESSAGES = ('text', 'binary')
 EXTENSIONS = {'.txt': 'text', '.bin': 'binary', **{'.' + name: name for name in TARGETS}}
@@ -37,7 +37,7 @@ def arguments() -> argparse.Namespace:
             command.add_argument('--errors', choices=('strict', 'ignore'),
                                  help='Unsupported text policy (default strict).')
             command.add_argument('--space-mode', choices=SPACE_MODES,
-                                 help='Direction of space glyphs (default e).')
+                                 help=f'Direction of space glyphs (default {DEFAULT_SPACE_MODE}). Use e for east.')
             command.add_argument('--optional-dots', choices=DOT_POLICIES,
                                  help='Junction dots on interchangeable glyphs (default never).')
         else:
@@ -107,7 +107,7 @@ def _encode(args: argparse.Namespace) -> tuple[str, bytes]:
     if args.space_mode == 'interactive' and args.message is None and args.input in (None, Path('-')):
         raise ValueError('Give text as an argument or file in interactive mode so stdin can answer prompts.')
     text = args.message if args.message is not None else _read(args.input).decode('utf-8')
-    return 'text', encode_text(text, args.errors or 'strict', space_mode=args.space_mode or 'e',
+    return 'text', encode_text(text, args.errors or 'strict', space_mode=args.space_mode or DEFAULT_SPACE_MODE,
                                optional_dots=args.optional_dots or 'never', choose_space=_choose_space)
 
 

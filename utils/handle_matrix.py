@@ -38,15 +38,25 @@ def _next_cell(point: Point, value: int, occupied: Collection[Point], jumps: Jum
     return target
 
 
+class Placement:
+    """Accumulate glyphs one at a time so a writer can use the next cell."""
+
+    def __init__(self) -> None:
+        self.cells: dict[Point, int] = {}
+        self.point: Point = (0, 0)
+        self._jumps: Jumps = {}
+
+    def add(self, value: int) -> None:
+        self.cells[self.point] = check_glyph(value)
+        self.point = _next_cell(self.point, value, self.cells, self._jumps)
+
+
 def place_glyphs(glyphs: Iterable[int]) -> Sheet:
     """Place the first glyph at the origin and circle it if present."""
-    cells = {}
-    jumps = {}
-    point = (0, 0)
+    placement = Placement()
     for value in glyphs:
-        cells[point] = check_glyph(value)
-        point = _next_cell(point, value, cells, jumps)
-    return Sheet(cells, ((0, 0),) if cells else ())
+        placement.add(value)
+    return Sheet(placement.cells, ((0, 0),) if placement.cells else ())
 
 
 def check_point(point: Point) -> Point:

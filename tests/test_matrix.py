@@ -58,7 +58,9 @@ class MatrixTests(unittest.TestCase):
             ('abc', [8, 9, 10], [(0, 0), (0, 1), (-1, 2)]),
             ('aei', [8, 12, 16], [(0, 0), (0, 1), (0, -1)]),
             ('Hebr', [79, 12, 9, 25], [(0, 0), (1, 1), (1, 0), (0, 1)]),
-            ('a b', [8, 6, 9], [(0, 0), (0, 1), (1, 1)]),
+            ('a b', [8, 4, 9], [(0, 0), (0, 1), (0, -1)]),
+            ('  b', [6, 2, 9], [(0, 0), (1, 0), (-1, 0)]),
+            ('¨a', [54, 2, 8], [(0, 0), (1, 0), (-1, 0)]),
             ('a{ne}b', [8, 69, 9], [(0, 0), (0, 1), (1, 0)]),
         ):
             with self.subTest(text=text):
@@ -67,6 +69,22 @@ class MatrixTests(unittest.TestCase):
                 self.assertEqual(place_glyphs(values), expected)
                 shifted = {(x - 6, y + 7): value for (x, y), value in reversed(expected.cells.items())}
                 self.assertEqual(read_glyphs(Sheet(shifted, ((-6, 7),))), bytes(values))
+
+    def test_toward_start_uses_the_nearest_angle(self) -> None:
+        for diagonal, straight, direction in ((2, 3, 2), (3, 2, 3)):
+            with self.subTest(diagonal=diagonal, straight=straight):
+                text = '{se}' * diagonal + '{e}' * straight + ' '
+                values = bytes([71] * diagonal + [70] * straight + [direction])
+                self.assertEqual(encode_text(text, space_mode='toward-start'), values)
+                self.assertEqual(place_glyphs(values).cells[(5, diagonal)], direction)
+
+    def test_toward_start_points_back_in_all_eight_directions(self) -> None:
+        for move, silent, space in (
+            ('s', 64, 4), ('sw', 65, 5), ('w', 66, 6), ('nw', 67, 7),
+            ('n', 68, 0), ('ne', 69, 1), ('e', 70, 2), ('se', 71, 3),
+        ):
+            with self.subTest(move=move):
+                self.assertEqual(encode_text('{' + move + '} '), bytes([silent, space]))
 
     def test_empty_and_zero(self) -> None:
         self.assertEqual(place_glyphs([]), Sheet({}, ()))
