@@ -123,8 +123,9 @@ python3 index.py convert message.svg -o message.bits
 ~~~
 
 Open `message.svg` in a browser. Is the starting circle in the middle?
-Now try `"a b"` and `"a{ne}b"`. The second drawing still has three
-symbols, but the reader prints `ab`.
+Now try `"a b"`. The space points back toward the circle and skips
+over the `a`. Use `--space-mode e` to make every space point east.
+Try `"a{ne}b"` for a three-symbol drawing that reads `ab`.
 
 SVG is the default. Only PNG export needs [Pillow](reqs.txt).
 Open `message.bits` to see `0001000 0001100 0010000`. Use `convert` to

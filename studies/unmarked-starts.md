@@ -9,7 +9,7 @@ is how often other starts work too, and what those starts let you read.
 
 * **5,000 dictionary entries.** Keep ASCII alphabetic entries of 2 to 15
   characters, lowercase and deduplicate them, then sample uniformly from
-  the sorted list. Use the default eastward spaces and optional-dot policy.
+  the sorted list. Use fixed eastward spaces and the default optional-dot policy.
 * **345 passages from Python's built-in help.** Keep distinct prose
   paragraphs that start with a letter, end with sentence punctuation,
   contain no braces and pass strict Y Code encoding. Collapse whitespace.
@@ -36,7 +36,7 @@ The remaining **343 (6.9%)** had several. One entry had 11 valid starts.
 The table shows the number of passage drawings with **more than one**
 valid start. Each row uses the same passages for all three space modes.
 
-| Length | Passages | East (default) | Clockwise | Counterclockwise |
+| Length | Passages | East | Clockwise | Counterclockwise |
 | --- | ---: | ---: | ---: | ---: |
 | 10 words | 100 | 6 (6%) | 6 (6%) | 5 (5%) |
 | 30 words | 100 | 3 (3%) | 7 (7%) | 4 (4%) |
@@ -44,7 +44,7 @@ valid start. Each row uses the same passages for all three space modes.
 | 120 words | 45 | 0 (0%) | 4 (8.9%) | 1 (2.2%) |
 | All lengths | 345 | 9 (2.6%) | 25 (7.2%) | 14 (4.1%) |
 
-All 145 passages of 60 or 120 words had a unique start with default
+All 145 passages of 60 or 120 words had a unique start with eastward
 spaces. Both rotating modes produced ambiguous drawings at 120 words.
 These rates describe dictionary entries and chunks of English technical
 prose. The dictionary gives each distinct word equal weight, and chunks

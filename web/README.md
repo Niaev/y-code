@@ -6,6 +6,11 @@ The alphabet and [project documentation](../README.md) have their own pages.
 The compact writer at `/embed/` uses the same editor as the workshop.
 VHS starts off and the browser remembers your choice.
 
+The writer defaults to **Toward start**. Each space points as close as
+possible to the starting circle. A leading space points east. In the
+workshop, choose **East** under **Writing options** to fix the direction
+of every space.
+
 The reader shows the full decoded text alongside the interactive steps.
 Its **Save SVG** button exports the current visualization, including
 the highlighted cells and movement arrow. The writer's **Standard SVG**
