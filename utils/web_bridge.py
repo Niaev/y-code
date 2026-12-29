@@ -6,7 +6,7 @@ from random import Random
 from utils.alphabet import ALPHABET, A, B, C, D, DIRECTIONS, OPTIONAL_DOT_VALUES, PREFIXES, ROTATION
 from utils.handle_images import CELL, DOTS, RING, _symbol, parse_svg, render_svg
 from utils.handle_matrix import Sheet, find_starts, place_glyphs, trace_glyphs
-from utils.handle_text import decode_text, encode_text
+from utils.handle_text import DEFAULT_SPACE_MODE, decode_text, encode_text
 
 MAX_GLYPHS = 1500
 
@@ -26,6 +26,7 @@ def _sheet(data: dict) -> Sheet:
 def _alphabet() -> dict:
     return {
         'characters': ALPHABET, 'directions': DIRECTIONS, 'prefixes': PREFIXES,
+        'default_space_mode': DEFAULT_SPACE_MODE,
         'optional': sorted(OPTIONAL_DOT_VALUES), 'junction': D, 'rotation': ROTATION,
         'tip_bits': (A, B, C), 'dots': DOTS, 'cell': CELL, 'ring': RING,
         'symbols': [_symbol(value) for value in range(len(ALPHABET))],
@@ -40,13 +41,14 @@ def _write(data: dict) -> dict:
     def choose_space() -> str:
         return next(chosen, 'e')
 
-    glyphs = encode_text(data['text'], space_mode=data['mode'], optional_dots=data['dots'],
+    glyphs = encode_text(data['text'], space_mode=data.get('mode', DEFAULT_SPACE_MODE), optional_dots=data['dots'],
                          choose_space=choose_space, rng=Random(data['seed']))
     result = {'sheet': _sheet_data(place_glyphs(glyphs)),
               'spaces': sum(value < len(DIRECTIONS) for value in glyphs)}
     if (prefix := data.get('prefix')) is not None:
         try:
-            result['landing'] = len(encode_text(prefix)) - 1
+            # The landing index depends only on the number of glyphs.
+            result['landing'] = len(encode_text(prefix, space_mode='e')) - 1
         except ValueError:
             # The cursor can sit inside a silent movement escape.
             pass
