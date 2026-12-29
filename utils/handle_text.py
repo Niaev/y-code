@@ -5,9 +5,11 @@ from itertools import count
 from random import Random
 from unicodedata import category, normalize
 
-from utils.alphabet import ALPHABET, D, DIRECTIONS, LITERALS, OPTIONAL_DOT_VALUES, PREFIXES, check_glyph
+from utils.alphabet import ALPHABET, D, DIRECTIONS, LITERALS, OPTIONAL_DOT_VALUES, PREFIXES, STEPS, check_glyph
+from utils.handle_matrix import Placement, Point
 
-SPACE_MODES = (*DIRECTIONS, 'clockwise', 'counterclockwise', 'interactive')
+DEFAULT_SPACE_MODE = 'toward-start'
+SPACE_MODES = ('toward-start', *DIRECTIONS, 'clockwise', 'counterclockwise', 'interactive')
 DOT_POLICIES = ('never', 'always', 'random')
 SPACE_VALUES = {direction: value for value, direction in enumerate(DIRECTIONS)}
 
@@ -96,15 +98,30 @@ def _chosen_spaces(choose_space: Callable[[], str]) -> Iterator[int]:
         yield SPACE_VALUES[direction]
 
 
-def encode_text(text: str, errors: str = 'strict', *, space_mode: str = 'e',
+def _toward_start(point: Point) -> int:
+    if point == (0, 0):
+        return SPACE_VALUES['e']
+    x, y = point
+
+    def alignment(rotation: int) -> int:
+        dx, dy = STEPS[rotation]
+        # Compare squared forward projections onto unit stems. Scale the
+        # scores by two so diagonal normalization needs no floating point.
+        projection = max(0, -x * dx - y * dy)
+        return projection ** 2 * (2 if dx == 0 or dy == 0 else 1)
+
+    return max(range(len(STEPS)), key=alignment)
+
+
+def encode_text(text: str, errors: str = 'strict', *, space_mode: str = DEFAULT_SPACE_MODE,
                 optional_dots: str = 'never', choose_space: Callable[[], str] | None = None,
                 rng: Random | None = None) -> bytes:
-    """Choose glyphs before spatial placement or bit packing.
+    """Choose glyphs for writing text, tracking the path for toward-start spaces.
 
     Arguments:
         text: Plain text with optional movement escapes such as {ne}.
         errors: 'strict' reports unsupported input, 'ignore' drops it.
-        space_mode: A direction, a rotation cycle, or 'interactive'.
+        space_mode: 'toward-start', a fixed direction, a rotation cycle, or 'interactive'.
         optional_dots: 'never', 'always' or 'random' for interchangeable pairs.
         choose_space: In interactive mode, return a direction for each space glyph.
         rng: Supply a random generator to reproduce optional-dot choices.
@@ -118,7 +135,10 @@ def encode_text(text: str, errors: str = 'strict', *, space_mode: str = 'e',
     if optional_dots not in DOT_POLICIES:
         raise ValueError(f'Unknown optional-dot policy {optional_dots!r}.')
 
-    if space_mode == 'interactive':
+    placement = Placement() if space_mode == 'toward-start' else None
+    if placement is not None:
+        spaces = (_toward_start(placement.point) for _ in count())
+    elif space_mode == 'interactive':
         if choose_space is None:
             raise ValueError('Interactive space mode requires a direction chooser.')
         spaces = _chosen_spaces(choose_space)
@@ -138,6 +158,8 @@ def encode_text(text: str, errors: str = 'strict', *, space_mode: str = 'e',
             if optional_dots == 'always' or (random_bit is not None and random_bit(1)):
                 value += D
         result.append(value)
+        if placement is not None:
+            placement.add(value)
     return bytes(result)
 
 

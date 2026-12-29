@@ -158,17 +158,24 @@ memory. For a long, sparse path, see the
 ## How do I choose spaces and dots?
 
 Use `--space-mode` and `--optional-dots` when encoding text. The
-defaults are eastward spaces (`e`) and the `never` dot policy.
+defaults are `toward-start` and the `never` dot policy. Each space
+points as close as possible to the starting circle. A leading space
+points east. Use `--space-mode e` for fixed eastward spaces. The space
+mode can change the glyph values, packed bytes and drawing for the same
+text. Existing sheets and `.yc` files still decode from their stored glyphs.
 
 ~~~sh
+python3 index.py encode 'a  b' --to glyphs
+python3 index.py encode 'a  b' --space-mode e --to glyphs
 python3 index.py encode 'a  b' --space-mode n --to glyphs
 python3 index.py encode 'a  b' --space-mode clockwise --to glyphs
 python3 index.py encode 'a  b' --space-mode counterclockwise --to glyphs
 python3 index.py encode 'A 0,á' --optional-dots always --to glyphs
 ~~~
 
-The three space examples give `8 4 4 9`, `8 6 7 9` and `8 6 5 9`.
-The optional dots example gives `72 6 104 99 114 8`. Capital `A` keeps
+The space examples give `8 4 0 9`, `8 6 6 9`, `8 4 4 9`, `8 6 7 9`
+and `8 6 5 9` in order. The optional dots example gives
+`72 4 104 99 114 8`. Capital `A` keeps
 its junction dot under all three policies. Use `--optional-dots random`
 to vary the 21 interchangeable pairs. These choices preserve the
 decoded text. See [the layout rules](SPECIFICATION.md#choosing-a-layout)

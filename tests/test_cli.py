@@ -199,7 +199,7 @@ class CommandTests(unittest.TestCase):
 
         # Glyphs 0 to 7 written as bits are also small decimal numbers.
         spaces = self.run_cli('encode', '  ', '--to', 'bits')
-        self.assertEqual(spaces, b'0000110 0000110')
+        self.assertEqual(spaces, b'0000110 0000010')
         self.assertEqual(self.run_cli('decode', '-', data=spaces), b'  ')
         self.assertEqual(self.run_cli('convert', '-', '--to', 'glyphs', data=b'0000000'), b'0')
         self.assertEqual(self.run_cli('convert', '-', '--from', 'glyphs', '--to', 'bits',
@@ -317,6 +317,17 @@ class CommandTests(unittest.TestCase):
             ('decode', '--space-mode', 'n'), ('convert', '--optional-dots', 'random'),
         ):
             self.run_cli(command, option, choice, error='unrecognized arguments')
+
+    def test_default_and_eastward_spaces_in_text_frames(self) -> None:
+        header = '59430200 0000000000000003'
+        toward_start = bytes.fromhex(f'{header} 101048')
+        east = bytes.fromhex(f'{header} 101848')
+        self.assertEqual(self.run_cli('encode', 'a b', '--to', 'yc'), toward_start)
+        self.assertEqual(self.run_cli('encode', 'a b', '--space-mode', 'e', '--to', 'yc'), east)
+        for frame, glyphs in ((toward_start, b'8 4 9'), (east, b'8 6 9')):
+            with self.subTest(glyphs=glyphs):
+                self.assertEqual(self.run_cli('decode', '-', data=frame), b'a b')
+                self.assertEqual(self.run_cli('convert', '-', '--to', 'glyphs', data=frame), glyphs)
 
     def test_interactive_space_prompts(self) -> None:
         args = ('--space-mode', 'interactive', '--to', 'glyphs')

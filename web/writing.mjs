@@ -24,9 +24,10 @@ export function setupWriter(alphabet, request, ready) {
   }
 
   if (mode) {
-    mode.append(...alphabet.directions.map(option), new Option('Clockwise', 'clockwise'),
+    mode.append(new Option('Toward start', 'toward-start'),
+      ...alphabet.directions.map(option), new Option('Clockwise', 'clockwise'),
       new Option('Counterclockwise', 'counterclockwise'), new Option('Choose each space', 'interactive'));
-    mode.value = 'e';
+    mode.value = alphabet.default_space_mode;
   }
 
   function manualSpaces(count) {
@@ -64,7 +65,8 @@ export function setupWriter(alphabet, request, ready) {
     timer = setTimeout(async () => {
       try {
         const result = await request('write', {
-          text: input.value, mode: mode?.value ?? 'e', dots: dots?.value ?? 'never', seed, spaces,
+          text: input.value, mode: mode?.value ?? alphabet.default_space_mode,
+          dots: dots?.value ?? 'never', seed, spaces,
           prefix: inserted && input.selectionStart < input.value.length
             ? input.value.slice(0, input.selectionStart) : null,
         });

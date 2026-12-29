@@ -293,7 +293,7 @@ unsupported characters. Each inserts one silent move. For example,
 
 ## Choosing a layout
 
-**Canonical writing** uses eastward spaces (value 6), the form without
+**Canonical writing** uses `toward-start` spaces, the form without
 D for each interchangeable pair and no silent movements. Use a dedicated
 literal accent when available. Otherwise use the prefix and consumed
 space for a literal mark. Preserve the junction dot wherever it changes
@@ -301,26 +301,38 @@ meaning.
 
 **Artistic writing** lets the writer choose space directions, insert
 silent moves and pick either form of an interchangeable pair. These
-choices happen before placement. No extra instructions go to the reader.
+choices are recorded in the glyphs. No extra instructions go to the reader.
 
-When choosing directions for spaces, use one of these eleven modes.
+When choosing directions for spaces, use one of these twelve modes.
 
-* Fixed spaces use `n`, `ne`, `e`, `se`, `s`, `sw`, `w` or `nw`.
+* `toward-start` is the default. At each space glyph, choose the stem
+  with the smallest angle from the line pointing from that cell to the
+  starting circle. If the space is the first glyph, point east. After
+  choosing the direction, follow the usual placement rule and skip
+  occupied cells along that stem. The next free cell can lie beyond the
+  starting circle.
+* Fixed spaces use `n`, `ne`, `e`, `se`, `s`, `sw`, `w` or `nw`. Use
+  `e` to make every space point east.
 * `clockwise` starts at east and cycles through e, se, s, sw, w, nw, n, ne.
 * `counterclockwise` starts at east and cycles through e, ne, n, nw, w, sw, s, se.
 * `interactive` asks the writer for each space.
 
-Advance the rotation once per space glyph, including consecutive spaces
-and a space consumed by a literal accent. Silent moves and newlines
-leave it alone. Start over with each document. For `a  b`, `clockwise`
+Apply the chosen mode to every space glyph, including consecutive spaces
+and a space consumed by a literal accent. In the rotating modes, advance
+the rotation once per space glyph. Silent moves and newlines leave the
+rotation alone. Start over with each document. For `a  b`, `clockwise`
 writes values `8 6 7 9`, and `counterclockwise` writes `8 6 5 9`.
+
+Encoding the same text with `toward-start` and `e` can produce different
+glyph values, packed bytes and drawings. Readers follow the stems
+already recorded in a sheet or `.yc` file.
 
 The optional dot policies `never`, `always` and `random` apply only to
 the [21 interchangeable pairs](#reading-the-tables). `never` selects the
 form without D, `always` selects the form with D, and `random` chooses
 independently between the two with equal probability for each eligible
-glyph. For example, `A 0,á` with eastward spaces gives `72 6 40 35 50 8`
-under `never` and `72 6 104 99 114 8` under `always`. Both read `A 0,á`.
+glyph. For example, `A 0,á` with `toward-start` gives `72 4 40 35 50 8`
+under `never` and `72 4 104 99 114 8` under `always`. Both read `A 0,á`.
 
 ## Binary representation
 
@@ -503,12 +515,15 @@ Positions are relative to the circled glyph and listed in reading order.
 | `abc` | 8, 9, 10 | (0, 0), (0, 1), (−1, 2) |
 | `aei` | 8, 12, 16 | (0, 0), (0, 1), (0, −1) |
 | `Hebr` | 79, 12, 9, 25 | (0, 0), (1, 1), (1, 0), (0, 1) |
-| `a b` | 8, 6, 9 | (0, 0), (0, 1), (1, 1) |
+| `a b` | 8, 4, 9 | (0, 0), (0, 1), (0, −1) |
+| `a b` with fixed eastward spaces | 8, 6, 9 | (0, 0), (0, 1), (1, 1) |
+| Two leading spaces, then `b` | 6, 2, 9 | (0, 0), (1, 0), (−1, 0) |
+| `¨a` | 54, 2, 8 | (0, 0), (1, 0), (−1, 0) |
 | `a{ne}b` | 8, 69, 9 | (0, 0), (0, 1), (1, 0) |
 
 In `aei`, skip the first cell on the way back up. In `Hebr`, the
-two diagonals cross without a collision. The last two examples differ
-by one visible space when decoded.
+two diagonals cross without a collision. In the canonical `a b`, the
+space points north and skips the circled `a` on the way to `b`.
 
 | Values in reading order | Expected text | What to check |
 | --- | --- | --- |
