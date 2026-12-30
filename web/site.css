@@ -103,7 +103,12 @@ th, td { border: 1px solid #36434d; text-align: center; padding: .25rem; }
 th { color: var(--soft); background: #1d2730; font: .8rem var(--mono); }
 th[scope="col"] { height: 2.45rem; }
 th[scope="row"], th:first-child { width: 5.1rem; }
-th[scope="row"] { position: sticky; left: 0; }
+th[scope="row"] {
+  position: sticky;
+  left: 0;
+  /* Filtered VHS glyphs and dimmed search results create stacking contexts. */
+  z-index: 1;
+}
 tr:nth-child(2n) td { background: #1b242b; }
 .glyph-pair { display: flex; justify-content: center; gap: .16rem; }
 .glyph {
