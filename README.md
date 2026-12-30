@@ -1,7 +1,7 @@
 <h1 align="center">Y Code</h1>
 
 <p align="center">
-<img src="imgs/y-code.svg" width="112" alt="Y Code logo">
+<img src="web/assets/enter.svg" width="112" alt="Y Code logo">
 </p>
 
 <p align="center">
@@ -97,9 +97,8 @@ to preserve every byte, including zeros at the end.
 On the keyboard where this started, Y is one key to the right of T.
 Then it turned out to be a pretty useful shape.
 
-Wondering what the logo means? Draw all 128 symbols on top of each
-other and circle the result. Just like T Code, the whole alphabet is
-right there at the top of the page.
+The logo is the Enter glyph. It writes a newline, and its stem points
+to the next cell on the sheet.
 
 ## How can I try it?
 
